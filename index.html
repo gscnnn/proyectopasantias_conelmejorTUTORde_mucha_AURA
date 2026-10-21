@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sugar Rush — Carrera de caramelo</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <div class="hud__row">
+        <div class="hud__player">
+          <span class="hud__avatar" id="hudIcon">🍭</span>
+          <span class="hud__name" id="hudName">PILOTO</span>
+        </div>
+
+        <div class="hud__box">
+          <span class="hud__label">Puntos</span>
+          <span class="hud__value" id="score">0</span>
+        </div>
+
+        <div class="hud__box">
+          <span class="hud__label">Récord</span>
+          <span class="hud__value" id="best">0</span>
+        </div>
+
+        <div class="hud__box hud__box--level">
+          <span class="hud__label">Nivel</span>
+          <span class="hud__value" id="level">1</span>
+        </div>
+
+        <button class="hud__mute" id="btnMute" type="button" aria-label="Activar o desactivar sonido">
+          <span id="muteIcon">🔊</span>
+        </button>
+      </div>
+
+      <!-- Barra de boost: solo visible mientras el potenciador está activo -->
+      <div class="boost" id="boostBar" aria-hidden="true">
+        <div class="boost__fill" id="boostFill"></div>
+        <span class="boost__label">TURBO</span>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="game" width="480" height="720" aria-label="Pista del juego"></canvas>
+
+      <!-- ================= PANTALLA DE INICIO ================= -->
+      <section class="screen" id="screenStart">
+        <div class="logo">
+          <span class="logo__sugar">SUGAR</span>
+          <span class="logo__rush">RUSH</span>
+        </div>
+
+        <p class="screen__hint">¿Quién va a correr?</p>
+
+        <input
+          id="nameInput"
+          class="input"
+          type="text"
+          maxlength="12"
+          placeholder="Escribí tu nombre"
+          autocomplete="off"
+          spellcheck="false"
+        />
+
+        <p class="screen__label">Elegí tu piloto</p>
+        <div class="icons" id="iconGrid"></div>
+
+        <button class="btn btn--play" id="btnStart" type="button">¡A CORRER!</button>
+        <button class="btn btn--ghost" id="btnOpenRanking" type="button">🏆 Tabla de posiciones</button>
+      </section>
+
+      <!-- ================= PANTALLA DE FIN ================= -->
+      <section class="screen is-hidden" id="screenOver">
+        <h2 class="screen__title" id="overTitle">¡CHOQUE DULCE!</h2>
+        <p class="screen__text" id="overText"></p>
+        <div class="rank" id="overRank"></div>
+        <div class="screen__actions">
+          <button class="btn btn--play" id="btnAgain" type="button">Otra vez</button>
+          <button class="btn btn--ghost" id="btnChangePilot" type="button">Cambiar piloto</button>
+        </div>
+      </section>
+
+      <!-- ================= TABLA DE POSICIONES ================= -->
+      <section class="screen is-hidden" id="screenRanking">
+        <h2 class="screen__title">🏆 Tabla de posiciones</h2>
+        <div class="rank rank--full" id="rankPanel"></div>
+        <button class="btn btn--ghost" id="btnCloseRanking" type="button">Volver</button>
+      </section>
+    </div>
+
+    <!-- Controles táctiles (se muestran en pantallas con touch) -->
+    <div class="touch" id="touch">
+      <button class="touch__btn" data-dir="-1" type="button" aria-label="Izquierda">◀</button>
+      <button class="touch__btn" data-dir="1" type="button" aria-label="Derecha">▶</button>
+    </div>
+  </main>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
