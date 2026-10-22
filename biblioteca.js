@@ -1,0 +1,522 @@
+'use strict';
+
+/* =========================================================
+   🎮 JUEGOS PRO — biblioteca
+   Catálogo, filtros, buscador, modal de detalles y música.
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. Catálogo
+   --------------------------------------------------------- */
+
+const GAMES = [
+  {
+    id: 'sugar-rush',
+    title: 'Sugar Rush',
+    subtitle: 'Carrera de caramelo',
+    tags: ['Carreras', 'Arcade', 'Caramelo'],
+    categories: ['Carreras'],
+    status: 'available',
+    cover: 'sugar',
+    glyph: '🍭',
+    logo: 'SUGAR<br>RUSH',
+    url: 'juegos/sugar-rush/index.html',
+    description:
+      'Esquivá el tráfico, juntá caramelos turbo y escalá la tabla de posiciones en la pista más dulce de la biblioteca.',
+  },
+  {
+    id: 'juego-2',
+    title: 'Juego 2',
+    tags: ['En desarrollo'],
+    categories: [],
+    status: 'soon',
+    accent: '#e16235',
+    hint: 'El segundo juego todavía no está creado. Cuando lo definas, se activa desde acá.',
+  },
+  {
+    id: 'juego-3',
+    title: 'Juego 3',
+    tags: ['En desarrollo'],
+    categories: [],
+    status: 'soon',
+    accent: '#2f7dd6',
+    hint: 'Espacio reservado para el tercer juego de la biblioteca.',
+  },
+  {
+    id: 'juego-4',
+    title: 'Juego 4',
+    tags: ['En desarrollo'],
+    categories: [],
+    status: 'soon',
+    accent: '#7b2ff7',
+    hint: 'Espacio reservado para el cuarto juego de la biblioteca.',
+  },
+  {
+    id: 'juego-5',
+    title: 'Juego 5',
+    tags: ['En desarrollo'],
+    categories: [],
+    status: 'soon',
+    accent: '#3aa17e',
+    hint: 'Espacio reservado para el quinto juego de la biblioteca.',
+  },
+  {
+    id: 'juego-6',
+    title: 'Juego 6',
+    tags: ['En desarrollo'],
+    categories: [],
+    status: 'soon',
+    accent: '#d64545',
+    hint: 'Espacio reservado para el sexto juego de la biblioteca.',
+  },
+  {
+    id: 'juego-7',
+    title: 'Juego 7',
+    tags: ['En desarrollo'],
+    categories: [],
+    status: 'soon',
+    accent: '#b07c31',
+    hint: 'Espacio reservado para el séptimo juego de la biblioteca.',
+  },
+];
+
+/* ---------------------------------------------------------
+   2. Utilidades
+   --------------------------------------------------------- */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
+}
+
+const norm = (str) =>
+  String(str)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+/* ---------------------------------------------------------
+   3. Progreso de Sugar Rush (misma localStorage)
+   --------------------------------------------------------- */
+
+function readSugarProgress() {
+  let profile = null;
+  let ranking = [];
+
+  try {
+    profile = JSON.parse(localStorage.getItem('sugarush.profile') || 'null');
+  } catch (e) {
+    profile = null;
+  }
+
+  try {
+    const raw = JSON.parse(localStorage.getItem('sugarush.ranking') || '[]');
+    ranking = Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    ranking = [];
+  }
+
+  ranking = ranking
+    .filter((e) => e && typeof e.name === 'string' && typeof e.best === 'number')
+    .sort((a, b) => b.best - a.best);
+
+  return { profile, ranking };
+}
+
+/* ---------------------------------------------------------
+   4. Render del catálogo
+   --------------------------------------------------------- */
+
+const grid = $('#grid');
+const emptyBox = $('#empty');
+const libCount = $('#libCount');
+
+const state = {
+  filter: 'all',
+  category: null,
+  query: '',
+};
+
+function cardTemplate(game, index) {
+  const isSoon = game.status === 'soon';
+  const number = String(index + 1).padStart(2, '0');
+  const search = norm([game.title, game.subtitle, ...(game.tags || []), ...(game.categories || [])].join(' '));
+
+  const cover = isSoon
+    ? `<button class="card__cover cover--soon" type="button" data-soon-card="${esc(game.id)}"
+               style="--c:${game.accent}" aria-label="${esc(game.title)} — próximamente">
+         <span class="card__num" aria-hidden="true">${number}</span>
+         <span class="card__lock" aria-hidden="true">🔒</span>
+         <span class="card__badge card__badge--soon">Próximamente</span>
+       </button>`
+    : `<a class="card__cover cover--sugar" href="${game.url}" aria-label="Jugar ${esc(game.title)}">
+         <span class="card__glyph" aria-hidden="true">${game.glyph}</span>
+         <span class="card__badge">Disponible</span>
+         <span class="card__logo">${game.logo}</span>
+       </a>`;
+
+  const foot = isSoon
+    ? `<span class="card__state card__state--soon">En desarrollo</span>
+       <button class="card__btn card__btn--soon" type="button" data-soon-card="${esc(game.id)}">Ver más</button>`
+    : `<span class="card__state">Instalado</span>
+       <a class="card__btn" href="${game.url}">Jugar</a>`;
+
+  return `
+    <article class="card" data-id="${esc(game.id)}" data-status="${game.status}"
+             data-cats="${esc((game.categories || []).join('|'))}" data-search="${esc(search)}">
+      ${cover}
+      <div class="card__info">
+        <h3 class="card__title">${esc(game.title)}</h3>
+        <p class="card__tags">${esc((game.tags || []).join(' · '))}</p>
+        <div class="card__foot">${foot}</div>
+      </div>
+    </article>
+  `;
+}
+
+function renderCatalog() {
+  grid.innerHTML = GAMES.map(cardTemplate).join('');
+}
+
+function applyFilters() {
+  const cards = $$('.card', grid);
+  let visible = 0;
+
+  cards.forEach((card) => {
+    const okStatus = state.filter === 'all' || card.dataset.status === state.filter;
+
+    const cats = card.dataset.cats ? card.dataset.cats.split('|') : [];
+    const okCategory = !state.category || cats.includes(state.category);
+
+    const okQuery = !state.query || card.dataset.search.includes(state.query);
+
+    const show = okStatus && okCategory && okQuery;
+    card.classList.toggle('is-hidden', !show);
+    if (show) visible += 1;
+  });
+
+  libCount.textContent =
+    visible === GAMES.length ? `${GAMES.length} juegos` : `${visible} de ${GAMES.length}`;
+
+  const vacio = visible === 0;
+  emptyBox.hidden = !vacio;
+  grid.hidden = vacio;
+
+  if (vacio) {
+    emptyBox.innerHTML = `
+      <span class="empty__icon" aria-hidden="true">🔍</span>
+      <span>No encontramos juegos con ese filtro.</span>
+      <button class="chip" type="button" id="btnResetFilters">Ver todos</button>
+    `;
+    $('#btnResetFilters').addEventListener('click', resetFilters);
+  }
+}
+
+function resetFilters() {
+  state.filter = 'all';
+  state.category = null;
+  state.query = '';
+  $('#buscar').value = '';
+  $$('.chip[data-filter]').forEach((c) => {
+    c.classList.toggle('is-active', c.dataset.filter === 'all');
+  });
+  applyFilters();
+}
+
+/* ---------------------------------------------------------
+   5. Tarjeta / detalle
+   --------------------------------------------------------- */
+
+const gameById = (id) => GAMES.find((g) => g.id === id);
+
+/* ---------------- Modal ---------------- */
+
+const modal = $('#modal');
+const modalIcon = $('#modalIcon');
+const modalTitle = $('#modalTitle');
+const modalText = $('#modalText');
+const modalActions = $('#modalActions');
+
+let lastFocus = null;
+
+function openModal({ icon, title, html, actions }) {
+  lastFocus = document.activeElement;
+
+  modalIcon.textContent = icon || '🔒';
+  modalTitle.textContent = title;
+  modalText.innerHTML = html;
+
+  modalActions.innerHTML = (actions || [])
+    .map((a) =>
+      a.href
+        ? `<a class="btn ${a.variant || 'btn--play'}" href="${a.href}">${a.label}</a>`
+        : `<button class="btn ${a.variant || 'btn--ghost'}" type="button" data-close>${a.label}</button>`
+    )
+    .join('');
+
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('.modal__close').focus();
+}
+
+function closeModal() {
+  modal.hidden = true;
+  document.body.style.overflow = '';
+  if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+}
+
+function openSoon(game) {
+  openModal({
+    icon: '🔒',
+    title: `${game.title} — próximamente`,
+    html: `<p>${esc(game.hint || 'Este juego todavía está en desarrollo.')}</p>
+           <p style="margin-top:10px">Muy pronto vas a poder jugarlo desde acá.</p>`,
+    actions: [{ label: 'Entendido' }],
+  });
+}
+
+function openDetails(id) {
+  const game = gameById(id);
+  if (!game) return;
+
+  if (game.status === 'soon') {
+    openSoon(game);
+    return;
+  }
+
+  const { profile, ranking } = readSugarProgress();
+  const best = profile ? ranking.find((e) => norm(e.name) === norm(profile.name)) : null;
+  const top = ranking[0];
+  const totalGames = ranking.reduce((sum, e) => sum + (Number(e.games) || 0), 0);
+
+  const html = `
+    <p>${esc(game.description)}</p>
+    <p style="margin-top:10px"><b style="color:#fff">Etiquetas:</b> ${esc(game.tags.join(' · '))}</p>
+    <div class="modal__stats">
+      <div class="modal__stat">
+        <span>Tu récord</span>
+        <b>${best ? best.best : '—'}</b>
+      </div>
+      <div class="modal__stat">
+        <span>Mejor piloto</span>
+        <b>${top ? `${top.icon || ''} ${esc(top.name)}`.trim() : '—'}</b>
+      </div>
+      <div class="modal__stat">
+        <span>Partidas jugadas</span>
+        <b>${totalGames}</b>
+      </div>
+      <div class="modal__stat">
+        <span>Pilotos registrados</span>
+        <b>${ranking.length}</b>
+      </div>
+    </div>
+  `;
+
+  openModal({
+    icon: game.glyph || '🎮',
+    title: game.title,
+    html,
+    actions: [
+      { label: '▶ Jugar ahora', href: game.url, variant: 'btn--play' },
+      { label: 'Cerrar' },
+    ],
+  });
+}
+
+/* ---------------------------------------------------------
+   6. Aviso flotante
+   --------------------------------------------------------- */
+
+const toastEl = $('#toast');
+let toastTimer = null;
+
+function toast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add('is-visible');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2800);
+}
+
+/* ---------------------------------------------------------
+   7. Eventos globales
+   --------------------------------------------------------- */
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-close], [data-soon], [data-soon-card], [data-cat], [data-scroll], [data-details]');
+  if (!target) return;
+
+  /* Cerrar modal */
+  if (target.hasAttribute('data-close')) {
+    closeModal();
+    return;
+  }
+
+  /* Secciones no disponibles */
+  if (target.hasAttribute('data-soon')) {
+    toast(target.dataset.soon);
+    return;
+  }
+
+  /* Juego todavía no creado */
+  if (target.hasAttribute('data-soon-card')) {
+    const game = gameById(target.dataset.soonCard);
+    if (game) openSoon(game);
+    return;
+  }
+
+  /* Categoría */
+  if (target.hasAttribute('data-cat')) {
+    const cat = target.dataset.cat;
+    state.category = state.category === cat ? null : cat;
+    state.filter = 'all';
+    $('#buscar').value = '';
+    state.query = '';
+
+    $$('.chip[data-filter]').forEach((c) => {
+      c.classList.toggle('is-active', c.dataset.filter === 'all');
+    });
+
+    applyFilters();
+
+    const visibles = $$('.card:not(.is-hidden)', grid).length;
+    toast(
+      visibles > 0
+        ? `Mostrando ${cat} · ${visibles} juego${visibles === 1 ? '' : 's'}`
+        : `Todavía no hay juegos de ${cat}`
+    );
+
+    $('#biblioteca').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+
+  /* Navegación interna */
+  if (target.hasAttribute('data-scroll')) {
+    const where = target.dataset.scroll;
+    if (where === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      $(`#${where}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    $$('.subnav__link').forEach((l) => {
+      l.classList.toggle('is-active', l.dataset.scroll === where);
+    });
+    return;
+  }
+
+  /* Ver detalles */
+  if (target.hasAttribute('data-details')) {
+    openDetails(target.dataset.details);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !modal.hidden) closeModal();
+});
+
+/* Modal: clic en el fondo (ya cubierto por data-close) */
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+
+/* ---------------------------------------------------------
+   8. Filtros y buscador
+   --------------------------------------------------------- */
+
+$$('.chip[data-filter]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    state.filter = chip.dataset.filter;
+    state.category = null;
+
+    $$('.chip[data-filter]').forEach((c) => c.classList.toggle('is-active', c === chip));
+
+    applyFilters();
+  });
+});
+
+$('#buscar').addEventListener('input', (e) => {
+  state.query = norm(e.target.value.trim());
+  applyFilters();
+});
+
+/* ---------------------------------------------------------
+   9. Perfil y progreso en la interfaz
+   --------------------------------------------------------- */
+
+function renderProfile() {
+  const { profile, ranking } = readSugarProgress();
+  const nameEl = $('#userName');
+  const iconEl = $('#userIcon');
+  const meta = $('#heroMeta');
+
+  if (profile && profile.name) {
+    nameEl.textContent = profile.name;
+    iconEl.textContent = profile.icon || '🎮';
+
+    const mine = ranking.find((e) => norm(e.name) === norm(profile.name));
+    const best = mine ? mine.best : 0;
+
+    meta.innerHTML =
+      `Continuás como <b>${esc(profile.name)}</b> · Tu récord: <b>${best}</b> puntos`;
+
+    return;
+  }
+
+  const top = ranking[0];
+  nameEl.textContent = 'Invitado';
+  iconEl.textContent = '🎮';
+
+  meta.innerHTML = top
+    ? `Mejor piloto: <b>${top.icon || ''} ${esc(top.name)}</b> con <b>${top.best}</b> puntos`
+    : 'Todavía no jugaste. <b>¡Probá una partida!</b>';
+}
+
+/* ---------------------------------------------------------
+   10. Música ambiental
+   --------------------------------------------------------- */
+
+const btnMusic = $('#btnMusic');
+const musicText = $('.music__text', btnMusic);
+
+function renderMusicButton() {
+  const on = Ambiente.enabled;
+
+  btnMusic.classList.toggle('is-on', on);
+  btnMusic.setAttribute('aria-pressed', String(on));
+  btnMusic.title = on ? 'Desactivar la música ambiental' : 'Activar la música ambiental';
+  musicText.textContent = on ? 'Música' : 'Silencio';
+}
+
+btnMusic.addEventListener('click', () => {
+  Ambiente.toggle();
+});
+
+Ambiente.onChange(renderMusicButton);
+
+/* ---------------------------------------------------------
+   11. Arranque
+   --------------------------------------------------------- */
+
+renderCatalog();
+applyFilters();
+renderProfile();
+renderMusicButton();
+
+/* La música arranca con el primer gesto del usuario */
+Ambiente.armAutoStart();
+
+/* Refresca el progreso si el usuario vuelve desde el juego */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) renderProfile();
+});
+
+window.addEventListener('focus', renderProfile);

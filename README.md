@@ -1,12 +1,59 @@
-# proyectopasantias_conelmejorTUTORde_mucha_AURA
+# JUEGOS PRO
 
-🍭 **SUGAR RUSH** — carrera de autos con temática de caramelo (Sugar Rush, *Ralph el Demoledor*), en HTML + CSS + JavaScript.
+🎮 **JUEGOS PRO** es una biblioteca/launcher de juegos con estética Steam, hecha en HTML + CSS + JavaScript puro.
+El catálogo tiene **7 espacios**: el primero es **Sugar Rush** (ya jugable) y los otros 6 están reservados para los próximos juegos.
 
-Sin frameworks, sin librerías, sin build y **sin archivos de audio**: los sonidos se generan con la Web Audio API. Se abre directo en el navegador.
+Sin frameworks, sin librerías, sin build y **sin archivos de audio**: los sonidos y la música se generan con la Web Audio API. Se abre directo en el navegador.
 
-## Cómo jugar
+## Cómo usar la biblioteca
 
 Abrí `index.html` con doble clic (o serví la carpeta con cualquier servidor estático).
+
+- **Jugar ahora** o la tarjeta de Sugar Rush abren el juego.
+- **Música ambiental**: se activa sola con el primer clic o tecla (los navegadores no permiten audio sin interacción). El botón **Música / Silencio** de la barra superior la prende y apaga; la preferencia queda guardada en `localStorage` (`juegospro.musica`).
+- **Buscador**: filtra por nombre o etiqueta mientras escribís.
+- **Chips Todos / Disponibles / Próximamente** y las **tarjetas de categoría** filtran la grilla.
+- **Ver detalles** muestra tu récord, el mejor piloto y las partidas jugadas (lee los mismos datos que el juego).
+- Los juegos bloqueados abren un aviso de "próximamente".
+- El botón **‹** dentro del juego vuelve a la biblioteca.
+
+## Estructura
+
+```
+index.html                  Biblioteca JUEGOS PRO (launcher)
+biblioteca.css              Estilos de la biblioteca (tema Steam oscuro)
+biblioteca.js               Catálogo GAMES, filtros, buscador, modales y perfil
+ambiente.js                 Música ambiental procedural (pad, bajo, campanas, reverb)
+juegos/
+  sugar-rush/
+    index.html              Juego Sugar Rush
+    style.css               Tema caramelo del juego
+    game.js                 Lógica completa del juego
+    audio.js                Efectos, motor y música del juego
+README.md
+```
+
+### Agregar uno de los 6 juegos que faltan
+
+Todo el catálogo vive en el array `GAMES` al principio de `biblioteca.js`. Para activar un espacio:
+
+1. Creá la carpeta `juegos/mi-juego/` con su `index.html`.
+2. En `GAMES`, buscá el objeto del espacio (por ejemplo `juego-2`) y cambiá:
+   - `status: 'soon'` → `status: 'available'`
+   - `url: 'juegos/mi-juego/index.html'`
+   - `title`, `tags`, `categories`, `description`, `glyph` y `logo` (portada).
+3. Si querés portada propia, agregá una clase `cover--algo` en `biblioteca.css` y usala en `cover`.
+
+Las tarjetas, los filtros, las categorías y la búsqueda se actualizan solos.
+
+---
+
+# 🍭 Sugar Rush
+
+Carrera de autos con temática de caramelo (Sugar Rush, *Ralph el Demoledor*), en HTML + CSS + JavaScript.
+Está en `juegos/sugar-rush/index.html`.
+
+## Cómo jugar
 
 1. Escribí tu **nombre** en la pantalla de inicio.
 2. Elegí tu **piloto** entre los 8 iconos dulces (🍭 🍬 🧁 🍩 🍫 🍰 🍪 🍦).
@@ -17,6 +64,7 @@ Abrí `index.html` con doble clic (o serví la carpeta con cualquier servidor es
 | Girar | `←` / `→` o `A` / `D` |
 | Empezar / reiniciar | `Enter` o el botón **¡A CORRER!** |
 | Silenciar | `M` o el botón 🔊 del HUD |
+| Volver a la biblioteca | Botón **‹** arriba a la izquierda |
 | En celular | Botones táctiles `◀` / `▶` |
 
 ## Tabla de posiciones
@@ -29,7 +77,7 @@ Cada nombre de usuario registra su progreso en una tabla persistente (`localStor
 - La tabla se ordena por puntos (🥇🥈🥉) y tu fila aparece marcada con la etiqueta **VOS**.
 - Se puede abrir desde el inicio con **🏆 Tabla de posiciones** y también aparece al perder.
 
-Las claves usadas son `sugarush.profile` (último nombre e icono) y `sugarush.ranking` (tabla completa).
+Las claves usadas son `sugarush.profile` (último nombre e icono) y `sugarush.ranking` (tabla completa). La biblioteca lee esas mismas claves para mostrar tu perfil y tu récord.
 
 ## Mecánicas
 
@@ -44,18 +92,9 @@ Las claves usadas son `sugarush.profile` (último nombre e icono) y `sugarush.ra
 
 La dificultad sube cada 12 segundos hasta el nivel 10: el tráfico acelera, aparecen más obstáculos y la música se intensifica.
 
-## Archivos
+## Configuración del juego
 
-```
-index.html   Estructura: canvas, HUD, pantalla de inicio, tabla de posiciones y controles
-style.css    Estilos: tema caramelo (degradés rosa/lila, botones y tarjetas dulces)
-game.js      Toda la lógica: perfil, ranking, configuración, entidades, bucle y render
-audio.js     Motor de sonido procedural (efectos, motor del auto y música)
-```
-
-## Configuración
-
-Al principio de `game.js` está el objeto `CONFIG`. Lo más útil para tocar:
+Al principio de `juegos/sugar-rush/game.js` está el objeto `CONFIG`. Lo más útil para tocar:
 
 | Clave | Qué hace |
 |---|---|
@@ -73,7 +112,7 @@ Al principio de `game.js` está el objeto `CONFIG`. Lo más útil para tocar:
 
 Los iconos disponibles están en el array `ICONS`; agregar uno nuevo lo hace aparecer solo en la pantalla de inicio.
 
-## Sonido (`audio.js`)
+## Sonido del juego (`audio.js`)
 
 Todo se sintetiza en tiempo real, no hay `.mp3` ni `.wav`:
 
@@ -85,6 +124,17 @@ La API pública es `Sound.init()`, `Sound.play(nombre)`, `Sound.startEngine()`, 
 
 > ⚠️ Los navegadores exigen un gesto del usuario para habilitar audio. Por eso el `AudioContext` se crea recién en el primer clic o tecla (`unlockAudio` en `game.js`).
 
+## Música de la biblioteca (`ambiente.js`)
+
+La música ambiental también es procedural:
+
+- Progresión de 4 acordes (Am7 – Fmaj7 – Cmaj7 – G) en un pad de triángulos desafinados.
+- Bajo senoidal y campanillas pentatónicas aleatorias.
+- Reverb por convolución con una respuesta generada al vuelo y una capa de "aire" (ruido filtrado).
+- Fundidos suaves al prender/apagar y preferencia persistente.
+
+API: `Ambiente.start()`, `Ambiente.stop()`, `Ambiente.toggle()`, `Ambiente.armAutoStart()`, `Ambiente.onChange(fn)`, `Ambiente.enabled`, `Ambiente.playing`.
+
 ## Ideas para extender
 
 - **Escudo de caramelo**: otro `kind` de pickup que absorba un choque de auto.
@@ -94,7 +144,7 @@ La API pública es `Sound.init()`, `Sound.play(nombre)`, `Sound.startEngine()`, 
 - **Distintas etapas**: cambiá la paleta de `drawBackground()` / `drawRoad()` según el nivel.
 - **Multijugador local**: dos canvases o un canvas con dos jugadores y dos juegos de teclas.
 
-## Arquitectura
+## Arquitectura del juego
 
 `game.js` está dividido en secciones numeradas:
 

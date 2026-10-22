@@ -83,7 +83,7 @@ body::after {
 
 .hud__row {
   display: flex;
-  gap: 7px;
+  gap: 6px;
   align-items: stretch;
 }
 
@@ -94,7 +94,7 @@ body::after {
   justify-content: center;
   gap: 1px;
   padding: 4px 9px;
-  min-width: 68px;
+  min-width: 60px;
   background: linear-gradient(165deg, #ffffff 0%, #ffe3f3 100%);
   border: 2.5px solid #ffffff;
   border-radius: 14px;
@@ -157,6 +157,40 @@ body::after {
 .hud__value.is-boost {
   color: var(--magenta);
   text-shadow: 0 0 12px rgba(255, 45, 149, 0.75);
+}
+
+/* ---------------- Botón de volver a la biblioteca ---------------- */
+
+.stage__back {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 3px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--pink-deep);
+  background: rgba(255, 255, 255, 0.82);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(123, 47, 247, 0.28);
+  backdrop-filter: blur(4px);
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.stage__back:hover {
+  background: #ffffff;
+}
+
+.stage__back:active {
+  transform: scale(0.94);
 }
 
 /* ---------------- Botón de sonido ---------------- */

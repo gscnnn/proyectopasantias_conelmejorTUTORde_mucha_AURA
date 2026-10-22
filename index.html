@@ -2,107 +2,250 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sugar Rush — Carrera de caramelo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JUEGOS PRO — Biblioteca</title>
+  <meta name="description" content="JUEGOS PRO: tu biblioteca personal de juegos." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="biblioteca.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="hud">
-      <div class="hud__row">
-        <div class="hud__player">
-          <span class="hud__avatar" id="hudIcon">🍭</span>
-          <span class="hud__name" id="hudName">PILOTO</span>
+
+  <!-- ==================== BARRA SUPERIOR ==================== -->
+  <header class="topbar">
+    <div class="topbar__inner">
+
+      <!-- Marca: reemplaza al icono de Steam -->
+      <a class="brand" href="index.html" aria-label="JUEGOS PRO, inicio">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7.6 7.5h8.8a4.6 4.6 0 0 1 4.5 5.5l-.7 3.5a2.7 2.7 0 0 1-4.8 1L14 15.8h-4l-1.4 1.7a2.7 2.7 0 0 1-4.8-1l-.7-3.5a4.6 4.6 0 0 1 4.5-5.5Z" />
+            <path d="M8 10v3.2M6.4 11.6h3.2" />
+            <path d="M15.4 11h.01M17.4 13h.01" />
+          </svg>
+        </span>
+        <span class="brand__text">JUEGOS <b>PRO</b></span>
+      </a>
+
+      <nav class="mainnav" aria-label="Principal">
+        <a class="mainnav__link is-active" href="#">Biblioteca</a>
+        <button class="mainnav__link" type="button" data-soon="La tienda todavía no está disponible.">Tienda</button>
+        <button class="mainnav__link" type="button" data-soon="La comunidad todavía no está disponible.">Comunidad</button>
+        <button class="mainnav__link" type="button" data-soon="El soporte todavía no está disponible.">Soporte</button>
+      </nav>
+
+      <div class="topbar__actions">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input id="buscar" type="search" placeholder="Buscar en tu biblioteca" autocomplete="off" />
+        </label>
+
+        <!-- Música ambiental -->
+        <button class="music" id="btnMusic" type="button" aria-pressed="true"
+                title="Activar o desactivar la música ambiental">
+          <span class="music__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="music__text">Música</span>
+        </button>
+
+        <div class="user">
+          <span class="user__avatar" id="userIcon">🎮</span>
+          <span class="user__info">
+            <span class="user__name" id="userName">Invitado</span>
+            <span class="user__state">Conectado</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== SUB-NAVEGACIÓN ==================== -->
+  <div class="subnav">
+    <div class="subnav__inner">
+      <button class="subnav__link is-active" type="button" data-scroll="top">Explorar</button>
+      <button class="subnav__link" type="button" data-scroll="biblioteca">Mi biblioteca</button>
+      <button class="subnav__link" type="button" data-scroll="categorias">Categorías</button>
+      <button class="subnav__link" type="button" data-soon="Las recomendaciones personalizadas todavía no están disponibles.">Recomendaciones</button>
+
+      <span class="subnav__spacer"></span>
+
+      <button class="subnav__install" type="button" data-soon="JUEGOS PRO funciona directo en el navegador, sin instalación.">
+        Instalar JUEGOS PRO
+      </button>
+    </div>
+  </div>
+
+  <main class="page" id="top">
+
+    <!-- ==================== DESTACADO ==================== -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero__art" aria-hidden="true">
+        <span class="hero__blob hero__blob--a"></span>
+        <span class="hero__blob hero__blob--b"></span>
+        <span class="hero__blob hero__blob--c"></span>
+        <span class="hero__candy">🍭</span>
+        <span class="hero__candy hero__candy--sm hero__candy--a">🍬</span>
+        <span class="hero__candy hero__candy--sm hero__candy--b">🧁</span>
+        <span class="hero__candy hero__candy--sm hero__candy--c">🍩</span>
+      </div>
+
+      <div class="hero__body">
+        <span class="badge badge--live"><span class="dot"></span> Disponible ahora</span>
+        <h1 class="hero__title" id="heroTitle">Sugar Rush</h1>
+        <p class="hero__tags">Carreras · Arcade · Caramelo</p>
+        <p class="hero__desc">
+          Esquivá el tráfico, juntá caramelos turbo y escalá la tabla de posiciones
+          en la pista más dulce de la biblioteca.
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn--play" href="juegos/sugar-rush/index.html">
+            <span class="btn__icon" aria-hidden="true">▶</span> Jugar ahora
+          </a>
+          <button class="btn btn--ghost" type="button" data-details="sugar-rush">Ver detalles</button>
         </div>
 
-        <div class="hud__box">
-          <span class="hud__label">Puntos</span>
-          <span class="hud__value" id="score">0</span>
-        </div>
+        <p class="hero__meta" id="heroMeta">Cargando tu progreso…</p>
+      </div>
+    </section>
 
-        <div class="hud__box">
-          <span class="hud__label">Récord</span>
-          <span class="hud__value" id="best">0</span>
-        </div>
+    <!-- ==================== BIBLIOTECA ==================== -->
+    <section class="shelf" id="biblioteca" aria-labelledby="libTitle">
+      <div class="shelf__head">
+        <h2 class="shelf__title" id="libTitle">
+          Mi biblioteca <span class="shelf__count" id="libCount">7 juegos</span>
+        </h2>
 
-        <div class="hud__box hud__box--level">
-          <span class="hud__label">Nivel</span>
-          <span class="hud__value" id="level">1</span>
+        <div class="chips" role="group" aria-label="Filtrar biblioteca">
+          <button class="chip is-active" type="button" data-filter="all">Todos</button>
+          <button class="chip" type="button" data-filter="available">Disponibles</button>
+          <button class="chip" type="button" data-filter="soon">Próximamente</button>
         </div>
+      </div>
 
-        <button class="hud__mute" id="btnMute" type="button" aria-label="Activar o desactivar sonido">
-          <span id="muteIcon">🔊</span>
+      <div class="grid" id="grid"></div>
+
+      <p class="empty" id="empty" hidden>
+        <span class="empty__icon" aria-hidden="true">🔍</span>
+        No encontramos juegos con ese filtro.
+      </p>
+    </section>
+
+    <!-- ==================== CATEGORÍAS ==================== -->
+    <section class="shelf" id="categorias" aria-labelledby="catTitle">
+      <div class="shelf__head">
+        <h2 class="shelf__title" id="catTitle">Explorar por categoría</h2>
+      </div>
+
+      <div class="cats">
+        <button class="cat cat--race" type="button" data-cat="Carreras">
+          <span class="cat__icon" aria-hidden="true">🏁</span>
+          <span class="cat__name">Carreras</span>
+          <span class="cat__count">1 juego</span>
+        </button>
+
+        <button class="cat cat--puzzle" type="button" data-cat="Puzles">
+          <span class="cat__icon" aria-hidden="true">🧩</span>
+          <span class="cat__name">Puzles</span>
+          <span class="cat__count">Próximamente</span>
+        </button>
+
+        <button class="cat cat--strategy" type="button" data-cat="Estrategia">
+          <span class="cat__icon" aria-hidden="true">♟️</span>
+          <span class="cat__name">Estrategia</span>
+          <span class="cat__count">Próximamente</span>
+        </button>
+
+        <button class="cat cat--action" type="button" data-cat="Acción">
+          <span class="cat__icon" aria-hidden="true">💥</span>
+          <span class="cat__name">Acción</span>
+          <span class="cat__count">Próximamente</span>
+        </button>
+
+        <button class="cat cat--adventure" type="button" data-cat="Aventura">
+          <span class="cat__icon" aria-hidden="true">🗺️</span>
+          <span class="cat__name">Aventura</span>
+          <span class="cat__count">Próximamente</span>
+        </button>
+
+        <button class="cat cat--classic" type="button" data-cat="Clásicos">
+          <span class="cat__icon" aria-hidden="true">🕹️</span>
+          <span class="cat__name">Clásicos</span>
+          <span class="cat__count">Próximamente</span>
         </button>
       </div>
+    </section>
 
-      <!-- Barra de boost: solo visible mientras el potenciador está activo -->
-      <div class="boost" id="boostBar" aria-hidden="true">
-        <div class="boost__fill" id="boostFill"></div>
-        <span class="boost__label">TURBO</span>
-      </div>
-    </header>
-
-    <div class="stage">
-      <canvas id="game" width="480" height="720" aria-label="Pista del juego"></canvas>
-
-      <!-- ================= PANTALLA DE INICIO ================= -->
-      <section class="screen" id="screenStart">
-        <div class="logo">
-          <span class="logo__sugar">SUGAR</span>
-          <span class="logo__rush">RUSH</span>
-        </div>
-
-        <p class="screen__hint">¿Quién va a correr?</p>
-
-        <input
-          id="nameInput"
-          class="input"
-          type="text"
-          maxlength="12"
-          placeholder="Escribí tu nombre"
-          autocomplete="off"
-          spellcheck="false"
-        />
-
-        <p class="screen__label">Elegí tu piloto</p>
-        <div class="icons" id="iconGrid"></div>
-
-        <button class="btn btn--play" id="btnStart" type="button">¡A CORRER!</button>
-        <button class="btn btn--ghost" id="btnOpenRanking" type="button">🏆 Tabla de posiciones</button>
-      </section>
-
-      <!-- ================= PANTALLA DE FIN ================= -->
-      <section class="screen is-hidden" id="screenOver">
-        <h2 class="screen__title" id="overTitle">¡CHOQUE DULCE!</h2>
-        <p class="screen__text" id="overText"></p>
-        <div class="rank" id="overRank"></div>
-        <div class="screen__actions">
-          <button class="btn btn--play" id="btnAgain" type="button">Otra vez</button>
-          <button class="btn btn--ghost" id="btnChangePilot" type="button">Cambiar piloto</button>
-        </div>
-      </section>
-
-      <!-- ================= TABLA DE POSICIONES ================= -->
-      <section class="screen is-hidden" id="screenRanking">
-        <h2 class="screen__title">🏆 Tabla de posiciones</h2>
-        <div class="rank rank--full" id="rankPanel"></div>
-        <button class="btn btn--ghost" id="btnCloseRanking" type="button">Volver</button>
-      </section>
-    </div>
-
-    <!-- Controles táctiles (se muestran en pantallas con touch) -->
-    <div class="touch" id="touch">
-      <button class="touch__btn" data-dir="-1" type="button" aria-label="Izquierda">◀</button>
-      <button class="touch__btn" data-dir="1" type="button" aria-label="Derecha">▶</button>
-    </div>
   </main>
 
-  <script src="audio.js"></script>
-  <script src="game.js"></script>
+  <!-- ==================== PIE ==================== -->
+  <footer class="foot">
+    <div class="foot__inner">
+      <div class="foot__brand">
+        <span class="brand__mark brand__mark--sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7.6 7.5h8.8a4.6 4.6 0 0 1 4.5 5.5l-.7 3.5a2.7 2.7 0 0 1-4.8 1L14 15.8h-4l-1.4 1.7a2.7 2.7 0 0 1-4.8-1l-.7-3.5a4.6 4.6 0 0 1 4.5-5.5Z" />
+            <path d="M8 10v3.2M6.4 11.6h3.2" />
+            <path d="M15.4 11h.01M17.4 13h.01" />
+          </svg>
+        </span>
+        <span class="brand__text brand__text--sm">JUEGOS <b>PRO</b></span>
+        <p>Tu biblioteca personal de juegos.</p>
+      </div>
+
+      <div class="foot__cols">
+        <div class="foot__col">
+          <h3>JUEGOS PRO</h3>
+          <button type="button" data-soon="Acerca de JUEGOS PRO: próximamente.">Acerca de</button>
+          <button type="button" data-soon="La sección de creadores todavía no está disponible.">Creadores</button>
+          <button type="button" data-soon="La sección de lanzamientos todavía no está disponible.">Lanzamientos</button>
+        </div>
+
+        <div class="foot__col">
+          <h3>BIBLIOTECA</h3>
+          <button type="button" data-scroll="biblioteca">Mis juegos</button>
+          <button type="button" data-scroll="categorias">Categorías</button>
+          <button type="button" data-soon="Las estadísticas todavía no están disponibles.">Estadísticas</button>
+        </div>
+
+        <div class="foot__col">
+          <h3>INFORMACIÓN LEGAL</h3>
+          <button type="button" data-soon="Política de privacidad: próximamente.">Privacidad</button>
+          <button type="button" data-soon="Términos de uso: próximamente.">Términos</button>
+          <button type="button" data-soon="Avisos legales: próximamente.">Avisos</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot__legal">
+      © 2026 JUEGOS PRO. Todos los derechos reservados. Los juegos y sus marcas pertenecen a sus respectivos dueños.
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL ==================== -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__close" type="button" data-close aria-label="Cerrar">×</button>
+      <span class="modal__icon" id="modalIcon">🔒</span>
+      <h2 class="modal__title" id="modalTitle">Próximamente</h2>
+      <p class="modal__text" id="modalText"></p>
+      <div class="modal__actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- ==================== AVISO FLOTANTE ==================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="ambiente.js"></script>
+  <script src="biblioteca.js"></script>
 </body>
 </html>
