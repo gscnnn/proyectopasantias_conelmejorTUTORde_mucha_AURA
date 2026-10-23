@@ -1,9 +1,9 @@
 # JUEGOS PRO
 
 🎮 **JUEGOS PRO** es una biblioteca/launcher de juegos con estética Steam, hecha en HTML + CSS + JavaScript puro.
-El catálogo tiene **7 espacios**: el primero es **Sugar Rush** (ya jugable) y los otros 6 están reservados para los próximos juegos.
+El catálogo tiene **7 espacios**: el 1 es **Sugar Rush**, el 2 **Super Mario Bros.**, el 3 **Tesla Roadster Dash** y los espacios 4 a 7 quedan reservados para los próximos juegos.
 
-Sin frameworks, sin librerías, sin build y **sin archivos de audio**: los sonidos y la música se generan con la Web Audio API. Se abre directo en el navegador.
+La biblioteca, Sugar Rush y Mario no usan frameworks ni build. Tesla Roadster Dash usa una **copia local de Three.js** (`r149`) para el 3D. No hay archivos de audio: todos los sonidos y la música se generan con la Web Audio API. Se abre directo en el navegador.
 
 ## Cómo usar la biblioteca
 
@@ -30,10 +30,21 @@ juegos/
     style.css               Tema caramelo del juego
     game.js                 Lógica completa del juego
     audio.js                Efectos, motor y música del juego
+  mario-bros/
+    index.html              Juego Super Mario Bros.
+    style.css               Marco y HUD estilo NES
+    game.js                 Motor de plataformas, 27 niveles, enemigos y guardado
+    audio.js                Música y efectos 8-bit procedurales
+  tesla-roadster-dash/
+    index.html              Juego Tesla Roadster Dash
+    style.css               Tema neón del juego
+    game.js                 Runner 3D: pista, auto, obstáculos, nitro y HUD
+    vendor/three.min.js     Three.js r149 local (funciona sin internet)
+    image1.png … image6.png Referencias visuales del auto
 README.md
 ```
 
-### Agregar uno de los 6 juegos que faltan
+### Agregar un juego nuevo
 
 Todo el catálogo vive en el array `GAMES` al principio de `biblioteca.js`. Para activar un espacio:
 
@@ -167,3 +178,101 @@ API: `Ambiente.start()`, `Ambiente.stop()`, `Ambiente.toggle()`, `Ambiente.armAu
 17. Persistencia y arranque
 
 El bucle usa **delta time** (`dt`), así que la velocidad del juego no depende de los FPS, y está protegido con `try/catch` para que un error en un frame no congele la partida. Cada elemento se dibuja con primitivas de canvas: no hace falta ningún asset externo (los iconos son emoji).
+
+---
+
+# 🍄 Super Mario Bros.
+
+Clone de plataformas al estilo NES en `juegos/mario-bros/index.html`.
+El mundo se dibuja en un canvas de **256 × 240** píxeles y se escala a la ventana, con pixel-art nítido.
+
+Tiene **27 niveles**: **9 mundos × 3 niveles**. Los niveles se generan de forma **determinista** a partir de una semilla (`mulberry32(1013 + índice * 7919)`), así que cada nivel es siempre igual y se puede completar de principio a fin. Incluye pantalla de selección de nivel, pausa, vidas, game over y guardado de progreso.
+
+## Cómo jugar
+
+| Acción | Control |
+|---|---|
+| Caminar | `←` / `→` o `A` / `D` |
+| Saltar (con altura variable) | `Espacio`, `Z`, `↑` o `W` |
+| Correr | `Shift` o `X` |
+| Pausa | `P` o `Esc` |
+| Silenciar | `M` o el botón 🔊 del HUD |
+| Elegir nivel | Pantalla de selección al empezar |
+| Volver a la biblioteca | Botón **‹** arriba a la izquierda |
+
+## Mecánicas
+
+| Elemento | Qué hace |
+|---|---|
+| 🍄 **Hongo** | Agranda a Mario y le permite romper bloques. |
+| 🪙 **Monedas** | Suman puntos y monedas. |
+| 🧱 **Bloques** | Se rompen al golpearlos de grande o desde abajo; algunos guardan monedas u hongos. |
+| 👾 **Goomba** | Se elimina saltando encima. |
+| 🐢 **Koopa** | Al pisarla queda el caparazón; patearlo elimina a otros enemigos. |
+| 🕳️ **Pozos** | Caer equivale a perder una vida. |
+| 🚩 **Bandera** | Llegar al final completa el nivel y desbloquea el siguiente. |
+| ⏱️ **Vidas** | Empezás con 3; al quedarte sin vidas aparece el game over. |
+
+## Guardado y audio
+
+- Progreso en `localStorage` con la clave `mariobros.save`: `{ unlocked, best, current }` (niveles desbloqueados, mejor puntaje y nivel actual).
+- Silencio persistente en `mariobros.mute`.
+- `audio.js` sintetiza la música y los efectos 8-bit en tiempo real (salto, moneda, pisotón, power-up, bandera, muerte), sin archivos de audio.
+- Para pruebas automatizadas existe `window.MarioDebug` con accesos al estado, `startLevel`, `update`, `render` y `generateLevel`.
+
+---
+
+# ⚡ Tesla Roadster Dash
+
+Runner 3D infinito en `juegos/tesla-roadster-dash/index.html`.
+Usa **Three.js r149** desde `vendor/three.min.js`, así que funciona sin conexión a internet. El auto, la pista, los obstáculos y los efectos se construyen por código: no hay modelos ni texturas externas.
+
+## Cómo jugar
+
+| Acción | Control |
+|---|---|
+| Mover a la izquierda / derecha | `A` / `D` (o `←` / `→`) |
+| Volar hacia arriba / abajo | `W` / `S` (o `↑` / `↓`) |
+| Giros en el aire | `A` / `D` mientras volás |
+| Nitro | `Shift` (consume 1 carga) |
+| Boost | `Espacio` |
+| Empezar / reintentar | Botón o `Enter` / `Espacio` |
+| Música | Botón **♫ Música / Pausar** |
+| Volver a la biblioteca | Botón **← Volver** |
+
+## Mecánicas
+
+| Elemento | Qué hace |
+|---|---|
+| 🚗 **Tesla Roadster** | Se inclina al doblar, hace barrel rolls en el aire y acelera solo con el tiempo. |
+| 🚧 **Conos y barreras** | Obstáculos a ras del suelo: se esquivan o se sobrevuelan. |
+| 🛸 **Drones** | Flotan a media altura: castigan volar sin cuidado. |
+| 💎 **Gemas** | +150 puntos. |
+| 🧪 **Nitro** | Suma una carga (máximo 3). Con `Shift` se activa 2,6 s de velocidad extrema, FOV ampliado y propulsores al máximo. |
+| 🚀 **Boost** | Impulso corto con `Espacio` y recarga automática. |
+| 💥 **Choque** | Termina la partida, muestra puntos, distancia y récord, y permite reintentar o volver al menú. |
+
+La velocidad base sube con el tiempo (hasta ~500 km/h con nitro). El HUD muestra puntos, velocidad, distancia y cargas de nitro.
+
+## Sonido y guardado
+
+- **Motor**: dos osciladores continuos que suben de frecuencia y filtro con la velocidad.
+- **Propulsores**: cada pulsación de control dispara un soplido de ruido filtrado.
+- **Efectos**: nitro, boost, recogida de gema/nitro y choque.
+- **Música**: secuenciador procedural estilo muscle car (bombo, caja, hi-hats, bajo y acordes), sin archivos de audio.
+- Récord en `localStorage` con la clave `teslaRoadster.record`; la preferencia de música se guarda en `teslaRoadster.musica`.
+
+> Si ya habías abierto una versión anterior del juego, hacé una recarga forzada (**Ctrl + F5**) para descartar el caché del navegador.
+
+## Archivos del juego
+
+```
+juegos/tesla-roadster-dash/
+  index.html            HUD, menú, pantalla de choque y carga de scripts
+  style.css             Tema neón (rojo/cian) y pantallas
+  game.js               Escena, auto, pista, obstáculos, nitro, audio y bucle
+  vendor/three.min.js   Three.js r149 local
+  image1.png … image6.png  Referencias del Roadster
+```
+
+`game.js` está dividido en secciones numeradas: utilidades y DOM, audio procedural, escena y luces, mundo, auto, obstáculos/partículas, estado y HUD, entrada, flujo de partida, lógica, cámara y bucle principal.

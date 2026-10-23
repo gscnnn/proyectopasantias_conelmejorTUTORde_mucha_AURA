@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>TESLA ROADSTER DASH - JUEGOS PRO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Exo:wght@400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loading">
+    <div class="loading-inner">
+      <div class="loading-logo">TESLA</div>
+      <div class="loading-sub">ROADSTER DASH</div>
+      <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+      <div class="loading-text">CARGANDO PROPULSORES...</div>
+    </div>
+  </div>
+
+  <!-- HUD del juego -->
+  <div id="ui">
+    <div class="hud-top">
+      <a class="btn-back" href="../../index.html">← VOLVER</a>
+      <div class="score-box">
+        <div class="label">PUNTOS</div>
+        <div class="value" id="score">0</div>
+      </div>
+      <div class="score-box">
+        <div class="label">VELOCIDAD</div>
+        <div class="value" id="spd">0</div>
+      </div>
+      <div class="score-box">
+        <div class="label">DISTANCIA</div>
+        <div class="value" id="dist">0m</div>
+      </div>
+      <div class="nitro-box">
+        <div class="label">NITRO</div>
+        <div class="nitro-bar"><div class="nitro-bar-fill" id="nitroFill"></div></div>
+        <div class="nitro-count" id="nitroCount">0</div>
+      </div>
+      <button class="btn-music" id="btnMusic">♫ MÚSICA</button>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="controls">
+        <div>A/D - GIROS EN EL AIRE</div>
+        <div>W/S - ELEVAR / BAJAR</div>
+        <div>SHIFT - NITRO</div>
+        <div>ESPACIO - BOOST</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menú principal -->
+  <div id="menu" class="menu">
+    <div class="menu-bg"></div>
+    <div class="menu-content">
+      <div class="menu-title">TESLA ROADSTER</div>
+      <div class="menu-sub">ROADSTER DASH</div>
+      <div class="menu-desc">SURCÁ EL CIELO • DA GIROS • USÁ NITRO • ACELERÁ AL MÁXIMO</div>
+      <button class="menu-btn" id="btnStart">INICIAR CARRERA</button>
+      <div class="menu-record">RÉCORD: <span id="menuBest">0</span></div>
+      <div class="menu-hint">Los propulsores rugen con cada maniobra</div>
+      <a class="menu-back" href="../../index.html">← VOLVER A LA BIBLIOTECA</a>
+    </div>
+  </div>
+
+  <!-- Pantalla de choque -->
+  <div id="gameover" class="gameover">
+    <div class="gameover-bg"></div>
+    <div class="gameover-content">
+      <div class="gameover-title">CHOQUE</div>
+      <div class="gameover-stats">
+        <div class="stat"><span>PUNTOS</span><span id="goPoints">0</span></div>
+        <div class="stat"><span>DISTANCIA</span><span id="goDist">0m</span></div>
+        <div class="stat"><span>RÉCORD</span><span id="goBest">0</span></div>
+      </div>
+      <div class="menu-actions">
+        <button class="menu-btn" id="btnRetry">REINTENTAR</button>
+        <button class="menu-btn menu-btn--ghost" id="btnMenu">MENÚ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flash"></div>
+
+  <canvas id="canvas"></canvas>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="game.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Super Mario Bros. — JUEGOS PRO</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- ================= BARRA SUPERIOR ================= -->
+    <header class="bar">
+      <a class="bar__back" href="../../index.html" title="Volver a JUEGOS PRO" aria-label="Volver a la biblioteca">‹</a>
+      <div class="bar__titles">
+        <span class="bar__brand">JUEGOS PRO</span>
+        <span class="bar__game">SUPER MARIO BROS.</span>
+      </div>
+      <button class="bar__mute" id="btnMute" type="button" aria-label="Activar o desactivar sonido">
+        <span id="muteIcon">🔊</span>
+      </button>
+    </header>
+
+    <!-- ================= HUD ================= -->
+    <section class="hud" aria-label="Estado de la partida">
+      <div class="hud__cell">
+        <span>MUNDO</span>
+        <b id="hudWorld">1-1</b>
+      </div>
+      <div class="hud__cell">
+        <span>PUNTOS</span>
+        <b id="hudScore">000000</b>
+      </div>
+      <div class="hud__cell">
+        <span>MONEDAS</span>
+        <b id="hudCoins">×00</b>
+      </div>
+      <div class="hud__cell">
+        <span>VIDAS</span>
+        <b id="hudLives">×3</b>
+      </div>
+      <div class="hud__cell">
+        <span>TIEMPO</span>
+        <b id="hudTime">300</b>
+      </div>
+    </section>
+
+    <!-- ================= ESCENARIO ================= -->
+    <div class="stage" id="stage">
+      <canvas id="game" width="256" height="240" aria-label="Nivel de Super Mario Bros."></canvas>
+      <div class="stage__scan" aria-hidden="true"></div>
+
+      <!-- ---------- PANTALLA DE INICIO ---------- -->
+      <section class="screen screen--start" id="screenStart">
+        <div class="logo" aria-label="Super Mario Bros.">
+          <span class="logo__super">SUPER</span>
+          <span class="logo__mario">MARIO</span>
+          <span class="logo__bros">BROS.</span>
+        </div>
+
+        <p class="screen__sub">27 niveles · 9 mundos · 1 fontanero</p>
+
+        <div class="screen__actions">
+          <button class="btn btn--play" id="btnPlay" type="button">▶ JUGAR</button>
+          <button class="btn btn--ghost" id="btnSelect" type="button">SELECCIONAR NIVEL</button>
+        </div>
+
+        <p class="hint">← → MOVER · Z o ESPACIO SALTAR · X CORRER / FUEGO</p>
+        <p class="hint hint--best" id="startBest">NUEVO JUEGO</p>
+      </section>
+
+      <!-- ---------- SELECCIÓN DE NIVEL ---------- -->
+      <section class="screen screen--panel is-hidden" id="screenSelect">
+        <h2 class="screen__title">ELIGE UN NIVEL</h2>
+        <p class="screen__sub">Completá un nivel para desbloquear el siguiente.</p>
+
+        <div class="levels" id="levelGrid" role="group" aria-label="Niveles"></div>
+
+        <button class="btn btn--ghost" id="btnSelectBack" type="button">VOLVER</button>
+      </section>
+
+      <!-- ---------- PAUSA ---------- -->
+      <section class="screen screen--panel is-hidden" id="screenPause">
+        <h2 class="screen__title">PAUSA</h2>
+        <p class="screen__sub">La partida está detenida.</p>
+
+        <div class="screen__actions">
+          <button class="btn btn--play" id="btnResume" type="button">CONTINUAR</button>
+          <button class="btn btn--ghost" id="btnRestart" type="button">REINICIAR NIVEL</button>
+          <button class="btn btn--ghost" id="btnToSelect" type="button">ELEGIR NIVEL</button>
+        </div>
+      </section>
+
+      <!-- ---------- RESULTADO ---------- -->
+      <section class="screen screen--panel is-hidden" id="screenResult">
+        <h2 class="screen__title" id="resultTitle">NIVEL COMPLETO</h2>
+        <p class="screen__text" id="resultText"></p>
+        <div class="screen__actions" id="resultActions"></div>
+      </section>
+    </div>
+
+    <!-- ================= CONTROLES TÁCTILES ================= -->
+    <div class="touch">
+      <div class="touch__side">
+        <button class="touch__btn" type="button" data-key="left" aria-label="Izquierda">◀</button>
+        <button class="touch__btn" type="button" data-key="right" aria-label="Derecha">▶</button>
+      </div>
+      <div class="touch__side">
+        <button class="touch__btn touch__btn--b" type="button" data-key="run" aria-label="Correr y disparar">B</button>
+        <button class="touch__btn touch__btn--a" type="button" data-key="jump" aria-label="Saltar">A</button>
+      </div>
+    </div>
+
+    <p class="foot">JUEGOS PRO · juego 2 · homenaje a Super Mario Bros. de NES</p>
+  </main>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

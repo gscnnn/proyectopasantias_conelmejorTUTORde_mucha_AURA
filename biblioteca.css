@@ -770,6 +770,142 @@ a {
   z-index: -1;
 }
 
+/* --- Portada de Tesla Roadster Dash --- */
+
+.cover--tesla {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.9) 0 8px, transparent 9px),
+    radial-gradient(circle at 70% 15%, rgba(0, 255, 255, 0.8) 0 6px, transparent 7px),
+    linear-gradient(145deg, #0a0e14 0%, #1a0000 40%, #000000 70%, #0a0a2a 100%);
+}
+
+.cover--tesla::before {
+  content: "";
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  width: 60%;
+  height: 35%;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(90deg, transparent 0%, #ff0000 10%, #ff0000 90%, transparent 100%);
+  clip-path: polygon(0 100%, 10% 0, 90% 0, 100% 100%);
+  filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.8));
+}
+
+.cover--tesla::after {
+  content: "";
+  position: absolute;
+  bottom: 15%;
+  left: 50%;
+  width: 50%;
+  height: 8%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #00ffff, #0066ff, #00ffff);
+  border-radius: 50%;
+  filter: blur(8px);
+  animation: teslaGlow 2s ease-in-out infinite;
+}
+
+@keyframes teslaGlow {
+  0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+}
+
+.cover--tesla .card__glyph {
+  position: relative;
+  z-index: 2;
+  font-size: 70px;
+  filter: drop-shadow(0 0 30px rgba(0, 255, 255, 0.9));
+  animation: teslaFloat 3s ease-in-out infinite;
+}
+
+@keyframes teslaFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.cover--tesla .card__logo {
+  position: relative;
+  z-index: 2;
+  font-family: "Orbitron", monospace;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.4;
+  color: #ffffff;
+  text-shadow:
+    0 0 10px #ff0000,
+    2px 2px 0 #000,
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000;
+  letter-spacing: 0.15em;
+}
+
+.cover--mario {
+  background:
+    radial-gradient(circle at 22% 16%, rgba(255, 255, 255, 0.9) 0 10px, transparent 11px),
+    radial-gradient(circle at 34% 16%, rgba(255, 255, 255, 0.85) 0 14px, transparent 15px),
+    radial-gradient(circle at 46% 17%, rgba(255, 255, 255, 0.75) 0 10px, transparent 11px),
+    linear-gradient(180deg, #5c94fc 0%, #5c94fc 66%, #c84c0c 66%, #c84c0c 100%);
+  background-color: #5c94fc;
+}
+
+/* Franja de suelo con juntas de ladrillo */
+.cover--mario::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 1px, transparent 1px);
+  background-size: 18px 18px, 18px 18px;
+  background-position: 0 0, 0 -1px;
+  opacity: 0.85;
+}
+
+/* Bloque de interrogación decorativo */
+.cover--mario::after {
+  content: "?";
+  position: absolute;
+  top: 14%;
+  right: 10%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 18px;
+  color: #6b3a12;
+  background: #fcd800;
+  border: 3px solid #6b3a12;
+  box-shadow: inset 0 0 0 3px #ffe680;
+  z-index: 0;
+}
+
+.cover--mario .card__glyph {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+}
+
+.cover--mario .card__logo {
+  z-index: 1;
+  font-family: "Press Start 2P", monospace;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #ffffff;
+  text-shadow:
+    2px 2px 0 #000,
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000;
+}
+
 .card__glyph {
   font-size: 66px;
   line-height: 1;

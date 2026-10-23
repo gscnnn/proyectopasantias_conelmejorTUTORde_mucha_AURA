@@ -26,21 +26,31 @@ const GAMES = [
   },
   {
     id: 'juego-2',
-    title: 'Juego 2',
-    tags: ['En desarrollo'],
-    categories: [],
-    status: 'soon',
-    accent: '#e16235',
-    hint: 'El segundo juego todavía no está creado. Cuando lo definas, se activa desde acá.',
+    title: 'Super Mario Bros.',
+    subtitle: 'Aventura de plataformas',
+    tags: ['Plataformas', 'Aventura', 'Clásico'],
+    categories: ['Aventura', 'Clásicos'],
+    status: 'available',
+    cover: 'mario',
+    glyph: '🍄',
+    logo: 'SUPER<br>MARIO',
+    url: 'juegos/mario-bros/index.html',
+    description:
+      '27 niveles y 9 mundos al estilo NES: saltá sobre goombas, pateá caparazones, rompé bloques, agarrá hongos y llegá a la bandera.',
   },
   {
     id: 'juego-3',
-    title: 'Juego 3',
-    tags: ['En desarrollo'],
-    categories: [],
-    status: 'soon',
-    accent: '#2f7dd6',
-    hint: 'Espacio reservado para el tercer juego de la biblioteca.',
+    title: 'Tesla Roadster Dash',
+    subtitle: 'Velocidad cósmica',
+    tags: ['Carreras', '3D', 'Acción'],
+    categories: ['Carreras', 'Acción'],
+    status: 'available',
+    cover: 'tesla',
+    glyph: '⚡',
+    logo: 'TESLA<br>ROADSTER',
+    url: 'juegos/tesla-roadster-dash/index.html',
+    description:
+      'Conduce el Tesla Roadster, vuela, da giros en el aire, usa nitro con propulsores y alcanza la máxima puntuación.',
   },
   {
     id: 'juego-4',
@@ -131,6 +141,35 @@ function readSugarProgress() {
   return { profile, ranking };
 }
 
+/* Progreso de Super Mario Bros. (localStorage del juego) */
+function readMarioProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('mariobros.save') || 'null');
+    if (raw && typeof raw.unlocked === 'number') {
+      return {
+        unlocked: Math.max(1, Math.min(27, Math.round(raw.unlocked))),
+        best: Math.max(0, Math.round(raw.best || 0)),
+        current: Math.max(0, Math.min(26, Math.round(raw.current || 0))),
+      };
+    }
+  } catch (e) {
+    /* sin datos */
+  }
+  return { unlocked: 1, best: 0, current: 0 };
+}
+
+const nombreNivel = (i) => `${Math.floor(i / 3) + 1}-${(i % 3) + 1}`;
+
+/* Récord de Tesla Roadster Dash (localStorage del juego) */
+function readTeslaRecord() {
+  try {
+    const n = Number(localStorage.getItem('teslaRoadster.record'));
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
 /* ---------------------------------------------------------
    4. Render del catálogo
    --------------------------------------------------------- */
@@ -157,7 +196,7 @@ function cardTemplate(game, index) {
          <span class="card__lock" aria-hidden="true">🔒</span>
          <span class="card__badge card__badge--soon">Próximamente</span>
        </button>`
-    : `<a class="card__cover cover--sugar" href="${game.url}" aria-label="Jugar ${esc(game.title)}">
+    : `<a class="card__cover cover--${esc(game.cover || 'sugar')}" href="${game.url}" aria-label="Jugar ${esc(game.title)}">
          <span class="card__glyph" aria-hidden="true">${game.glyph}</span>
          <span class="card__badge">Disponible</span>
          <span class="card__logo">${game.logo}</span>
@@ -184,6 +223,25 @@ function cardTemplate(game, index) {
 
 function renderCatalog() {
   grid.innerHTML = GAMES.map(cardTemplate).join('');
+  renderCategories();
+}
+
+/* Los contadores de categoría salen del catálogo, no de valores fijos */
+function renderCategories() {
+  $$('.cat').forEach((cat) => {
+    const key = cat.dataset.cat;
+    const total = GAMES.filter(
+      (g) => g.status === 'available' && (g.categories || []).includes(key)
+    ).length;
+
+    const count = $('.cat__count', cat);
+    if (!count) return;
+
+    count.textContent =
+      total === 0 ? 'Próximamente' : total === 1 ? '1 juego' : `${total} juegos`;
+
+    cat.classList.toggle('has-games', total > 0);
+  });
 }
 
 function applyFilters() {
@@ -289,6 +347,85 @@ function openDetails(id) {
 
   if (game.status === 'soon') {
     openSoon(game);
+    return;
+  }
+
+  /* Super Mario Bros.: progreso propio del juego */
+  if (game.id === 'juego-2') {
+    const mario = readMarioProgress();
+    const completados = Math.max(0, mario.unlocked - 1);
+
+    const html = `
+      <p>${esc(game.description)}</p>
+      <p style="margin-top:10px"><b style="color:#fff">Etiquetas:</b> ${esc(game.tags.join(' · '))}</p>
+      <div class="modal__stats">
+        <div class="modal__stat">
+          <span>Niveles desbloqueados</span>
+          <b>${mario.unlocked} / 27</b>
+        </div>
+        <div class="modal__stat">
+          <span>Mejor puntaje</span>
+          <b>${mario.best}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Próximo nivel</span>
+          <b>${nombreNivel(mario.current)}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Completados</span>
+          <b>${completados}</b>
+        </div>
+      </div>
+    `;
+
+    openModal({
+      icon: game.glyph || '🎮',
+      title: game.title,
+      html,
+      actions: [
+        { label: '▶ Jugar ahora', href: game.url, variant: 'btn--play' },
+        { label: 'Cerrar' },
+      ],
+    });
+    return;
+  }
+
+  /* Tesla Roadster Dash: récord propio del juego */
+  if (game.id === 'juego-3') {
+    const record = readTeslaRecord();
+
+    const html = `
+      <p>${esc(game.description)}</p>
+      <p style="margin-top:10px"><b style="color:#fff">Etiquetas:</b> ${esc(game.tags.join(' · '))}</p>
+      <div class="modal__stats">
+        <div class="modal__stat">
+          <span>Tu récord</span>
+          <b>${record.toLocaleString('es-AR')}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Giros y vuelo</span>
+          <b>A / D · W / S</b>
+        </div>
+        <div class="modal__stat">
+          <span>Nitro</span>
+          <b>SHIFT</b>
+        </div>
+        <div class="modal__stat">
+          <span>Boost</span>
+          <b>ESPACIO</b>
+        </div>
+      </div>
+    `;
+
+    openModal({
+      icon: game.glyph || '⚡',
+      title: game.title,
+      html,
+      actions: [
+        { label: '▶ Jugar ahora', href: game.url, variant: 'btn--play' },
+        { label: 'Cerrar' },
+      ],
+    });
     return;
   }
 
