@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Ciudad Libre: conducción urbana en primera persona. Elegí día o noche, tráfico, peatones y transmisión.">
+  <title>Ciudad Libre — JUEGOS PRO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ================= HUD DE CONDUCCIÓN ================= -->
+  <div id="hud" class="hud" hidden>
+    <div class="hud__top">
+      <div class="hud__group">
+        <a class="hud__btn" href="../../index.html" title="Volver a la biblioteca" aria-label="Volver a la biblioteca">←</a>
+        <button class="hud__btn" id="btnPause" title="Pausa (Esc)" aria-label="Pausa">❚❚</button>
+        <span class="hud__mode" id="hudTime">NOCHE</span>
+      </div>
+
+      <div class="hud__group hud__group--right">
+        <div class="radio" id="radioChip">
+          <div class="radio__meta">
+            <span class="radio__dot" aria-hidden="true"></span>
+            <b id="radioStation">NOVA FM</b>
+            <span id="radioFreq">101.5</span>
+          </div>
+          <div class="radio__track" id="radioTrack">—</div>
+          <div class="radio__bar"><i id="radioVolFill"></i></div>
+        </div>
+        <button class="hud__btn" id="btnHudRadio" title="Cambiar emisora (R)" aria-label="Cambiar emisora">♫</button>
+        <button class="hud__btn" id="btnHudLights" title="Luces (L)" aria-label="Cambiar luces">☼</button>
+      </div>
+    </div>
+
+    <div class="hud__bottom">
+      <div class="hud__pill" id="hudGear"><b>D1</b><span>0 km/h</span></div>
+
+      <div class="hud__lights" aria-hidden="true">
+        <span class="lamp" data-lamp="low">BAJAS</span>
+        <span class="lamp" data-lamp="high">ALTAS</span>
+        <span class="lamp" data-lamp="hazard">BALIZAS</span>
+      </div>
+
+      <div class="hud__keys">
+        <span><b>W/S</b> acelerar · frenar</span>
+        <span><b>A/D</b> girar</span>
+        <span><b>L</b> luces</span>
+        <span><b>H</b> balizas</span>
+        <span><b>R</b> emisora</span>
+        <span><b>, .</b> volumen</span>
+        <span><b>F</b> bocina</span>
+        <span><b>ESC</b> pausa</span>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- ================= MENÚ PRINCIPAL ================= -->
+  <div id="menu" class="screen" hidden>
+    <div class="menu">
+      <div class="menu__brand">
+        <span class="eyebrow">JUEGOS PRO · VOL. 04</span>
+        <h1>CIUDAD<br><em>LIBRE</em></h1>
+        <p class="menu__tag">
+          Conducción urbana en primera persona, sin carreras ni relojes.
+          Elegí cómo querés que se sienta la ciudad y salí a recorrerla.
+        </p>
+      </div>
+
+      <div class="settings" data-settings-root="menu"></div>
+
+      <div class="menu__actions">
+        <button id="btnDrive" class="btn btn--primary" type="button">
+          SALIR A LA CALLE <span aria-hidden="true">→</span>
+        </button>
+        <a class="btn btn--ghost" href="../../index.html">← BIBLIOTECA</a>
+      </div>
+
+      <div class="menu__foot">
+        <span>CÁMARA FPV</span>
+        <span>RADIO EN VIVO</span>
+        <span>DÍA / NOCHE</span>
+        <span>TRÁFICO REAL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PAUSA ================= -->
+  <div id="pause" class="screen screen--center" hidden>
+    <div class="pause">
+      <span class="eyebrow">SESIÓN EN PAUSA</span>
+      <h2>PAUSA</h2>
+      <div class="settings settings--compact" data-settings-root="pause"></div>
+
+      <div class="pause__actions">
+        <button id="btnResume" class="btn btn--primary" type="button">SEGUIR CONDUCIENDO</button>
+        <button id="btnRestart" class="btn btn--ghost" type="button">REINICIAR RECORRIDO</button>
+        <a class="btn btn--ghost" href="../../index.html">VOLVER A LA BIBLIOTECA</a>
+      </div>
+
+      <p class="pause__hint">Los cambios de hora, tráfico, peatones y transmisión se aplican al instante.</p>
+    </div>
+  </div>
+
+  <!-- ================= CARGA ================= -->
+  <div id="loading" class="loading">
+    <div class="loading__inner">
+      <span class="loading__brand">CIUDAD LIBRE</span>
+      <div class="loading__bar"><i></i></div>
+      <span class="loading__text">PREPARANDO LA CIUDAD…</span>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="radio.js?v=2"></script>
+  <script src="game.js?v=5"></script>
+</body>
+</html>

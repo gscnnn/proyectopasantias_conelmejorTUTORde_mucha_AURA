@@ -24,8 +24,7 @@ const GAMES = [
     description:
       'Esquivá el tráfico, juntá caramelos turbo y escalá la tabla de posiciones en la pista más dulce de la biblioteca.',
   },
-  {
-    id: 'juego-2',
+  {id: 'juego-2',
     title: 'Super Mario Bros.',
     subtitle: 'Aventura de plataformas',
     tags: ['Plataformas', 'Aventura', 'Clásico'],
@@ -38,8 +37,7 @@ const GAMES = [
     description:
       '27 niveles y 9 mundos al estilo NES: saltá sobre goombas, pateá caparazones, rompé bloques, agarrá hongos y llegá a la bandera.',
   },
-  {
-    id: 'juego-3',
+  {id: 'juego-3',
     title: 'Tesla Roadster Dash',
     subtitle: 'Velocidad cósmica',
     tags: ['Carreras', '3D', 'Acción'],
@@ -50,44 +48,22 @@ const GAMES = [
     logo: 'TESLA<br>ROADSTER',
     url: 'juegos/tesla-roadster-dash/index.html',
     description:
-      'Conduce el Tesla Roadster, vuela, da giros en el aire, usa nitro con propulsores y alcanza la máxima puntuación.',
+      'Conduce el Tesla Roadster, vuela, da giros en el aire, usa nitro con propulsores y escapá de la policía alcanzando la máxima puntuación.',
   },
   {
     id: 'juego-4',
-    title: 'Juego 4',
-    tags: ['En desarrollo'],
-    categories: [],
-    status: 'soon',
-    accent: '#7b2ff7',
-    hint: 'Espacio reservado para el cuarto juego de la biblioteca.',
-  },
-  {
-    id: 'juego-5',
-    title: 'Juego 5',
-    tags: ['En desarrollo'],
-    categories: [],
-    status: 'soon',
-    accent: '#3aa17e',
-    hint: 'Espacio reservado para el quinto juego de la biblioteca.',
-  },
-  {
-    id: 'juego-6',
-    title: 'Juego 6',
-    tags: ['En desarrollo'],
-    categories: [],
-    status: 'soon',
-    accent: '#d64545',
-    hint: 'Espacio reservado para el sexto juego de la biblioteca.',
-  },
-  {
-    id: 'juego-7',
-    title: 'Juego 7',
-    tags: ['En desarrollo'],
-    categories: [],
-    status: 'soon',
-    accent: '#b07c31',
-    hint: 'Espacio reservado para el séptimo juego de la biblioteca.',
-  },
+    title: 'TRAFIC RACER',
+    subtitle: 'Carreras nocturnas en autopista',
+    tags: ['Carreras', '3D', 'Arcade'],
+    categories: ['Carreras', 'Accion'],
+    status: 'available',
+    cover: 'traffic',
+    glyph: '\ud83c\udfc1',
+    logo: 'TRAFIC<br>RACER',
+    url: 'juegos/trafic-racer/index.html',
+    description:
+      'Auto de lujo en autopista nocturna con tráfico intenso. Elegí caja manual o automática, usá luces, claxon con balizas y nitro para escapar de los bloqueos policiales esquivando el tráfico.',
+  }
 ];
 
 /* ---------------------------------------------------------
@@ -168,6 +144,23 @@ function readTeslaRecord() {
   } catch (e) {
     return 0;
   }
+}
+
+/* Ajustes guardados de Ciudad Libre (localStorage del juego) */
+function readCiudadSettings() {
+  const base = { time: 'noche', traffic: 1, peds: 1, transmission: 'automatica' };
+  try {
+    const raw = JSON.parse(localStorage.getItem('ciudadLibre.settings') || 'null');
+    if (raw && typeof raw === 'object') {
+      if (raw.time === 'dia' || raw.time === 'noche') base.time = raw.time;
+      if (Number.isFinite(raw.traffic)) base.traffic = Math.max(0, Math.min(3, raw.traffic));
+      if (Number.isFinite(raw.peds)) base.peds = Math.max(0, Math.min(2, raw.peds));
+      if (raw.transmission === 'manual' || raw.transmission === 'automatica') base.transmission = raw.transmission;
+    }
+  } catch (e) {
+    /* sin datos */
+  }
+  return base;
 }
 
 /* ---------------------------------------------------------
@@ -389,6 +382,44 @@ function openDetails(id) {
     });
     return;
   }
+
+  /* Ciudad Libre: ajustes guardados del juego */
+  /* TRAFIC RACER: récord propio del juego */
+  if (game.id === 'juego-4') {
+    let bestTr = 0;
+    try {
+      const n = Number(localStorage.getItem('trafficRacer.best'));
+      bestTr = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+    } catch (e) {
+      bestTr = 0;
+    }
+
+    const html = [
+      '<p>' + esc(game.description) + '</p>',
+      '<p style="margin-top:10px"><b style="color:#fff">Etiquetas:</b> ' + esc(game.tags.join(' · ')) + '</p>',
+      '<div class="modal__stats">',
+      '  <div class="modal__stat"><span>Récord</span><b>' + bestTr.toLocaleString('es-AR') + '</b></div>',
+      '  <div class="modal__stat"><span>Caja</span><b>Manual / Automática</b></div>',
+      '  <div class="modal__stat"><span>Escape policial</span><b>Nitro</b></div>',
+      '  <div class="modal__stat"><span>Claxon / Balizas</span><b>F</b></div>',
+      '</div>',
+      '<p style="margin-top:12px"><b style="color:#fff">Controles:</b> W/S acelerar y frenar · A/D moverse entre los 4 carriles · SHIFT nitro · Q/E marchas (manual) · T cambiar caja · L luces · F claxon/balizas · ESPACIO freno de mano · ESC pausa.</p>',
+      '<p style="margin-top:8px">Un <b style="color:#fff">roce</b> a menos de ~2 m suma puntos y nitro. Un <b style="color:#ff5a3c">choque</b> termina la carrera con efecto de colisión.</p>',
+      '<p style="margin-top:8px">Cuando aparezca el <b style="color:#ff5a3c">bloqueo policial</b>, esquivá la patrulla y usá <b style="color:#5eeaff">NITRO</b> para llenar la barra de escape y perderla.</p>',
+    ].join('');
+
+    openModal({
+      icon: game.glyph || '🏁',
+      title: game.title,
+      html,
+      actions: [
+        { label: '▶ Jugar ahora', href: game.url, variant: 'btn--play' },
+        { label: 'Cerrar' },
+      ],
+    });
+    return;
+  }
+
 
   /* Tesla Roadster Dash: récord propio del juego */
   if (game.id === 'juego-3') {

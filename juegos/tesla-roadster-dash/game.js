@@ -29,6 +29,10 @@ const elMenuBest = $('menuBest');
 const elGoPoints = $('goPoints');
 const elGoDist = $('goDist');
 const elGoBest = $('goBest');
+const elPursuit = $('pursuit');
+const elPursuitFill = $('pursuitFill');
+const elPursuitHint = $('pursuitHint');
+const elChaseMsg = $('chaseMsg');
 
 const SAVE_KEY = 'teslaRoadster.record';
 const MUSIC_KEY = 'teslaRoadster.musica';
@@ -171,6 +175,26 @@ const AUDIO = (() => {
     noiseAt(t, 0.7, 0.16, 2400, 1.1);
     toneAt(220, t, 0.7, 'sawtooth', 0.1, 1400);
     toneAt(110, t, 0.7, 'square', 0.06, 700);
+  }
+
+  // Sirena de policía: dos tonos alternados.
+  function alert() {
+    if (!init()) return;
+    resume();
+    const t = ctx.currentTime;
+    toneAt(760, t, 0.28, 'square', 0.07);
+    toneAt(560, t + 0.3, 0.28, 'square', 0.07);
+    toneAt(760, t + 0.6, 0.28, 'square', 0.07);
+  }
+
+  // Sonido al perder a la policía.
+  function escape() {
+    if (!init()) return;
+    resume();
+    const t = ctx.currentTime;
+    toneAt(660, t, 0.12, 'sine', 0.09);
+    toneAt(880, t + 0.11, 0.12, 'sine', 0.09);
+    toneAt(1320, t + 0.23, 0.26, 'sine', 0.08);
   }
 
   /* --- Motor continuo --- */
@@ -320,7 +344,7 @@ const AUDIO = (() => {
   }
 
   return {
-    thruster, pickup, pickupNitro, crash, boost, nitroBlast,
+    thruster, pickup, pickupNitro, crash, boost, nitroBlast, alert, escape,
     startEngine, setEngine, stopEngine,
     startMusic, stopMusic, toggleMusic, isMusicOn,
     resume,
@@ -683,6 +707,329 @@ carLight.position.set(0, 0.5, 1.6);
 carRoot.add(carLight);
 
 /* ---------------------------------------------------------------------
+   5b. Patrulla de policía (persecución)
+   --------------------------------------------------------------------- */
+const police = {
+  active: false,
+  mesh: null,
+  lamps: null,
+  z: -120,
+  x: 0,
+  speed: 0,
+  escape: 0,
+  hitT: 0,
+  lightT: 0,
+  cooldown: 0,
+  everStarted: false,
+};
+
+let chaseMsgToken = 0;
+
+function buildPoliceCar() {
+  const group = new THREE.Group();
+
+  const white = new THREE.MeshStandardMaterial({
+    color: 0xf1f4fa,
+    metalness: 0.72,
+    roughness: 0.3,
+  });
+  const black = new THREE.MeshStandardMaterial({
+    color: 0x0a0d13,
+    metalness: 0.6,
+    roughness: 0.42,
+  });
+
+  // Carrocería y capó
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.5, 4.35), white);
+  body.position.y = 0.62;
+  group.add(body);
+
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.16, 1.15), black);
+  hood.position.set(0, 0.9, 1.55);
+  group.add(hood);
+
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.16, 0.95), black);
+  trunk.position.set(0, 0.9, -1.7);
+  group.add(trunk);
+
+  // Cabina
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.46, 1.95), glassMat);
+  cabin.position.set(0, 1.04, -0.1);
+  group.add(cabin);
+
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 1.7), black);
+  roof.position.set(0, 1.3, -0.1);
+  group.add(roof);
+
+  // Torreta roja / azul
+  const barBase = new THREE.Mesh(
+    new THREE.BoxGeometry(1.15, 0.09, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0x11151d, metalness: 0.7, roughness: 0.35 })
+  );
+  barBase.position.set(0, 1.36, -0.1);
+  group.add(barBase);
+
+  const redMat = new THREE.MeshStandardMaterial({
+    color: 0x3a0508,
+    emissive: 0xff2233,
+    emissiveIntensity: 3,
+  });
+  const blueMat = new THREE.MeshStandardMaterial({
+    color: 0x050c2e,
+    emissive: 0x2b7bff,
+    emissiveIntensity: 0.2,
+  });
+
+  const redLamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.17, 0.26), redMat);
+  redLamp.position.set(-0.3, 1.46, -0.1);
+  const blueLamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.17, 0.26), blueMat);
+  blueLamp.position.set(0.3, 1.46, -0.1);
+  group.add(redLamp, blueLamp);
+
+  const redGlow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xff2233,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  redGlow.scale.set(2.8, 2.8, 1);
+  redGlow.position.set(-0.3, 1.5, -0.1);
+  group.add(redGlow);
+
+  const blueGlow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0x2b7bff,
+      transparent: true,
+      opacity: 0.15,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  blueGlow.scale.set(2.8, 2.8, 1);
+  blueGlow.position.set(0.3, 1.5, -0.1);
+  group.add(blueGlow);
+
+  // Faros delanteros (mira hacia el jugador) y balizas traseras
+  for (const sx of [-1, 1]) {
+    const head = new THREE.Mesh(
+      new THREE.BoxGeometry(0.44, 0.12, 0.06),
+      new THREE.MeshStandardMaterial({
+        color: 0x22262e,
+        emissive: 0xfff2cf,
+        emissiveIntensity: 3,
+      })
+    );
+    head.position.set(sx * 0.62, 0.68, 2.19);
+    group.add(head);
+
+    const tail = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4, 0.12, 0.06),
+      new THREE.MeshStandardMaterial({
+        color: 0x2a0503,
+        emissive: 0xff2308,
+        emissiveIntensity: 2.4,
+      })
+    );
+    tail.position.set(sx * 0.66, 0.72, -2.19);
+    group.add(tail);
+  }
+
+  // Paragolpes de empuje
+  const bar = new THREE.Mesh(
+    new THREE.BoxGeometry(1.7, 0.18, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x2c313b, metalness: 0.9, roughness: 0.25 })
+  );
+  bar.position.set(0, 0.5, 2.32);
+  group.add(bar);
+
+  // Ruedas
+  const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 14);
+  wheelGeo.rotateZ(Math.PI / 2);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const wheel = new THREE.Mesh(wheelGeo, darkMat);
+      wheel.position.set(sx * 0.94, 0.36, sz * 1.42);
+      group.add(wheel);
+    }
+  }
+
+  group.visible = false;
+  scene.add(group);
+  police.mesh = group;
+  police.lamps = { redMat, blueMat, redGlow, blueGlow };
+  return group;
+}
+
+function resetPolice() {
+  police.active = false;
+  police.escape = 0;
+  police.hitT = 0;
+  police.lightT = 0;
+  police.z = -120;
+  police.x = 0;
+  police.speed = 0;
+  police.cooldown = 0;
+  police.everStarted = false;
+  if (police.mesh) police.mesh.visible = false;
+  if (elPursuit) elPursuit.hidden = true;
+  if (elPursuitFill) elPursuitFill.style.width = '0%';
+  if (elChaseMsg) {
+    elChaseMsg.hidden = true;
+    chaseMsgToken++;
+  }
+}
+
+function showChaseMsg(text, color) {
+  if (!elChaseMsg) return;
+  elChaseMsg.textContent = text;
+  elChaseMsg.style.color = color || '#ff3b3b';
+  elChaseMsg.hidden = false;
+  const token = ++chaseMsgToken;
+  window.setTimeout(() => {
+    if (token === chaseMsgToken) elChaseMsg.hidden = true;
+  }, 2200);
+}
+
+function startPoliceChase() {
+  police.active = true;
+  police.everStarted = true;
+  police.escape = 0;
+  police.hitT = 0;
+  police.z = -42;
+  police.x = carRoot.position.x * 0.6;
+  police.speed = Math.max(18, state.speed * 0.85);
+  if (police.mesh) {
+    police.mesh.visible = true;
+    police.mesh.position.set(police.x, 0, police.z);
+  }
+  if (elPursuit) elPursuit.hidden = false;
+  if (elPursuitFill) elPursuitFill.style.width = '0%';
+  if (elPursuitHint) elPursuitHint.textContent = '¡ESQUIVALO!';
+  showChaseMsg('¡LA POLICÍA TE PERSIGUE!', '#ff4b5c');
+  AUDIO.resume();
+  AUDIO.alert();
+}
+
+function endPoliceChase(escaped) {
+  police.active = false;
+  police.cooldown = escaped ? rand(26, 38) : 18;
+  if (police.mesh) police.mesh.visible = false;
+  if (elPursuit) elPursuit.hidden = true;
+  if (escaped) {
+    state.score += 1200;
+    state.nitro = Math.min(3, state.nitro + 1);
+    showChaseMsg('¡LOS PERDISTE! +1200', '#5eeaff');
+    AUDIO.escape();
+    updateHud();
+  }
+}
+
+function updatePursuitHud() {
+  if (!elPursuitFill) return;
+  elPursuitFill.style.width = clamp(police.escape, 0, 100).toFixed(1) + '%';
+  if (elPursuitHint) {
+    if (state.nitroActive) {
+      elPursuitHint.textContent = '¡ESCAPANDO!';
+      elPursuitHint.style.color = '#5eeaff';
+    } else if (police.z < -4) {
+      elPursuitHint.textContent = '¡ESQUIVALO!';
+      elPursuitHint.style.color = '#ffd23f';
+    } else if (police.escape > 0) {
+      elPursuitHint.textContent = '¡NITRO PARA ESCAPAR!';
+      elPursuitHint.style.color = '#5eeaff';
+    } else {
+      elPursuitHint.textContent = '¡LO PASASTE! ¡NITRO!';
+      elPursuitHint.style.color = '#5eeaff';
+    }
+  }
+}
+
+function updatePolice(dt) {
+  if (!police.active) {
+    police.cooldown = Math.max(0, police.cooldown - dt);
+    if (!police.everStarted && state.time > 20) startPoliceChase();
+    else if (police.everStarted && police.cooldown <= 0) startPoliceChase();
+    return;
+  }
+
+  // La patrulla se pega delante y frena para bloquear; con nitro se abre
+  // y queda atrás. La distancia oscila para obligarte a esquivar.
+  let targetSpeed;
+  if (state.nitroActive) {
+    targetSpeed = state.speed - 22;
+  } else {
+    const gapTarget = -8 + Math.sin(state.time * 0.9) * 4.5;
+    const gapErr = police.z - gapTarget;
+    targetSpeed = state.speed + clamp(gapErr * 0.6, -26, 26);
+  }
+  targetSpeed = clamp(targetSpeed, 12, 150);
+  police.speed += (targetSpeed - police.speed) * Math.min(1, dt * 1.8);
+  police.z += (state.speed - police.speed) * dt;
+  police.z = clamp(police.z, -140, 12);
+
+  // Se cruza entre carriles para bloquear; con nitro se aparta a un lado.
+  let targetX;
+  if (state.nitroActive) {
+    const side = carRoot.position.x >= 0 ? -1 : 1;
+    targetX = clamp(carRoot.position.x + side * 5.5, -8.2, 8.2);
+  } else {
+    targetX = clamp(carRoot.position.x * 0.7 + Math.sin(state.time * 1.15) * 4.8, -8.2, 8.2);
+  }
+  police.x += (targetX - police.x) * Math.min(1, dt * 1.25);
+
+  // Luces intermitentes rojo / azul
+  police.lightT += dt;
+  const blink = Math.floor(police.lightT * 7) % 2 === 0;
+  if (police.lamps) {
+    const { redMat, blueMat, redGlow, blueGlow } = police.lamps;
+    redMat.emissiveIntensity = blink ? 3.4 : 0.15;
+    blueMat.emissiveIntensity = blink ? 0.15 : 3.4;
+    redGlow.material.opacity = blink ? 0.95 : 0.1;
+    blueGlow.material.opacity = blink ? 0.1 : 0.95;
+  }
+
+  if (police.mesh) {
+    police.mesh.position.set(police.x, 0, police.z);
+    police.mesh.rotation.y = Math.sin(state.time * 2.2) * 0.07;
+    police.mesh.rotation.z = clamp((targetX - police.x) * 0.08, -0.12, 0.12);
+    police.mesh.visible = police.z > -150;
+  }
+
+  // Escape: el nitro es la herramienta clave.
+  if (state.nitroActive) {
+    police.escape += 46 * dt;
+  } else if (police.z > 2) {
+    police.escape += 7 * dt;
+  } else {
+    police.escape -= 9 * dt;
+  }
+  police.escape = clamp(police.escape, 0, 100);
+  updatePursuitHud();
+
+  // Choque: solo si volás bajo y compartís el carril. Durante el nitro
+  // la patrulla se abre y no puede embestirte.
+  const low = carRoot.position.y < 1.75;
+  const dz = Math.abs(police.z);
+  const dx = Math.abs(police.x - carRoot.position.x);
+  if (!state.nitroActive && low && dz < 4.6 && dx < 2.3) {
+    police.hitT += dt;
+    if (police.hitT > 0.1) {
+      crash();
+      return;
+    }
+  } else {
+    police.hitT = 0;
+  }
+
+  if (police.escape >= 100) endPoliceChase(true);
+}
+
+/* ---------------------------------------------------------------------
    6. Obstáculos, recogibles y partículas
    --------------------------------------------------------------------- */
 const obstacles = [];
@@ -1020,6 +1367,7 @@ function resetRun() {
   state.overShown = false;
 
   clearWorld();
+  resetPolice();
   fxLife = 0;
   fxMat.opacity = 0;
 
@@ -1037,6 +1385,7 @@ function resetRun() {
 
 function startRun() {
   resetRun();
+  for (const k in keys) keys[k] = false;
   state.phase = 'playing';
   elLoading.style.display = 'none';
   elMenu.style.display = 'none';
@@ -1052,6 +1401,11 @@ function crash() {
   if (state.phase !== 'playing') return;
   state.phase = 'gameover';
   state.shake = 1;
+  if (police.active) {
+    police.active = false;
+    if (police.mesh) police.mesh.visible = false;
+    if (elPursuit) elPursuit.hidden = true;
+  }
   AUDIO.crash();
   AUDIO.stopEngine();
 
@@ -1079,6 +1433,7 @@ function crash() {
 function backToMenu() {
   state.phase = 'menu';
   clearWorld();
+  resetPolice();
   fxLife = 0;
   fxMat.opacity = 0;
   state.speed = 0;
@@ -1290,6 +1645,7 @@ function updatePlaying(dt) {
   }
 
   // ---- motor ----
+  updatePolice(dt);
   AUDIO.setEngine(clamp((state.speed - 30) / 70, 0, 1));
   state.shake = Math.max(0, state.shake - dt * 2.2);
 
@@ -1399,6 +1755,7 @@ syncMusicButton();
 state.phase = 'menu';
 state.speed = 18;
 scrollWorld(0);
+buildPoliceCar();
 
 renderer.render(scene, camera);
 loop();
