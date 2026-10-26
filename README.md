@@ -1,7 +1,7 @@
 # JUEGOS PRO
 
 🎮 **JUEGOS PRO** es una biblioteca/launcher de juegos con estética Steam, hecha en HTML + CSS + JavaScript puro.
-El catálogo tiene **7 espacios**: el 1 es **Sugar Rush**, el 2 **Super Mario Bros.**, el 3 **Tesla Roadster Dash**, el 5 **Mini-Chef Caos** y los espacios 4, 6 y 7 quedan reservados para los próximos juegos.
+El catálogo tiene **5 juegos**: el 1 es **Sugar Rush**, el 2 **Super Mario Bros.**, el 3 **Tesla Roadster Dash**, el 4 **TRAFIC RACER** y el 5 **Mini-Chef Caos**.
 
 La biblioteca, Sugar Rush, Mario y Mini-Chef Caos no usan frameworks ni build. Tesla Roadster Dash usa una **copia local de Three.js** (`r149`) para el 3D. No hay archivos de audio: todos los sonidos y la música se generan con la Web Audio API. Se abre directo en el navegador.
 

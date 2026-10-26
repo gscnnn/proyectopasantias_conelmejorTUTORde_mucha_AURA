@@ -63,6 +63,20 @@ const GAMES = [
     url: 'juegos/trafic-racer/index.html',
     description:
       'Auto de lujo en autopista nocturna con tráfico intenso. Elegí caja manual o automática, usá luces, claxon con balizas y nitro para escapar de los bloqueos policiales esquivando el tráfico.',
+  },
+  {
+    id: 'juego-5',
+    title: 'Mini-Chef Caos',
+    subtitle: 'Cocina contrarreloj',
+    tags: ['Cocina', 'Arcade', 'Cooperativo'],
+    categories: ['Acción', 'Estrategia'],
+    status: 'available',
+    cover: 'chef',
+    glyph: '👨‍🍳',
+    logo: 'MINI-CHEF<br>CAOS',
+    url: 'juegos/mini-chef-caos/index.html',
+    description:
+      'Cociná hamburguesas solo o con un amigo en cooperativo local: piquen tomate, vigilen la sartén, armen los platos y sirvan cada pedido antes de que se enfríe. Un clon cenital de Overcooked para 1–2 jugadores con música lo-fi generada en vivo.',
   }
 ];
 
@@ -140,6 +154,16 @@ const nombreNivel = (i) => `${Math.floor(i / 3) + 1}-${(i % 3) + 1}`;
 function readTeslaRecord() {
   try {
     const n = Number(localStorage.getItem('teslaRoadster.record'));
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+/* Récords de Mini-Chef Caos (localStorage del juego) */
+function readChefRecord(key = 'minichef.record') {
+  try {
+    const n = Number(localStorage.getItem(key));
     return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
   } catch (e) {
     return 0;
