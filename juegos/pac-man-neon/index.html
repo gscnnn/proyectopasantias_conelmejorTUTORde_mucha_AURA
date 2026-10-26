@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pac-Man Neón — 70 laberintos arcade</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- ================= BARRA SUPERIOR ================= -->
+    <header class="bar">
+      <a class="bar__back" href="../../index.html" title="Volver a JUEGOS PRO" aria-label="Volver a la biblioteca">‹</a>
+      <div class="bar__titles">
+        <span class="bar__brand">JUEGOS PRO · ARCADE</span>
+        <span class="bar__game">PAC-MAN NEÓN</span>
+      </div>
+      <button class="bar__pause" id="btnPause" type="button" disabled aria-label="Pausar partida">II</button>
+      <button class="bar__mute" id="btnMute" type="button" aria-label="Silenciar sonido">🔊</button>
+    </header>
+
+    <!-- ================= HUD ================= -->
+    <section class="hud" aria-label="Estado de la partida">
+      <div class="hud__cell hud__cell--score">
+        <span>PUNTOS</span>
+        <b id="hudScore">0</b>
+      </div>
+      <div class="hud__cell">
+        <span>RÉCORD</span>
+        <b id="hudBest">0</b>
+      </div>
+      <div class="hud__cell">
+        <span>SECTOR</span>
+        <b id="hudLevel">01</b>
+      </div>
+      <div class="hud__cell">
+        <span>VIDAS</span>
+        <b id="hudLives" class="hud__lives">ᗧᗧᗧ</b>
+      </div>
+      <div class="hud__cell">
+        <span>PÍLDORAS</span>
+        <b id="hudPellets">0</b>
+      </div>
+      <div class="hud__cell hud__cell--mode">
+        <span>MODO</span>
+        <b id="hudMode">Clásico</b>
+      </div>
+      <div class="hud__cell hud__cell--timer" id="hudTimerBox" hidden>
+        <span id="hudTimerLabel">TIEMPO</span>
+        <b id="hudTimer">0s</b>
+      </div>
+    </section>
+
+    <!-- ================= ESCENARIO ================= -->
+    <div class="stage" id="stage">
+      <canvas id="game" width="672" height="736" aria-label="Laberinto de Pac-Man Neón"></canvas>
+      <div class="stage__scan" aria-hidden="true"></div>
+      <div class="stage__glow" aria-hidden="true"></div>
+
+      <!-- Barra de energía -->
+      <div class="power" id="powerBar" hidden aria-hidden="true">
+        <div class="power__fill" id="powerFill"></div>
+        <span class="power__label">ENERGÍA</span>
+      </div>
+
+      <div class="combo" id="comboBadge" hidden aria-live="polite">
+        <span>COMBO</span>
+        <b id="comboValue">1</b>
+      </div>
+
+      <div class="countdown" id="countdown" hidden aria-hidden="true">3</div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- ================= PANTALLA DE INICIO ================= -->
+      <section class="screen screen--start" id="screenStart">
+        <div class="logo" aria-label="Pac-Man Neón">
+          <span class="logo__pac">PAC</span>
+          <span class="logo__man">MAN</span>
+          <span class="logo__neon">NEÓN</span>
+        </div>
+        <p class="screen__sub">70 laberintos · 5 modos · arcade futurista</p>
+
+        <p class="screen__label">ELEGÍ TU MODO</p>
+        <div class="modes" id="modeGrid" role="group" aria-label="Modos de juego"></div>
+        <p class="mode-desc" id="modeDesc"></p>
+
+        <div class="levelpick">
+          <button class="levelpick__arrow" id="btnLevelPrev" type="button" aria-label="Nivel anterior">◀</button>
+          <button class="levelpick__main" id="btnLevelPick" type="button" title="Elegir entre los 70 niveles">
+            <span class="levelpick__kicker">SECTOR</span>
+            <b class="levelpick__num" id="startLevelNum">01</b>
+            <span class="levelpick__name" id="startLevelName">Aurora Cian · I</span>
+          </button>
+          <button class="levelpick__arrow" id="btnLevelNext" type="button" aria-label="Nivel siguiente">▶</button>
+        </div>
+
+        <p class="records" id="startRecords">Récord <b>0</b> · <b>0</b>/70 sectores</p>
+
+        <div class="screen__actions">
+          <button class="btn btn--play" id="btnPlay" type="button">JUGAR · CLÁSICO</button>
+          <button class="btn btn--ghost" id="btnLevels" type="button">70 NIVELES</button>
+        </div>
+
+        <p class="hint">FLECHAS / WASD PARA MOVER · P PAUSA · M SONIDO</p>
+      </section>
+
+      <!-- ================= SELECTOR DE NIVELES ================= -->
+      <section class="screen screen--panel" id="screenLevels" hidden>
+        <div class="panel__head">
+          <div>
+            <h2 class="screen__title">SECTORES</h2>
+            <p class="screen__sub">70 laberintos generados. Todos disponibles.</p>
+          </div>
+          <button class="panel__close" id="btnCloseLevels" type="button" aria-label="Cerrar selector">✕</button>
+        </div>
+
+        <div class="levels" id="levelGrid" role="group" aria-label="Niveles del 1 al 70"></div>
+
+        <p class="levels__note" id="levelsNote">0 de 70 sectores completados.</p>
+        <button class="btn btn--ghost" id="btnCloseLevelsBottom" type="button">VOLVER AL MENÚ</button>
+      </section>
+
+      <!-- ================= PAUSA ================= -->
+      <section class="screen screen--panel screen--narrow" id="screenPause" hidden>
+        <h2 class="screen__title">PAUSA</h2>
+        <p class="screen__text" id="pauseInfo">Clásico · Nivel 01 · 0 puntos</p>
+
+        <div class="screen__actions">
+          <button class="btn btn--play" id="btnResume" type="button">CONTINUAR</button>
+          <button class="btn btn--ghost" id="btnRestart" type="button">REINICIAR SECTOR</button>
+          <button class="btn btn--ghost" id="btnPauseMenu" type="button">MENÚ PRINCIPAL</button>
+        </div>
+        <p class="hint">ENTER CONTINÚA · R REINICIA</p>
+      </section>
+
+      <!-- ================= NIVEL COMPLETO / VICTORIA ================= -->
+      <section class="screen screen--panel screen--narrow" id="screenClear" hidden>
+        <p class="kicker" id="clearKicker">SECTOR DESPEJADO</p>
+        <h2 class="screen__title" id="clearTitle">¡NIVEL COMPLETO!</h2>
+        <p class="screen__text" id="clearText"></p>
+        <div class="stats" id="clearStats"></div>
+
+        <div class="screen__actions">
+          <button class="btn btn--play" id="btnClearNext" type="button">SIGUIENTE NIVEL</button>
+          <button class="btn btn--ghost" id="btnClearReplay" type="button">REPETIR SECTOR</button>
+          <button class="btn btn--ghost" id="btnClearMenu" type="button">MENÚ PRINCIPAL</button>
+        </div>
+        <p class="hint">ENTER PARA CONTINUAR</p>
+      </section>
+
+      <!-- ================= GAME OVER ================= -->
+      <section class="screen screen--panel screen--narrow" id="screenOver" hidden>
+        <p class="kicker" id="overKicker">CLÁSICO · NIVEL 01</p>
+        <h2 class="screen__title screen__title--danger" id="overTitle">GAME OVER</h2>
+        <p class="screen__text" id="overText"></p>
+        <div class="stats" id="overStats"></div>
+
+        <div class="screen__actions">
+          <button class="btn btn--play" id="btnRetry" type="button">REINTENTAR</button>
+          <button class="btn btn--ghost" id="btnOverMenu" type="button">MENÚ PRINCIPAL</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= CONTROLES TÁCTILES ================= -->
+    <div class="touch" id="dpad" aria-label="Controles táctiles">
+      <button class="touch__btn touch__btn--up" type="button" data-dir="up" aria-label="Arriba">▲</button>
+      <button class="touch__btn touch__btn--left" type="button" data-dir="left" aria-label="Izquierda">◀</button>
+      <span class="touch__core" aria-hidden="true"></span>
+      <button class="touch__btn touch__btn--right" type="button" data-dir="right" aria-label="Derecha">▶</button>
+      <button class="touch__btn touch__btn--down" type="button" data-dir="down" aria-label="Abajo">▼</button>
+    </div>
+
+    <p class="foot">JUEGOS PRO · PAC-MAN NEÓN · homenaje arcade con audio sintetizado</p>
+  </main>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

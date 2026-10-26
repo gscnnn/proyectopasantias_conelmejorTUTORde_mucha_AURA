@@ -1174,6 +1174,102 @@ a {
     0 3px 12px rgba(40, 5, 55, 0.55);
 }
 
+/* --- Portada de Pac-Man Neón --- */
+
+.cover--pacman {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 230, 0, 0.18), transparent 54%),
+    radial-gradient(circle at 82% 12%, rgba(54, 244, 255, 0.16), transparent 42%),
+    linear-gradient(165deg, #041224 0%, #020611 55%, #050b18 100%);
+}
+
+.cover--pacman::before {
+  content: "";
+  position: absolute;
+  inset: 9px 7px 70px;
+  background-image:
+    linear-gradient(rgba(54, 244, 255, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(54, 244, 255, 0.2) 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 1px solid rgba(54, 244, 255, 0.36);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 18px rgba(54, 244, 255, 0.14),
+    0 0 12px rgba(54, 244, 255, 0.12);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 46%, transparent 88%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 46%, transparent 88%);
+}
+
+.cover--pacman::after {
+  content: "";
+  position: absolute;
+  inset: 9px 7px 70px;
+  background-image: radial-gradient(circle, rgba(255, 240, 140, 0.95) 0 1.3px, transparent 1.6px);
+  background-size: 14px 14px;
+  background-position: 7px 7px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.cover--pacman .card__glyph {
+  position: relative;
+  z-index: 2;
+  transform: rotate(0deg);
+  filter:
+    drop-shadow(0 0 14px rgba(255, 230, 0, 0.65))
+    drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+  animation: pacmanFloat 3.1s ease-in-out infinite;
+}
+
+.cover--pacman:hover .card__glyph {
+  transform: rotate(0deg) scale(1.06);
+}
+
+.pacglyph {
+  position: relative;
+  display: block;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: conic-gradient(from 52deg, transparent 0 56deg, #ffe600 56deg 360deg);
+  animation: pacmanPulse 2.6s ease-in-out infinite;
+}
+
+.pacglyph::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 33px;
+  width: 9px;
+  height: 9px;
+  background: #04101f;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 230, 0, 0.7);
+}
+
+@keyframes pacmanPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes pacmanFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(-4deg); }
+}
+
+.cover--pacman .card__logo {
+  z-index: 2;
+  font-family: "Fredoka", "Inter", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ffe600;
+  text-shadow:
+    0 0 10px rgba(255, 230, 0, 0.6),
+    0 0 22px rgba(255, 157, 0, 0.28),
+    0 2px 0 #000;
+}
+
 /* --- Portada de Frecuencia 80 --- */
 
 .cover--freq80 {
