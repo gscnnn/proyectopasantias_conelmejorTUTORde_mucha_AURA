@@ -94,6 +94,20 @@ const GAMES = [
   },
   {
     id: 'juego-7',
+    title: 'Pac-Man Neón',
+    subtitle: '70 laberintos arcade',
+    tags: ['Clásicos', 'Arcade', 'Laberintos'],
+    categories: ['Clásicos', 'Acción'],
+    status: 'available',
+    cover: 'pacman',
+    glyph: '<span class="pacglyph" aria-hidden="true"></span>',
+    logo: 'PAC-MAN<br>NEÓN',
+    url: 'juegos/pac-man-neon/index.html',
+    description:
+      'El come-cocos más famoso vuelve con estética neón y 70 laberintos únicos. Cinco modos, fantasmas con IA propia, frutas, combos y audio arcade generado en vivo.',
+  },
+  {
+    id: 'juego-8',
     title: 'Frecuencia 80',
     subtitle: 'Voces en la oscuridad',
     tags: ['Terror', 'Supervivencia', 'Audio'],
@@ -216,6 +230,45 @@ function readFrecuencia80Record(key) {
   } catch (e) {
     return 0;
   }
+}
+
+/* Progreso de Pac-Man Neón (localStorage del juego) */
+const PACMAN_MODE_NAMES = {
+  clasico: 'Clásico',
+  contrarreloj: 'Contrarreloj',
+  supervivencia: 'Supervivencia',
+  caceria: 'Cacería',
+  caos: 'Caos',
+};
+
+function readPacmanProgress() {
+  const base = { best: 0, cleared: 0, wins: 0, pellets: 0, level: 1, mode: '—' };
+  try {
+    const raw = JSON.parse(localStorage.getItem('pacmanNeon.save') || 'null');
+    if (!raw || typeof raw !== 'object') return base;
+
+    base.best = Math.max(0, Math.floor(Number(raw.best) || 0));
+    base.cleared = Array.isArray(raw.cleared) ? raw.cleared.filter(Boolean).length : 0;
+    base.wins = Math.max(0, Math.floor(Number(raw.wins) || 0));
+    base.pellets = Math.max(0, Math.floor(Number(raw.totalPellets) || 0));
+    base.level = Math.max(1, Math.min(70, Math.floor(Number(raw.lastLevel) || 1)));
+
+    if (raw.bestModes && typeof raw.bestModes === 'object') {
+      let bestId = null;
+      let bestScore = 0;
+      Object.keys(raw.bestModes).forEach((id) => {
+        const score = Math.max(0, Math.floor(Number(raw.bestModes[id]) || 0));
+        if (score > bestScore && PACMAN_MODE_NAMES[id]) {
+          bestScore = score;
+          bestId = id;
+        }
+      });
+      if (bestId) base.mode = `${PACMAN_MODE_NAMES[bestId]} · ${bestScore.toLocaleString('es-AR')} pts`;
+    }
+  } catch (e) {
+    /* sin datos */
+  }
+  return base;
 }
 
 /* Ajustes guardados de Ciudad Libre (localStorage del juego) */
@@ -633,8 +686,59 @@ function openDetails(id) {
     return;
   }
 
-  /* Frecuencia 80: mejor hora y cintas completas */
+  /* Pac-Man Neón: récord, sectores despejados y modo favorito */
   if (game.id === 'juego-7') {
+    const pac = readPacmanProgress();
+
+    const html = `
+      <p>${esc(game.description)}</p>
+      <p style="margin-top:10px"><b style="color:#fff">Etiquetas:</b> ${esc(game.tags.join(' · '))}</p>
+      <div class="modal__stats">
+        <div class="modal__stat">
+          <span>Récord general</span>
+          <b>${pac.best.toLocaleString('es-AR')}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Sectores despejados</span>
+          <b>${pac.cleared} / 70</b>
+        </div>
+        <div class="modal__stat">
+          <span>Mejor modo</span>
+          <b>${esc(pac.mode)}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Último sector</span>
+          <b>${pac.level} / 70</b>
+        </div>
+        <div class="modal__stat">
+          <span>Píldoras comidas</span>
+          <b>${pac.pellets.toLocaleString('es-AR')}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Modos de juego</span>
+          <b>5</b>
+        </div>
+      </div>
+      <p style="margin-top:12px"><b style="color:#fff">Cinco modos:</b> Clásico (70 sectores, 3 vidas), Contrarreloj (tiempo límite por sector), Supervivencia (una vida y fantasmas que aceleran), Cacería (más fantasmas y persecución constante) y Caos (seis fantasmas, laberintos sobrecargados y puntaje ×1.3).</p>
+      <p style="margin-top:8px"><b style="color:#fff">Objetivo:</b> comé todas las píldoras del laberinto sin que te atrapen. Las píldoras grandes vuelven vulnerables a los fantasmas y encadenan combos; las frutas suman bonus y las vidas extra aparecen cada 12.000 puntos.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Controles:</b> flechas o WASD para moverte · P o ESC para pausar · R reinicia el sector · M silencia el audio · en móvil, arrastrá sobre el laberinto o usá la cruceta táctil.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Audio:</b> efectos procedurales inspirados en el arcade clásico (waka, sirena, fantasmas, fruta y fanfarria de nivel), sin samples ni assets con derechos.</p>
+    `;
+
+    openModal({
+      icon: '🟡',
+      title: game.title,
+      html,
+      actions: [
+        { label: '▶ Jugar ahora', href: game.url, variant: 'btn--play' },
+        { label: 'Cerrar' },
+      ],
+    });
+    return;
+  }
+
+  /* Frecuencia 80: mejor hora y cintas completas */
+  if (game.id === 'juego-8') {
     const best = Math.min(4, readFrecuencia80Record('frecuencia80.best'));
     const clears = readFrecuencia80Record('frecuencia80.clears');
     const hours = ['12:00 AM', '02:00 AM', '04:00 AM', '06:00 AM'];
