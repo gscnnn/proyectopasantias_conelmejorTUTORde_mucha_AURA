@@ -62,7 +62,7 @@ const GAMES = [
     logo: 'TRAFIC<br>RACER',
     url: 'juegos/trafic-racer/index.html',
     description:
-      'Auto de lujo en autopista nocturna con tráfico intenso. Elegí caja manual o automática, usá luces, claxon con balizas y nitro para escapar de los bloqueos policiales esquivando el tráfico.',
+      'Carreras 3D en modo libre o 60 niveles contrarreloj, con garaje de sedanes y deportivos, monedas y caja manual. Esquivá tráfico variado y escapá de la patrulla.',
   },
   {
     id: 'juego-5',
@@ -525,12 +525,12 @@ function openDetails(id) {
       '<div class="modal__stats">',
       '  <div class="modal__stat"><span>Récord</span><b>' + bestTr.toLocaleString('es-AR') + '</b></div>',
       '  <div class="modal__stat"><span>Caja</span><b>Manual / Automática</b></div>',
-      '  <div class="modal__stat"><span>Escape policial</span><b>Nitro</b></div>',
-      '  <div class="modal__stat"><span>Claxon / Balizas</span><b>F</b></div>',
+      '  <div class="modal__stat"><span>Modos</span><b>Libre / niveles</b></div>',
+      '  <div class="modal__stat"><span>Niveles</span><b>60 contrarreloj</b></div>',
       '</div>',
-      '<p style="margin-top:12px"><b style="color:#fff">Controles:</b> W/S acelerar y frenar · A/D moverse entre los 4 carriles · SHIFT nitro · Q/E marchas (manual) · T cambiar caja · L luces · F claxon/balizas · ESPACIO freno de mano · ESC pausa.</p>',
+      '<p style="margin-top:12px"><b style="color:#fff">Controles:</b> W/S acelerar y frenar · A/D girar · SHIFT nitro · 1–6 o Q/E marchas (manual) · T cambiar caja · L luces · F claxon/balizas · ESPACIO freno de mano · ESC pausa.</p>',
       '<p style="margin-top:8px">Un <b style="color:#fff">roce</b> a menos de ~2 m suma puntos y nitro. Un <b style="color:#ff5a3c">choque</b> termina la carrera con efecto de colisión.</p>',
-      '<p style="margin-top:8px">Cuando aparezca el <b style="color:#ff5a3c">bloqueo policial</b>, esquivá la patrulla y usá <b style="color:#5eeaff">NITRO</b> para llenar la barra de escape y perderla.</p>',
+      '<p style="margin-top:8px">Los niveles requieren llegar a la meta antes de que termine el tiempo. Las monedas de la ruta valen <b style="color:#ffd05a">$15</b>. Adelantá tráfico a 120 km/h para activar la persecución.</p>',
     ].join('');
 
     openModal({

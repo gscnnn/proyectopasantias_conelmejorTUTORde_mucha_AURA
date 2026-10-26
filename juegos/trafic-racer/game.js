@@ -53,7 +53,30 @@
      Configuración
      --------------------------------------------------------- */
   const SETTINGS_KEY = 'trafficRacer.settings';
+  const CAREER_KEY = 'trafficRacer.career';
   const DEFAULT_SETTINGS = { density: 1, transmission: 'automatica', sound: 1 };
+  const CAR_CATALOG = [
+    { id: 'vortex', name: 'VORTEX GT', kind: 'Deportivo', style: 'V12 biturbo · 780 CV', price: 0, color: 0xff7a12, scale: [1, 1, 1], top: 238 },
+    { id: 'falcon', name: 'FALCON RS', kind: 'Sedán deportivo', style: 'V8 · 640 CV', price: 1200, color: 0x27b8ff, scale: [1.06, 1.04, 1.05], top: 226 },
+    { id: 'titan', name: 'TITAN S', kind: 'Sedán', style: 'Turbo · 590 CV', price: 2500, color: 0x72c850, scale: [1.1, 1.1, 1.06], top: 205 },
+    { id: 'cobra', name: 'COBRA R', kind: 'Deportivo', style: 'Biturbo · 720 CV', price: 4500, color: 0xe33d4e, scale: [1.02, 0.96, 0.96], top: 242 },
+    { id: 'nebula', name: 'NEBULA E', kind: 'Deportivo eléctrico', style: 'Eléctrico · 900 CV', price: 7000, color: 0xa56bff, scale: [0.98, 0.96, 1.02], top: 255 },
+    { id: 'apex', name: 'APEX HYPER', kind: 'Superdeportivo', style: 'V16 híbrido · 1100 CV', price: 11000, color: 0xf4d34e, scale: [1.08, 0.94, 1.08], top: 270 },
+  ];
+  const savedCareer = loadJSON(CAREER_KEY, {});
+  const career = {
+    money: Math.max(0, Math.floor(Number(savedCareer.money) || 0)),
+    unlockedLevel: clamp(Math.floor(Number(savedCareer.unlockedLevel) || 1), 1, 60),
+    selectedLevel: clamp(Math.floor(Number(savedCareer.selectedLevel) || 1), 1, 60),
+    mode: savedCareer.mode === 'levels' ? 'levels' : 'free',
+    selectedCar: typeof savedCareer.selectedCar === 'string' ? savedCareer.selectedCar : 'vortex',
+    ownedCars: Array.isArray(savedCareer.ownedCars)
+      ? savedCareer.ownedCars.filter((id) => CAR_CATALOG.some((car) => car.id === id))
+      : ['vortex'],
+  };
+  if (!career.ownedCars.includes('vortex')) career.ownedCars.unshift('vortex');
+  if (!career.ownedCars.includes(career.selectedCar)) career.selectedCar = 'vortex';
+  career.selectedLevel = Math.min(career.selectedLevel, career.unlockedLevel);
   const LANE_X = [-5.4, -1.8, 1.8, 5.4];
   /* Límite lateral del centro del auto: permite recorrer los cuatro carriles
      sin atravesar las barandas. */
@@ -75,11 +98,17 @@
 
   const state = {
     phase: 'menu',
+    raceLevel: 1,
+    gameMode: 'free',
+    elapsed: 0,
+    timeLimit: 0,
+    levelFailed: false,
     speed: 0,
     x: 0,
     steer: 0,
     gear: 1,
     rpm: 900,
+    revLimiter: false,
     shiftTimer: 0,
     distance: 0,
     score: 0,
@@ -101,6 +130,9 @@
     lastBeep: null,
     pausedFrom: 'race',
     brakeIn: 0,
+    coinsCollected: 0,
+    rewardsGranted: false,
+    levelComplete: false,
   };
 
   /* Persecución policial */
@@ -129,8 +161,16 @@
     score: $('#score'),
     best: $('#best'),
     dist: $('#dist'),
+    wallet: $('#wallet'),
+    menuWallet: $('#menuWallet'),
+    levelLabel: $('#levelLabel'),
+    objectiveLabel: $('#objectiveLabel'),
+    timerPanel: $('#timerPanel'),
+    raceTimer: $('#raceTimer'),
     speed: $('#speed'),
     gear: $('#gear'),
+    rpmFill: $('#rpmFill'),
+    rpmValue: $('#rpmValue'),
     modeLabel: $('#modeLabel'),
     nitroFill: $('#nitroFill'),
     nitroPct: $('#nitroPct'),
@@ -147,7 +187,10 @@
     overTop: $('#overTop'),
     overNear: $('#overNear'),
     overBest: $('#overBest'),
+    overLevel: $('#overLevel'),
+    overEarned: $('#overEarned'),
     overText: $('#overText'),
+    overTitle: $('.modal__title--crash'),
     speedo: $('#speedo'),
     pursuit: $('#pursuit'),
     pursuitFill: $('#pursuitFill'),
@@ -159,6 +202,15 @@
     btnMenuPause: $('#btnMenuPause'),
     btnRestart: $('#btnRestart'),
     btnMenuOver: $('#btnMenuOver'),
+    levelSelect: $('#levelSelect'),
+    garage: $('#garage'),
+    garageOverlay: $('#garageOverlay'),
+    modeLevelOption: $('#modeLevelOption'),
+    btnOpenGarage: $('#btnOpenGarage'),
+    btnCloseGarage: $('#btnCloseGarage'),
+    selectedCarName: $('#selectedCarName'),
+    selectedCarInfo: $('#selectedCarInfo'),
+    gearControls: $('#gearControls'),
   };
 
   /* ---------------------------------------------------------
@@ -877,14 +929,28 @@
     carRoot.add(headlightL, headlightL.target, headlightR, headlightR.target);
   })();
 
+  function selectedCar() {
+    return CAR_CATALOG.find((car) => car.id === career.selectedCar) || CAR_CATALOG[0];
+  }
+
+  function applySelectedCar() {
+    const car = selectedCar();
+    paintMat.color.setHex(car.color);
+    carRoot.scale.set(car.scale[0], car.scale[1], car.scale[2]);
+  }
+
   /* ---------------------------------------------------------
      Tráfico
      --------------------------------------------------------- */
   const TRAFFIC_TYPES = [
     { type: 'sedan', w: 1.9, l: 4.4, speed: [60, 96] },
-    { type: 'sedan', w: 1.9, l: 4.5, speed: [66, 104] },
     { type: 'suv', w: 2.05, l: 4.9, speed: [55, 88] },
-    { type: 'truck', w: 2.35, l: 7.2, speed: [46, 72] },
+    { type: 'pickup', w: 2.1, l: 5.3, speed: [52, 84] },
+    { type: 'van', w: 2.15, l: 5.6, speed: [48, 78] },
+    { type: 'bus', w: 2.5, l: 10.5, speed: [38, 65] },
+    { type: 'truck', w: 2.45, l: 8.2, speed: [42, 68] },
+    { type: 'trailer', w: 2.55, l: 13.5, speed: [38, 62] },
+    { type: 'tractor', w: 2.25, l: 6.6, speed: [22, 42] },
   ];
   const TRAFFIC_COLORS = [0xd8dde6, 0x7e8796, 0x11141b, 0xb3261e, 0x1e3f7a, 0xd7b23c, 0x3d4a5c, 0x6d1f4a];
   const traffic = [];
@@ -919,39 +985,53 @@
     const g = new THREE.Group();
     const paint = trafficBodyMat(color);
 
-    if (type === 'truck') {
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.5, 1.9), paint);
-      cab.position.set(0, 1.0, -2.55);
+    if (type === 'truck' || type === 'trailer' || type === 'tractor') {
+      const cabW = type === 'tractor' ? 1.9 : 2.3;
+      const cabL = type === 'tractor' ? 2.8 : 2.0;
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(cabW, 1.5, cabL), paint);
+      cab.position.set(0, 1.0, -spec.l / 2 + cabL / 2 + 0.25);
       cab.castShadow = true;
       g.add(cab);
-      const box = new THREE.Mesh(
-        new THREE.BoxGeometry(2.35, 2.5, 4.9),
-        new THREE.MeshStandardMaterial({ color: 0x2c313d, metalness: 0.3, roughness: 0.7 })
-      );
-      box.position.set(0, 1.55, 0.9);
-      box.castShadow = true;
-      g.add(box);
-      const stripe = new THREE.Mesh(
-        new THREE.BoxGeometry(2.37, 0.16, 4.92),
-        new THREE.MeshBasicMaterial({ color: 0xff8a2a, toneMapped: false })
-      );
-      stripe.position.set(0, 1.65, 0.9);
-      g.add(stripe);
+      if (type !== 'tractor') {
+        const trailerLength = spec.l - cabL - 0.5;
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(spec.w, type === 'trailer' ? 2.8 : 2.3, trailerLength),
+          new THREE.MeshStandardMaterial({ color: type === 'truck' ? 0x2c313d : 0xe0e3e9, metalness: 0.3, roughness: 0.7 })
+        );
+        box.position.set(0, type === 'trailer' ? 1.65 : 1.5, 0.65);
+        box.castShadow = true;
+        g.add(box);
+        if (type === 'truck') {
+          const stripe = new THREE.Mesh(
+            new THREE.BoxGeometry(spec.w + 0.02, 0.16, trailerLength),
+            new THREE.MeshBasicMaterial({ color: 0xff8a2a, toneMapped: false })
+          );
+          stripe.position.set(0, 1.65, 0.65);
+          g.add(stripe);
+        }
+      }
     } else {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(spec.w, 0.62, spec.l), paint);
-      body.position.y = 0.62;
+      const bodyHeight = type === 'bus' || type === 'van' ? 1.75 : 0.62;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(spec.w, bodyHeight, spec.l), paint);
+      body.position.y = bodyHeight / 2;
       body.castShadow = true;
       g.add(body);
 
-      const roofH = type === 'suv' ? 0.62 : 0.46;
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.84, roofH, spec.l * 0.48), glassMat);
-      cabin.position.set(0, 0.62 + roofH / 2 + 0.2, 0.1);
-      cabin.castShadow = true;
-      g.add(cabin);
+      if (type !== 'van' && type !== 'bus') {
+        const roofH = type === 'suv' || type === 'pickup' ? 0.62 : 0.46;
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.84, roofH, spec.l * 0.48), glassMat);
+        cabin.position.set(0, 0.62 + roofH / 2 + 0.2, 0.1);
+        cabin.castShadow = true;
+        g.add(cabin);
 
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.8, 0.06, spec.l * 0.42), paint);
-      roof.position.set(0, 0.66 + roofH + 0.2, 0.1);
-      g.add(roof);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.8, 0.06, spec.l * 0.42), paint);
+        roof.position.set(0, 0.66 + roofH + 0.2, 0.1);
+        g.add(roof);
+      } else {
+        const windows = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.82, 0.66, spec.l * 0.78), glassMat);
+        windows.position.set(0, 1.22, 0.05);
+        g.add(windows);
+      }
     }
 
     /* Ruedas */
@@ -973,10 +1053,10 @@
       emissive: 0xff2006,
       emissiveIntensity: 1.8,
     });
-    const rearZ = type === 'truck' ? 3.4 : spec.l / 2 + 0.01;
+    const rearZ = spec.l / 2 + 0.01;
     for (const sx of [-1, 1]) {
       const t = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.13, 0.04), tailMat);
-      t.position.set(sx * (spec.w / 2 - 0.32), type === 'truck' ? 0.95 : 0.72, rearZ);
+      t.position.set(sx * (spec.w / 2 - 0.32), type === 'truck' || type === 'trailer' ? 0.95 : 0.72, rearZ);
       g.add(t);
     }
 
@@ -992,6 +1072,26 @@
     item.mesh = car;
     item.prevZ = item.z;
     return car;
+  }
+
+  const coins = [];
+  const coinMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffd34e,
+    emissive: 0xa66a08,
+    emissiveIntensity: 1.8,
+    metalness: 0.78,
+    roughness: 0.2,
+  });
+  function createCoins() {
+    for (const coin of coins) scene.remove(coin.mesh);
+    coins.length = 0;
+    for (let i = 0; i < 6; i++) {
+      const mesh = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.16, 10, 24), coinMaterial);
+      mesh.rotation.y = Math.PI / 2;
+      mesh.position.set(pick(LANE_X), 1.15, -75 - i * 100 - rand(0, 45));
+      scene.add(mesh);
+      coins.push({ mesh, z: mesh.position.z, x: mesh.position.x });
+    }
   }
 
   /* ---------------------------------------------------------
@@ -1120,25 +1220,26 @@
     police.hitT = 0;
     police.z = 60;
     police.speed = 0;
-    police.cooldown = 14;
+    police.cooldown = 0;
     police.everStarted = false;
     if (police.mesh) police.mesh.visible = false;
     updatePursuitHud(false);
   }
 
   function startPoliceChase() {
+    if (police.active || police.cooldown > 0) return;
     police.active = true;
     police.everStarted = true;
     police.escape = 0;
     police.hitT = 0;
-    police.z = -115;
+    police.z = 58;
     police.x = state.x;
     police.speed = Math.max(20, state.speed);
     if (police.mesh) {
       police.mesh.visible = true;
       police.mesh.position.set(police.x, 0, police.z);
     }
-    toast('¡BLOQUEO POLICIAL! ESCAPÁ CON NITRO');
+    toast('¡PATRULLA TRAS VOS! ¡ESCAPÁ!');
     if (settings.sound) {
       AudioFX.tone(740, 0.3, 'square', 0.07);
       setTimeout(() => AudioFX.tone(560, 0.3, 'square', 0.07), 260);
@@ -1171,22 +1272,24 @@
   function updatePolice(dt) {
     if (!police.active) {
       police.cooldown = Math.max(0, police.cooldown - dt);
-      if (police.cooldown <= 0 && state.distance > 420) startPoliceChase();
       return;
     }
 
-    /* La patrulla rueda delante del jugador y cierra el paso:
-       mantiene una distancia de bloqueo y se cruza entre los carriles. */
-    const desired = -30 - Math.sin(state.time * 0.55) * 8;
-    const gapErr = police.z - desired;
-    let targetSpeed = state.speed + gapErr * 0.5;
-    targetSpeed = clamp(targetSpeed, 6, 88);
+    let targetSpeed = clamp(state.speed + 7, 8, 120 / 3.6);
+    let trafficSpeedLimit = Infinity;
+    for (const it of trafficList) {
+      const gap = police.z - it.z;
+      if (gap > 0 && gap < 20 && Math.abs(it.x - police.x) < (it.width + 2.2) / 2) {
+        targetSpeed = Math.min(targetSpeed, it.speed);
+        trafficSpeedLimit = Math.min(trafficSpeedLimit, it.speed);
+      }
+    }
     police.speed = lerp(police.speed, targetSpeed, Math.min(1, dt * 1.6));
+    police.speed = Math.min(police.speed, trafficSpeedLimit);
     police.z += (state.speed - police.speed) * dt;
-    police.z = clamp(police.z, -200, -18);
+    police.z = clamp(police.z, -12, 150);
 
-    const weave = Math.sin(state.time * 1.15) * 4.4;
-    police.x = lerp(police.x, clamp(state.x + weave, -6.2, 6.2), Math.min(1, dt * 1.1));
+    police.x = lerp(police.x, clamp(state.x, -6.2, 6.2), Math.min(1, dt * 0.8));
 
     /* Luces intermitentes rojo / azul */
     police.lightT += dt;
@@ -1199,19 +1302,18 @@
     }
     if (police.mesh) {
       police.mesh.position.set(police.x, 0, police.z);
-      police.mesh.rotation.y = police.z < -12 ? 0.03 : 0;
-      police.mesh.visible = police.z > -120 && police.z < 70;
+      police.mesh.rotation.y = 0;
+      police.mesh.visible = police.z > -12 && police.z < 150;
     }
 
-    /* Escape: el nitro o mantener el auto al límite deja atrás a la patrulla */
-    const fast = state.boosting || state.speed > 64;
-    police.escape += (state.boosting ? 24 : state.speed > 64 ? 7 : state.speed > 48 ? 1 : -17) * dt;
+    const fast = state.boosting || state.speed * 3.6 >= 120;
+    police.escape += (state.boosting ? 30 : state.speed * 3.6 >= 120 ? 12 : -18) * dt;
     police.escape = clamp(police.escape, 0, 100);
 
-    /* Choque con la patrulla (la embestís por detrás) */
+    /* La patrulla alcanza al jugador si lo obliga a frenar demasiado. */
     const dz = Math.abs(police.z);
     const dx = Math.abs(police.x - state.x);
-    if (police.z < 0 && state.invuln <= 0 && dz < 4.6 && dx < 2.5) {
+    if (police.z >= 0 && state.invuln <= 0 && dz < 4.6 && dx < 2.5) {
       police.hitT += dt;
       if (police.hitT > 0.14) {
         impact(null);
@@ -1230,7 +1332,7 @@
       el.pursuitFill.style.transform = `scaleX(${clamp(1 - police.escape / 100, 0, 1)})`;
     }
     if (el.pursuitHint) {
-      el.pursuitHint.textContent = fast ? '¡Escapando!' : '¡Usá nitro para escapar!';
+      el.pursuitHint.textContent = fast ? '¡Escapando!' : 'MANTENÉ 120 KM/H PARA HUIR';
     }
   }
 
@@ -1303,6 +1405,8 @@
     ctx: null,
     master: null,
     engine: null,
+    musicTimer: null,
+    musicStepIndex: 0,
     ready: false,
 
     ensure() {
@@ -1340,17 +1444,48 @@
     setEnabled(on) {
       if (!this.master) return;
       this.master.gain.setTargetAtTime(on ? 0.5 : 0, this.ctx.currentTime, 0.05);
+      if (!on) this.stopMusic();
     },
 
-    engineUpdate(rpm, throttle, active) {
+    startMusic() {
+      if (!this.ctx || !settings.sound || this.musicTimer) return;
+      this.musicStepIndex = 0;
+      this.musicTimer = setInterval(() => {
+        const step = this.musicStepIndex++ % 16;
+        if (step % 4 === 0) this.tone(105, 0.16, 'sine', 0.17, 42);
+        if (step === 4 || step === 12) this.tone(185, 0.09, 'triangle', 0.08, 90);
+        if (step % 2 === 0) this.tone(1450, 0.025, 'square', 0.018, 900);
+        if (step === 0 || step === 4 || step === 8 || step === 12) {
+          const bass = [55, 55, 65.4, 73.4][Math.floor(step / 4)];
+          this.tone(bass, 0.18, 'sawtooth', 0.045);
+        }
+        if (step === 2 || step === 6 || step === 10 || step === 14) {
+          const notes = [440, 523.25, 659.25, 523.25];
+          this.tone(notes[Math.floor(step / 4)], 0.11, 'triangle', 0.026);
+        }
+      }, 125);
+    },
+
+    stopMusic() {
+      if (this.musicTimer) clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    },
+
+    engineUpdate(rpm, throttle, active, revLimiter) {
       if (!this.ready || !this.ctx) return;
       const t = this.ctx.currentTime;
       const base = 38 + (rpm / 7000) * 150;
       this.engine.osc1.frequency.setTargetAtTime(base, t, 0.04);
       this.engine.osc2.frequency.setTargetAtTime(base * 0.5, t, 0.04);
       this.engine.filter.frequency.setTargetAtTime(320 + rpm * 0.22 + throttle * 700, t, 0.05);
-      const amp = active ? 0.02 + throttle * 0.07 + (rpm / 7000) * 0.035 : 0;
+      let amp = active ? 0.02 + throttle * 0.07 + (rpm / 7000) * 0.035 : 0;
+      if (revLimiter && Math.floor(t * 18) % 2 === 0) amp = 0;
       this.engine.gain.gain.setTargetAtTime(amp, t, 0.06);
+    },
+
+    stopEngine() {
+      if (!this.ready || !this.ctx) return;
+      this.engine.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
     },
 
     tone(freq, dur, type, vol, slideTo) {
@@ -1446,6 +1581,22 @@
      Lógica de juego
      --------------------------------------------------------- */
   const keys = {};
+  function shiftManualGear(direction) {
+    if (state.phase !== 'race' || settings.transmission !== 'manual' || state.shiftTimer > 0) return;
+    const nextGear = clamp(state.gear + direction, 1, 6);
+    if (nextGear === state.gear) return;
+    const nextGearTop = nextGear === 6 ? selectedCar().top : GEAR_TOP[nextGear];
+    if (direction < 0 && state.speed * 3.6 > nextGearTop * 0.96) {
+      toast('BAJÁ LA VELOCIDAD ANTES DE REDUCIR');
+      return;
+    }
+    state.gear = nextGear;
+    state.shiftTimer = 0.28;
+    state.revLimiter = false;
+    if (settings.sound) AudioFX.beep(direction > 0);
+    toast('MARCHA ' + state.gear);
+  }
+
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     keys[e.key.toLowerCase()] = true;
@@ -1467,8 +1618,15 @@
       return;
     }
 
+    if ((e.key.toLowerCase() === 'e' || e.key.toLowerCase() === 'q')
+      && state.phase === 'race' && settings.transmission === 'manual') {
+      shiftManualGear(e.key.toLowerCase() === 'e' ? 1 : -1);
+      return;
+    }
+
     if (e.key.toLowerCase() === 't' && state.phase === 'race') {
       settings.transmission = settings.transmission === 'manual' ? 'automatica' : 'manual';
+      el.gearControls.hidden = settings.transmission !== 'manual';
       saveJSON(SETTINGS_KEY, settings);
       toast(settings.transmission === 'manual' ? 'CAJA MANUAL' : 'CAJA AUTOMÁTICA');
       AudioFX.beep(false);
@@ -1507,6 +1665,26 @@
   function releaseKeys() {
     for (const k in keys) keys[k] = false;
   }
+  const controlKeys = { left: 'a', right: 'd', accelerate: 'w', brake: 's' };
+  $$('[data-control]').forEach((button) => {
+    const control = button.dataset.control;
+    const key = controlKeys[control];
+    if (!key) return;
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      keys[key] = true;
+      button.setPointerCapture(event.pointerId);
+    });
+    const release = () => { keys[key] = false; };
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+  });
+  $$('#gearControls [data-shift]').forEach((button) => {
+    button.addEventListener('click', () => {
+      shiftManualGear(Number(button.dataset.shift));
+    });
+  });
   window.addEventListener('blur', releaseKeys);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) releaseKeys();
@@ -1514,9 +1692,7 @@
 
   /* Menú */
   function updateMusic() {
-    const bgm = document.getElementById('bgm'); if (!bgm) return;
-    bgm.volume = 0.32;
-    if (settings.sound) { if (bgm.paused) bgm.play().catch(()=>{}); } else { try { bgm.pause(); } catch(e){} }
+    if (!settings.sound) AudioFX.stopMusic();
   }
   function updateMenuSeg() {
     $$('.seg').forEach((seg) => {
@@ -1525,12 +1701,107 @@
       if (group === 'density') val = String(settings.density);
       else if (group === 'transmission') val = settings.transmission;
       else if (group === 'sound') val = String(settings.sound);
+      else if (group === 'mode') val = career.mode;
       $$('button', seg).forEach((b) => {
         b.classList.toggle('is-active', b.dataset.value === val);
       });
     });
     el.modeLabel.textContent = settings.transmission === 'manual' ? 'CAJA MANUAL' : 'CAJA AUTOMÁTICA';
+    el.gearControls.hidden = settings.transmission !== 'manual';
+    renderCareerMenu();
   }
+
+  function renderCareerMenu() {
+    el.menuWallet.textContent = fmt(career.money);
+    el.modeLevelOption.hidden = career.mode !== 'levels';
+    el.btnPlay.innerHTML = career.mode === 'levels'
+      ? `CORRER NIVEL ${career.selectedLevel} <span>▸</span>`
+      : 'JUEGO LIBRE <span>▸</span>';
+    el.levelSelect.innerHTML = '';
+    for (let level = 1; level <= 60; level++) {
+      const option = document.createElement('option');
+      option.value = String(level);
+      option.textContent = level <= career.unlockedLevel
+        ? `Nivel ${level} · ${fmt(levelTarget(level))} m / ${levelTimeLimit(level)} s`
+        : `Nivel ${level} · bloqueado`;
+      option.disabled = level > career.unlockedLevel;
+      option.selected = level === career.selectedLevel;
+      el.levelSelect.appendChild(option);
+    }
+    el.garage.replaceChildren();
+    for (const car of CAR_CATALOG) {
+      const owned = career.ownedCars.includes(car.id);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'garage-car' + (career.selectedCar === car.id ? ' is-selected' : '');
+      button.dataset.car = car.id;
+      button.disabled = !owned && career.money < car.price;
+      const name = document.createElement('b');
+      name.textContent = car.name;
+      const detail = document.createElement('span');
+      detail.textContent = `${car.kind} · ${owned ? (career.selectedCar === car.id ? 'Seleccionado' : 'Elegir') : '$' + fmt(car.price)}`;
+      const image = document.createElement('img');
+      image.className = 'garage-car__image';
+      image.src = garageCarImage(car);
+      image.alt = `Ilustración del ${car.kind.toLowerCase()} ${car.name}`;
+      button.append(image, name, detail);
+      el.garage.appendChild(button);
+    }
+    const car = selectedCar();
+    el.selectedCarName.textContent = car.name;
+    el.selectedCarInfo.textContent = `${car.kind} · ${car.style}`;
+  }
+
+  $$('[data-group="mode"] button').forEach((button) => {
+    button.addEventListener('click', () => {
+      career.mode = button.dataset.value === 'levels' ? 'levels' : 'free';
+      saveCareer();
+      updateMenuSeg();
+    });
+  });
+  function garageCarImage(car) {
+    const color = `#${car.color.toString(16).padStart(6, '0')}`;
+    const sedan = car.kind.toLowerCase().includes('sedán');
+    const cabin = sedan
+      ? '<path d="M80 62h18l14-19h45l20 19h17v23H80z" fill="#17202d" stroke="#dce6f2" stroke-opacity=".55" stroke-width="2"/><path d="M116 60l11-14h26v14zM159 46l15 14h-21V46z" fill="#82c9e8" fill-opacity=".76"/>'
+      : '<path d="M83 65h28l19-22h37l25 22h16v20H83z" fill="#17202d" stroke="#dce6f2" stroke-opacity=".55" stroke-width="2"/><path d="M119 63l15-17h29v17zM168 46l19 17h-33V46z" fill="#82c9e8" fill-opacity=".76"/>';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120"><defs><linearGradient id="road" x2="0" y2="1"><stop stop-color="#252b36"/><stop offset="1" stop-color="#10131a"/></linearGradient><linearGradient id="paint" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="${color}"/><stop offset="1" stop-color="#090b10"/></linearGradient></defs><rect width="260" height="120" rx="12" fill="url(#road)"/><path d="M14 95h232" stroke="#ffb23f" stroke-opacity=".3" stroke-dasharray="10 9"/><ellipse cx="141" cy="91" rx="81" ry="9" fill="#000" fill-opacity=".55"/><path d="M63 83l8-18 19-5 20-16q5-5 16-5h37q13 0 23 10l15 13 18 5 7 16v9H63z" fill="url(#paint)" stroke="#fff" stroke-opacity=".48" stroke-width="2"/>${cabin}<path d="M65 78h172" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><path d="M67 73l13-3v8H65zM227 73l12 3v6h-12z" fill="#ffefc0"/><circle cx="98" cy="88" r="14" fill="#080a0f" stroke="#8e9aaa" stroke-width="4"/><circle cx="98" cy="88" r="5" fill="#dce3ea"/><circle cx="201" cy="88" r="14" fill="#080a0f" stroke="#8e9aaa" stroke-width="4"/><circle cx="201" cy="88" r="5" fill="#dce3ea"/></svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  el.levelSelect.addEventListener('change', () => {
+    career.selectedLevel = clamp(Number(el.levelSelect.value) || 1, 1, career.unlockedLevel);
+    saveCareer();
+    renderCareerMenu();
+  });
+  el.garage.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-car]');
+    if (!button) return;
+    const car = CAR_CATALOG.find((item) => item.id === button.dataset.car);
+    if (!car) return;
+    if (!career.ownedCars.includes(car.id)) {
+      if (career.money < car.price) {
+        toast('TE FALTA DINERO PARA ESTE AUTO');
+        return;
+      }
+      career.money -= car.price;
+      career.ownedCars.push(car.id);
+    }
+    career.selectedCar = car.id;
+    saveCareer();
+    applySelectedCar();
+    renderCareerMenu();
+    el.garageOverlay.hidden = true;
+  });
+  el.btnOpenGarage.addEventListener('click', () => {
+    el.garageOverlay.hidden = false;
+  });
+  el.btnCloseGarage.addEventListener('click', () => {
+    el.garageOverlay.hidden = true;
+  });
+  el.garageOverlay.addEventListener('click', (event) => {
+    if (event.target === el.garageOverlay) el.garageOverlay.hidden = true;
+  });
   $$('.seg').forEach((seg) => {
     seg.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
@@ -1580,12 +1851,25 @@
     el.score.textContent = fmt(state.score);
     el.best.textContent = fmt(state.best);
     el.dist.textContent = fmt(state.distance);
+    el.wallet.textContent = fmt(career.money);
+    el.levelLabel.textContent = state.gameMode === 'levels' ? 'NIVEL ' + state.raceLevel : 'JUEGO LIBRE';
+    el.raceTimer.textContent = fmtTimer(Math.max(0, state.timeLimit - state.elapsed));
+    el.timerPanel.classList.toggle('is-urgent', state.gameMode === 'levels' && state.timeLimit - state.elapsed <= 10);
     el.speed.textContent = Math.round(state.speed * 3.6);
-    let gtxt = 'N';
-    if (state.gear === -1) gtxt = 'R';
-    else if (state.gear === 0) gtxt = 'N';
-    else gtxt = 'D' + state.gear;
+    const gtxt = settings.transmission === 'manual' ? String(state.gear) : 'D' + state.gear;
     el.gear.textContent = gtxt;
+    el.rpmValue.textContent = `${Math.round(state.rpm)} RPM`;
+    el.rpmFill.style.transform = `scaleX(${clamp(state.rpm / 7200, 0, 1)})`;
+    el.rpmFill.classList.toggle('is-redline', state.revLimiter || state.rpm >= 6500);
+    el.hud.classList.toggle('is-accelerating', state.speed * 3.6 > 45 && (keys.w || keys.arrowup));
+    el.hud.classList.toggle('is-boosting', state.boosting);
+    $$('#gearControls [data-shift]').forEach((button) => {
+      const direction = Number(button.dataset.shift);
+      button.disabled = settings.transmission !== 'manual'
+        || state.shiftTimer > 0
+        || (direction > 0 && state.gear >= 6)
+        || (direction < 0 && state.gear <= 1);
+    });
     const np = clamp(state.nitro, 0, 100);
     el.nitroFill.style.transform = `scaleX(${np / 100})`;
     el.nitroFill.classList.toggle('is-low', np < 25);
@@ -1593,6 +1877,12 @@
     el.lampLow.classList.toggle('is-on', state.lights === 1);
     el.lampHigh.classList.toggle('is-on', state.lights === 2);
     el.lampHazard.classList.toggle('is-on', state.hazard);
+  }
+
+  function fmtTimer(seconds) {
+    const wholeSeconds = Math.ceil(seconds);
+    const minutes = Math.floor(wholeSeconds / 60);
+    return `${String(minutes).padStart(2, '0')}:${String(wholeSeconds % 60).padStart(2, '0')}`;
   }
 
   /* Velocímetro dibujo */
@@ -1645,12 +1935,15 @@
 
   function resetScene() {
     clearTraffic();
+    for (const coin of coins) scene.remove(coin.mesh);
+    coins.length = 0;
     resetPolice();
     state.x = 0;
     state.speed = 0;
     state.steer = 0;
     state.gear = 1;
     state.rpm = 900;
+    state.revLimiter = false;
     state.shiftTimer = 0;
     state.distance = 0;
     state.score = 0;
@@ -1663,6 +1956,11 @@
     state.invuln = 0;
     state.lightFlash = 0;
     state.hazard = false;
+    state.coinsCollected = 0;
+    state.rewardsGranted = false;
+    state.levelComplete = false;
+    state.levelFailed = false;
+    state.elapsed = 0;
     carRoot.position.set(0, 0, 0);
     carRoot.rotation.set(0, 0, 0);
     camera.position.set(0, 1.7, 6.5);
@@ -1671,34 +1969,49 @@
     el.flash.classList.remove('is-on');
   }
 
+  function levelTarget(level) {
+    return 700 + level * 30;
+  }
+
+  function levelTimeLimit(level) {
+    return Math.max(40, 70 - level * 0.5);
+  }
+
+  function saveCareer() {
+    saveJSON(CAREER_KEY, career);
+  }
+
   function buildTraffic() {
-    const count = TRAFFIC_COUNT[settings.density] || 16;
+    const count = (TRAFFIC_COUNT[settings.density] || 16) + Math.min(12, Math.floor((career.selectedLevel - 1) / 5));
+    const regularTraffic = TRAFFIC_TYPES.filter((vehicle) => vehicle.type !== 'tractor');
     clearTraffic();
-    const types = ['sedan', 'sedan', 'suv', 'truck'];
     for (let i = 0; i < count; i++) {
-      const type = pick(types);
+      const type = Math.random() < 0.06 ? 'tractor' : pick(regularTraffic).type;
       const lane = LANE_X[i % 4];
-      const z = -40 - (i / count) * 330 - Math.random() * 22;
+      const z = -55 - (i / count) * 520 - Math.random() * 24;
       const color = pick(TRAFFIC_COLORS);
-      const base = type === 'truck' ? rand(44, 62) : type === 'suv' ? rand(54, 82) : rand(64, 96);
+      const spec = TRAFFIC_TYPES.find((vehicle) => vehicle.type === type);
+      const base = rand(spec.speed[0], spec.speed[1]) + Math.min(15, career.selectedLevel * 0.25);
       trafficList.push({
         type,
         color,
         x: lane + rand(-0.25, 0.25),
         z,
         speed: base / 3.6,
-        width: type === 'truck' ? 2.35 : type === 'suv' ? 2.05 : 1.9,
-        length: type === 'truck' ? 7.2 : type === 'suv' ? 4.9 : 4.45,
+        width: spec.w,
+        length: spec.l,
         mesh: null,
       });
     }
     for (const it of trafficList) spawnTrafficCar(it, true);
+    createCoins();
   }
 
   /* Transición / fases */
   function goToMenu() {
     state.phase = 'menu';
-    const bgm = document.getElementById('bgm'); if (bgm) { try { bgm.pause(); bgm.currentTime = 0; } catch(e){} }
+    AudioFX.stopMusic();
+    AudioFX.stopEngine();
     resetScene();
     clearTraffic();
     el.hud.hidden = true;
@@ -1716,8 +2029,12 @@
 
   function startRace() {
     AudioFX.ensure();
-    if (settings.sound) AudioFX.setEnabled(true);
-  const bgm = document.getElementById('bgm'); if (bgm && settings.sound) { bgm.volume = 0.32; bgm.play().catch(()=>{}); }
+    AudioFX.setEnabled(!!settings.sound);
+    if (settings.sound) AudioFX.startMusic();
+    applySelectedCar();
+    state.gameMode = career.mode;
+    state.raceLevel = career.selectedLevel;
+    state.timeLimit = state.gameMode === 'levels' ? levelTimeLimit(state.raceLevel) : 0;
     state.phase = 'countdown';
     releaseKeys();
     resetScene();
@@ -1727,6 +2044,12 @@
     el.pause.hidden = true;
     el.over.hidden = true;
     el.damage.hidden = true;
+    el.levelLabel.textContent = 'NIVEL ' + career.selectedLevel;
+    el.timerPanel.hidden = state.gameMode !== 'levels';
+    el.raceTimer.textContent = fmtTimer(state.timeLimit);
+    el.objectiveLabel.textContent = state.gameMode === 'levels'
+      ? `META ${fmt(levelTarget(state.raceLevel))} M`
+      : 'CONDUCCIÓN LIBRE';
     el.countdown.hidden = false;
     el.countdown.classList.remove('is-go');
     el.countdown.textContent = '3';
@@ -1752,6 +2075,7 @@
   function pauseGame() {
     if (state.phase !== 'race') return;
     state.phase = 'pause';
+    AudioFX.stopEngine();
     state.pausedFrom = 'race';
     el.pause.hidden = false;
   }
@@ -1764,23 +2088,48 @@
   function gameOver() {
     if (state.phase === 'over') return;
     state.phase = 'over';
-    const bgm = document.getElementById('bgm'); if (bgm) try { bgm.pause(); } catch(e){}
-    if (settings.sound) AudioFX.crash();
+    AudioFX.stopMusic();
+    AudioFX.stopEngine();
+    if (settings.sound && (state.levelComplete || state.levelFailed)) {
+      AudioFX.tone(740, 0.2, 'triangle', 0.1);
+      if (state.levelComplete) setTimeout(() => AudioFX.tone(990, 0.28, 'triangle', 0.1), 160);
+    } else if (settings.sound) {
+      AudioFX.crash();
+    }
+    if (!state.rewardsGranted) {
+      state.rewardsGranted = true;
+      const earned = Math.floor(state.score / 10) + state.coinsCollected * 15;
+      career.money += earned;
+      if (state.gameMode === 'levels' && state.levelComplete && state.raceLevel >= career.unlockedLevel) {
+        career.unlockedLevel = Math.min(60, state.raceLevel + 1);
+        career.selectedLevel = Math.min(60, state.raceLevel + 1);
+      }
+      saveCareer();
+      renderCareerMenu();
+      el.overEarned.textContent = '$' + fmt(earned);
+    }
     if (state.score > state.best) {
       state.best = Math.floor(state.score);
       saveBest(state.best);
     }
     el.hud.hidden = true;
     el.over.hidden = false;
-    el.damage.hidden = false;
+    el.damage.hidden = state.levelComplete || state.levelFailed;
     el.overDist.textContent = fmt(state.distance) + ' m';
+    el.overLevel.textContent = state.gameMode === 'levels'
+      ? `NIVEL ${state.raceLevel}${state.levelComplete ? ' · COMPLETADO' : state.levelFailed ? ' · TIEMPO AGOTADO' : ''}`
+      : 'JUEGO LIBRE';
     el.overScore.textContent = fmt(state.score);
     el.overTop.textContent = Math.round(state.topSpeed * 3.6) + ' km/h';
     el.overNear.textContent = String(state.nearMiss);
     el.overBest.textContent = fmt(state.best);
-    el.overText.textContent =
-      state.speed > 80 ? 'Un rozón a fondo acabó con todo el aluminio.' : 'El Vortex GT no aguantó el impacto.';
-    toast('CARRERA FINALIZADA');
+    el.overTitle.textContent = state.levelComplete ? '¡NIVEL COMPLETADO!' : state.levelFailed ? '¡SE ACABÓ EL TIEMPO!' : '¡CHOQUE!';
+    el.overText.textContent = state.levelComplete
+      ? `¡Llegaste a la meta del nivel ${state.raceLevel} a tiempo! Ya podés correr el siguiente.`
+      : state.levelFailed
+        ? `No alcanzaste los ${fmt(levelTarget(state.raceLevel))} m antes de que terminara el tiempo.`
+        : 'Cada carrera suma puntos y dinero para desbloquear autos.';
+    toast(state.levelComplete ? '¡NIVEL COMPLETADO!' : state.levelFailed ? '¡TIEMPO AGOTADO!' : 'CARRERA FINALIZADA');
   }
 
   /* Partículas */
@@ -1833,6 +2182,15 @@
     }
 
     /* Entrada */
+    if (state.gameMode === 'levels') {
+      state.elapsed += dt;
+      if (state.elapsed >= state.timeLimit) {
+        state.elapsed = state.timeLimit;
+        state.levelFailed = true;
+        gameOver();
+        return;
+      }
+    }
     const accelIn = keys['w'] || keys['arrowup'] ? 1 : 0;
     const brakeIn = keys['s'] || keys['arrowdown'] ? 1 : 0;
     let steerIn = 0;
@@ -1840,21 +2198,6 @@
     if (keys['d'] || keys['arrowright']) steerIn = -1;
     const handbrake = keys[' '] ? 1 : 0;
     const nitroIn = keys['shift'] ? 1 : 0;
-    const up = keys['e'] ? 1 : 0;
-    const down = keys['q'] ? 1 : 0;
-
-    if (up && state.shiftTimer <= 0 && settings.transmission === 'manual' && state.gear < 6) {
-      state.gear += 1;
-      state.shiftTimer = 0.28;
-      if (settings.sound) AudioFX.beep(true);
-      toast('MARCHA ' + state.gear);
-    }
-    if (down && state.shiftTimer <= 0 && settings.transmission === 'manual' && state.gear > 1) {
-      state.gear -= 1;
-      state.shiftTimer = 0.28;
-      if (settings.sound) AudioFX.beep(false);
-      toast('MARCHA ' + state.gear);
-    }
     state.shiftTimer = Math.max(0, state.shiftTimer - dt);
 
     /* Nitro */
@@ -1881,17 +2224,33 @@
     );
 
     /* Física simplificada */
-    const maxS = state.boosting ? BOOST_SPEED : MAX_SPEED;
-    const gear = settings.transmission === 'manual' ? state.gear : autoGear(state.speed);
+    const car = selectedCar();
+    const carMaxSpeed = car.top / 3.6;
+    const maxS = state.boosting ? Math.min(BOOST_SPEED, (car.top + 40) / 3.6) : carMaxSpeed;
+    const gear = settings.transmission === 'manual'
+      ? state.gear
+      : autoGear(state.speed, state.rpm, state.gear, car.top);
     if (settings.transmission === 'automatica') state.gear = gear;
-    const gTop = (GEAR_TOP[gear] || MAX_KMH) / 3.6;
+    const gearTopKmh = gear === 6 ? car.top : Math.min(GEAR_TOP[gear] || MAX_KMH, car.top);
+    const gTop = gearTopKmh / 3.6;
     state.brakeIn = brakeIn;
     let accel = 0;
-    if (accelIn) accel += state.boosting ? 36 : 24;
-    if (brakeIn) accel -= handbrake ? 42 : 31;
+    const torqueByGear = [0, 1, 0.88, 0.78, 0.69, 0.61, 0.54];
+    let torque = torqueByGear[gear] || 1;
+    if (settings.transmission === 'manual' && gear > 1) {
+      const lugSpeed = [0, 0, 12, 24, 38, 52, 68][gear] / 3.6;
+      if (state.speed < lugSpeed) {
+        const lowSpeedGrip = clamp(state.speed / lugSpeed, 0, 1);
+        torque *= lerp(gear === 2 ? 0.22 : 0.04, 1, lowSpeedGrip);
+      }
+    }
+    state.revLimiter = settings.transmission === 'manual'
+      && accelIn
+      && state.speed >= gTop * 0.985;
+    if (accelIn) accel += (state.boosting ? 36 : 24) * torque * (state.revLimiter ? 0.025 : 1);
+    if (brakeIn && state.speed > 0) accel -= handbrake ? 42 : 31;
     /* Sin acelerador ni freno el auto se detiene por freno de motor. */
-    if (!accelIn && !brakeIn) accel -= Math.abs(state.speed) > 1 ? 9 : 0;
-    if (Math.abs(state.speed) > gTop && accelIn && settings.transmission === 'manual') accel -= 8;
+    if (!accelIn && !brakeIn) accel -= Math.abs(state.speed) > 1 ? 1.2 : 0;
     state.speed += accel * dt;
 
     /* Rozamiento: sin pedal, la velocidad cae hasta detenerse por completo. */
@@ -1899,17 +2258,22 @@
       if (Math.abs(state.speed) < 0.7) {
         state.speed = 0;
       } else if (state.speed > 0) {
-        state.speed *= 0.991;
+        state.speed *= 0.998;
       } else {
-        state.speed *= 0.993;
+        state.speed *= 0.998;
       }
     }
     if (brakeIn && state.speed > 0) state.speed *= 0.985;
-    state.speed = clamp(state.speed, -10 / 3.6, maxS);
+    const speedLimit = settings.transmission === 'manual' ? Math.min(maxS, gTop) : maxS;
+    state.speed = clamp(state.speed, 0, speedLimit);
 
     /* RPM */
-    state.rpm = lerp(state.rpm, 900 + (state.speed / maxS) * 6200 + accelIn * 900, Math.min(1, dt * 12));
-    AudioFX.engineUpdate(state.rpm, accelIn, true);
+    const rpmRatio = clamp(state.speed / Math.max(gTop, 0.1), 0, 1);
+    const targetRpm = state.revLimiter
+      ? 6900 + Math.sin(state.time * 42) * 70
+      : 850 + rpmRatio * 6100 + accelIn * torque * 300;
+    state.rpm = lerp(state.rpm, targetRpm, Math.min(1, dt * 12));
+    AudioFX.engineUpdate(state.rpm, accelIn * torque, true, state.revLimiter);
 
     /* Movimiento */
     carRoot.position.x = state.x;
@@ -1922,6 +2286,8 @@
     camera.position.y = lerp(camera.position.y, 1.78 + (state.speed / maxS) * 0.12, dt * 4);
     camera.position.z = lerp(camera.position.z, 6.6 - (state.speed / maxS) * 0.9, dt * 4);
     camera.lookAt(carRoot.position.x * 0.6, 1.0, carRoot.position.z - 18);
+    camera.fov = lerp(camera.fov, state.boosting ? 79 : accelIn ? 73 : 68, Math.min(1, dt * 2.2));
+    camera.updateProjectionMatrix();
 
     /* Ruedas */
     const rot = (state.speed * dt) * 1.6;
@@ -1933,7 +2299,11 @@
     /* Tráfico */
     for (const it of trafficList) {
       /* Velocidad relativa: si el jugador va más rápido, el auto se acerca. */
+      it.prevZ = it.z;
       it.z += (state.speed - it.speed) * dt;
+      if (!police.active && police.cooldown <= 0 && state.speed * 3.6 >= 120 && it.prevZ < -4 && it.z >= -4) {
+        startPoliceChase();
+      }
       if (it.mesh && it.mesh.group) {
         it.mesh.group.position.set(it.x, 0, it.z);
         it.mesh.group.rotation.y = 0;
@@ -1942,16 +2312,18 @@
       /* Reciclamos los autos dentro de la zona visible para que nunca
          desaparezcan al acelerar: reaparecen más adelante en la ruta. */
       if (it.z > 30) {
-        it.z -= 300 + Math.random() * 110;
+        it.z -= 560 + Math.random() * 110;
         it.x = pick(LANE_X) + rand(-0.14, 0.14);
+        it.prevZ = it.z;
         if (it.mesh && it.mesh.group) {
           it.mesh.group.position.set(it.x, 0, it.z);
           it.mesh.group.visible = true;
         }
       }
-      if (it.z < -430) {
-        it.z = -430 - Math.random() * 60;
+      if (it.z < -600) {
+        it.z = -600 - Math.random() * 60;
         it.x = pick(LANE_X) + rand(-0.14, 0.14);
+        it.prevZ = it.z;
         if (it.mesh && it.mesh.group) {
           it.mesh.group.position.set(it.x, 0, it.z);
           it.mesh.group.visible = true;
@@ -1979,6 +2351,25 @@
       }
     }
     state.invuln = Math.max(0, state.invuln - dt);
+
+    for (const coin of coins) {
+      coin.z += state.speed * dt;
+      coin.mesh.position.z = coin.z;
+      coin.mesh.rotation.z += dt * 1.7;
+      coin.mesh.rotation.y = Math.sin(state.time * 2 + coin.z) * 0.25;
+      if (coin.z > -2 && coin.z < 3 && Math.abs(coin.x - state.x) < 1.5) {
+        state.coinsCollected += 1;
+        state.score += 250;
+        toast('MONEDA +$15');
+        if (settings.sound) AudioFX.beep(true);
+        coin.z = -620 - rand(0, 140);
+        coin.x = pick(LANE_X);
+      } else if (coin.z > 30) {
+        coin.z = -620 - rand(0, 140);
+        coin.x = pick(LANE_X);
+      }
+      coin.mesh.position.set(coin.x, 1.15, coin.z);
+    }
 
     /* Carretera que se mueve */
     road.position.z = -340 + (state.distance % 20);
@@ -2038,6 +2429,11 @@
     state.score += Math.floor(spk * dt * 1.6);
     if (state.boosting) state.score += Math.floor(dt * 40);
     if (state.score > state.best) state.best = Math.floor(state.score);
+    if (state.gameMode === 'levels' && state.distance >= levelTarget(state.raceLevel)) {
+      state.levelComplete = true;
+      gameOver();
+      return;
+    }
 
     /* Chispas */
     for (let i = 0; i < SPARK_MAX; i++) {
@@ -2068,7 +2464,8 @@
   }
 
   function impact() {
-    if (state.phase !== 'race') return;
+    if (state.phase !== 'race' || state.crashT > 0) return;
+    state.crashT = 1;
     state.shake = 1.0;
     state.lightFlash = 0.42;
     el.flash.classList.remove('is-on');
@@ -2082,14 +2479,12 @@
     setTimeout(() => gameOver(), 320);
   }
 
-  function autoGear(speed) {
-    const kmh = speed * 3.6;
-    if (kmh < 16) return 1;
-    if (kmh < 38) return 2;
-    if (kmh < 62) return 3;
-    if (kmh < 95) return 4;
-    if (kmh < 138) return 5;
-    return 6;
+  function autoGear(speed, rpm, currentGear, carTop) {
+    const gear = clamp(currentGear || 1, 1, 6);
+    const gearTop = (gear === 6 ? carTop : Math.min(GEAR_TOP[gear], carTop)) / 3.6;
+    if (gear < 6 && rpm >= 6100 && speed >= gearTop * 0.82) return gear + 1;
+    if (gear > 1 && rpm <= 2300 && speed <= gearTop * 0.34) return gear - 1;
+    return gear;
   }
 
   /* Redimensionar */
