@@ -1118,6 +1118,135 @@ a {
     0 3px 10px rgba(120, 60, 30, 0.22);
 }
 
+/* --- Portada de Purble Place --- */
+
+.cover--purble {
+  background:
+    radial-gradient(circle at 76% 15%, rgba(255, 255, 255, 0.52) 0 24px, transparent 25px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09) 25%, transparent 25%) 0 0 / 28px 28px,
+    linear-gradient(225deg, rgba(255, 255, 255, 0.09) 25%, transparent 25%) 0 0 / 28px 28px,
+    linear-gradient(160deg, #efb7ec 0%, #c97ad6 48%, #8b3bb0 100%);
+}
+
+.cover--purble::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  background:
+    repeating-linear-gradient(90deg, #673b86 0 17px, #744893 17px 34px),
+    #673b86;
+  border-top: 6px solid #e7b9f4;
+  box-shadow: 0 -6px 16px rgba(65, 20, 90, 0.28);
+}
+
+.cover--purble::after {
+  content: "🃏";
+  position: absolute;
+  right: 9%;
+  top: 24%;
+  font-size: 34px;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 6px 8px rgba(60, 10, 80, 0.28));
+}
+
+.cover--purble .card__glyph {
+  position: relative;
+  z-index: 2;
+  font-size: 76px;
+  filter: drop-shadow(0 12px 18px rgba(60, 10, 80, 0.32));
+  animation: purbleFloat 3.3s ease-in-out infinite;
+}
+
+@keyframes purbleFloat {
+  0%, 100% { transform: translateY(0) rotate(-7deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+.cover--purble .card__logo {
+  z-index: 2;
+  font-size: 18px;
+  color: #fff7ff;
+  text-shadow:
+    0 2px 0 rgba(85, 25, 105, 0.75),
+    0 3px 12px rgba(40, 5, 55, 0.55);
+}
+
+/* --- Portada de Frecuencia 80 --- */
+
+.cover--freq80 {
+  background:
+    radial-gradient(ellipse at 50% 39%, rgba(255, 0, 85, 0.2), transparent 48%),
+    radial-gradient(ellipse at 26% 72%, rgba(0, 255, 102, 0.16), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(160, 255, 195, 0.035) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, #07110b 0%, #020604 52%, #0d0207 100%);
+}
+
+.cover--freq80::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0 9%, rgba(255, 0, 85, 0.05) 9% 11%, transparent 11% 89%, rgba(0, 255, 102, 0.05) 89% 91%, transparent 91%),
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(0, 255, 102, 0.07) 17px 18px);
+  box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.85);
+}
+
+.cover--freq80::after {
+  content: "● REC  ·  CH 80";
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  z-index: 2;
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ff3c72;
+  text-shadow: 0 0 8px rgba(255, 0, 85, 0.85);
+  animation: freq80Rec 1.4s steps(1) infinite;
+}
+
+.cover--freq80 .card__glyph {
+  position: relative;
+  z-index: 2;
+  font-size: 68px;
+  transform: rotate(-4deg);
+  filter:
+    drop-shadow(3px 0 0 rgba(255, 0, 85, 0.62))
+    drop-shadow(-3px 0 0 rgba(0, 255, 102, 0.45))
+    drop-shadow(0 0 16px rgba(0, 255, 102, 0.32));
+  animation: freq80Float 4.4s ease-in-out infinite;
+}
+
+.cover--freq80 .card__logo {
+  z-index: 2;
+  font-family: "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #ff2f68;
+  text-shadow:
+    2px 0 0 rgba(0, 255, 102, 0.46),
+    -1px 0 0 rgba(94, 234, 255, 0.38),
+    0 0 12px rgba(255, 0, 85, 0.5),
+    0 2px 4px #000;
+}
+
+@keyframes freq80Float {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  48% { transform: translateY(-6px) rotate(1deg); }
+  50% { transform: translateY(2px) rotate(-7deg); }
+  52% { transform: translateY(-5px) rotate(0deg); }
+}
+
+@keyframes freq80Rec {
+  0%, 55%, 100% { opacity: 1; }
+  56%, 74% { opacity: 0.18; }
+}
+
 /* --- Portada de juego próximo --- */
 
 .cover--soon {
@@ -1458,7 +1587,13 @@ a {
 
 .modal__card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(440px, 100%);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow: hidden;
+  overscroll-behavior: contain;
   padding: 30px 26px 26px;
   border-radius: 14px;
   text-align: center;
@@ -1494,6 +1629,8 @@ a {
 .modal__icon {
   display: inline-grid;
   place-items: center;
+  align-self: center;
+  flex: none;
   width: 58px;
   height: 58px;
   font-size: 26px;
@@ -1504,6 +1641,7 @@ a {
 }
 
 .modal__title {
+  flex: none;
   font-size: 21px;
   font-weight: 700;
   color: var(--white);
@@ -1511,6 +1649,11 @@ a {
 }
 
 .modal__text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--text-dim);
@@ -1518,6 +1661,7 @@ a {
 
 .modal__actions {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;

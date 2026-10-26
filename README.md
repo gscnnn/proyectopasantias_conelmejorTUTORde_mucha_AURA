@@ -1,9 +1,9 @@
 # JUEGOS PRO
 
 🎮 **JUEGOS PRO** es una biblioteca/launcher de juegos con estética Steam, hecha en HTML + CSS + JavaScript puro.
-El catálogo tiene **5 juegos**: el 1 es **Sugar Rush**, el 2 **Super Mario Bros.**, el 3 **Tesla Roadster Dash**, el 4 **TRAFIC RACER** y el 5 **Mini-Chef Caos**.
+El catálogo tiene **7 juegos**: el 1 es **Sugar Rush**, el 2 **Super Mario Bros.**, el 3 **Tesla Roadster Dash**, el 4 **TRAFIC RACER**, el 5 **Mini-Chef Caos**, el 6 **Purble Place** y el 7 **Frecuencia 80: Voces en la Oscuridad**.
 
-La biblioteca, Sugar Rush, Mario y Mini-Chef Caos no usan frameworks ni build. Tesla Roadster Dash usa una **copia local de Three.js** (`r149`) para el 3D. No hay archivos de audio: todos los sonidos y la música se generan con la Web Audio API. Se abre directo en el navegador.
+La biblioteca, Sugar Rush, Mario, Mini-Chef Caos, Purble Place y Frecuencia 80 no usan frameworks ni build. Tesla Roadster Dash usa una **copia local de Three.js** (`r149`) para el 3D. No hay archivos de audio: los sonidos y la música se generan en el navegador con la Web Audio API y, en Frecuencia 80, los mensajes hablados usan la voz del sistema. Se abre directo en el navegador.
 
 ## Cómo usar la biblioteca
 
@@ -43,6 +43,10 @@ juegos/
     image1.png … image6.png Referencias visuales del auto
   mini-chef-caos/
     index.html              Juego completo: Canvas, UI, lógica y audio procedural
+  purble-place/
+    index.html              Juego completo: ventana Windows, 3 minijuegos y audio procedural
+  frecuencia-80/
+    index.html              Juego completo: CRT/VHS, 4 horas, CCTV, sintonizador y audio procedural
 README.md
 ```
 
@@ -344,3 +348,156 @@ En **1P** los pedidos van de **1 a 3 simultáneos** (a los 22 s se habilita el s
 - Estados de objeto: ingrediente, plato con `contents`, progreso de picado y tiempo de cocción acumulado; el estado quemado es irreversible.
 - El reloj usa `requestAnimationFrame` con `dt` acotado; la pausa detiene la simulación y también se activa al ocultar la pestaña.
 - Código organizado en secciones numeradas: persistencia, cocina, audio, estado, entrada, lógica, partículas, dibujo del mundo, HUD y bucle principal.
+
+---
+
+# 🎂 Purble Place
+
+Clon completo de **Purble Place** en un **único archivo** (`juegos/purble-place/index.html`) con HTML, CSS y JavaScript vanilla. No usa Tailwind, CDN ni imágenes externas: la interfaz, los personajes y los pasteles se dibujan con CSS y SVG, y todo el audio se sintetiza con la Web Audio API. Funciona sin conexión y conserva la estética de ventana clásica de Windows.
+
+## Los tres minijuegos
+
+| Minijuego | Objetivo |
+|---|---|
+| 🎂 **Comfy Cakes** | Copiar el ticket del pedido en la línea de montaje y enviar el pastel antes de que se agote la paciencia. |
+| 🃏 **Purble Pairs** | Encontrar todas las parejas de Purble antes de quedarse sin movimientos o sin tiempo. |
+| 🕵️ **Purble Shop** | Deducir el sombrero, los ojos, la nariz y la ropa del Purble secreto usando pistas tipo Mastermind. |
+
+En el menú se ve el récord de cada minijuego y se puede elegir cualquiera de los tres. La ventana incluye barra de título, minimizar, maximizar, sonido global y un aviso de cierre que vuelve a la biblioteca.
+
+## Comfy Cakes
+
+Cada pedido muestra seis rasgos: **forma**, **masa**, **relleno**, **glaseado**, **sirope** y **adorno**. El pastel se arma pasando por cinco estaciones:
+
+1. 🧁 **Bizcocho** — forma (redondo, cuadrado o corazón) y masa.
+2. 🍮 **Relleno** — se puede omitir.
+3. 🎨 **Glaseado** — color del glaseado.
+4. 🍒 **Decoración** — sirope y adorno.
+5. 📦 **Envío** — revisar y mandar a la caja.
+
+Cada estación tiene **10 segundos** de paciencia; si se agota, avanza sola. Un pedido correcto suma **80 + nivel × 25 + segundos restantes × 3** y sube el nivel cada dos pedidos. Un pedido incorrecto resta una vida y el tercer rechazo termina el turno. La dificultad agrega relleno, sirope y más adornos con el nivel. Récord: `localStorage` → `purble.cakes.best`.
+
+## Purble Pairs
+
+| Dificultad | Tablero | Parejas | Movimientos | Tiempo | Bonus |
+|---|---|---|---|---|---|
+| Fácil | 5×5 | 11 | 28 | 120 s | 400 |
+| Medio | 6×6 | 16 | 42 | 165 s | 650 |
+| Difícil | 7×6 | 18 | 48 | 195 s | 900 |
+
+Cada pareja suma **100 + combo × 25**; un fallo corta el combo y descuenta un movimiento. Las cartas especiales se activan al descubrirlas:
+
+- 🌟 **Comodín**: empareja automáticamente la próxima carta de Purble.
+- 🔄 **Mezcla**: baraja las cartas que siguen ocultas.
+- ⏱️ **Reloj**: resta 10 segundos al tiempo restante.
+
+Al completar todas las parejas se suman los movimientos restantes × 25, los segundos restantes × 5 y el bonus de la dificultad. Récord: `localStorage` → `purble.pairs.best`.
+
+## Purble Shop
+
+El look secreto combina cuatro categorías: **sombrero**, **ojos**, **nariz** y **ropa**. Hay **5 colores/estilos compartidos** entre las categorías y **10 intentos**. Después de cada prueba:
+
+- 🟢 **Verde**: el rasgo es exacto.
+- 🟡 **Amarillo**: el rasgo existe en el look, pero en otra categoría.
+- 🔴 **Rojo**: el rasgo no está en el look secreto.
+
+Al acertar, el bonus es **1000 + intentos restantes × 175 + nivel × 100**. Récord: `localStorage` → `purble.shop.best`.
+
+## Controles y audio
+
+- Todo se juega con **mouse o toque**; no hacen falta teclas.
+- **ESC** cierra el aviso de la ventana.
+- El botón **🔊 Sonido** silencia o reactiva todos los efectos; la preferencia queda en `purble.muted`.
+- Efectos sintetizados para clics, aciertos, errores, reloj, monedas, victoria y derrota. Sin archivos de audio.
+- El botón **‹ Volver a JUEGOS PRO** y el cierre de la ventana regresan a la biblioteca (`../../index.html`).
+
+## Detalles técnicos
+
+- Una sola página con **CSS embebido**, SVG generado por JavaScript y lógica separada en secciones: ventana/escritorio, audio, Comfy Cakes, Purble Pairs, Purble Shop y arranque.
+- Temporizadores con `setInterval`, estado de cada minijuego en objetos (`Comfy`, `Pairs`, `Shop`) y guardado inmediato de récords en `localStorage`.
+- Diseño responsive probado en **800×574**: el tablero de Pairs se ajusta con `fitBoard()` y los controles de Comfy/Shop se reacomodan sin desbordar la ventana.
+- Los personajes de Pairs usan SVG único por carta; los avatares de Shop combinan las cuatro categorías sobre una base común.
+- Para reiniciar solo los récords de Purble sin tocar otros juegos, borrá las claves `purble.*` desde la consola del navegador.
+
+---
+
+# 📼 Frecuencia 80: Voces en la Oscuridad
+
+Juego de terror y supervivencia en un **único archivo** (`juegos/frecuencia-80/index.html`) con HTML, CSS y JavaScript vanilla. No usa Tailwind, CDN, imágenes externas ni archivos de audio: la interfaz CRT/VHS, el osciloscopio, las cámaras y las siluetas se dibujan con CSS y Canvas. Los efectos y ambientes se sintetizan con la Web Audio API; los mensajes hablados usan la voz del sistema mediante Web Speech API cuando está disponible. Funciona sin conexión.
+
+## Historia y objetivo
+
+Estás a cargo del **Estudio de Doblaje B-84** durante el turno nocturno. La cinta 084 quedó atascada en la frecuencia **80.0 MHz** y algo del otro lado empieza a hablar. Tenés que sobrevivir desde las **12:00 AM hasta las 06:00 AM** alternando cuatro horas: **12:00 AM → 02:00 AM → 04:00 AM → 06:00 AM**.
+
+Cada 15–30 segundos una entidad llega a una de las dos puertas. Durante **8 segundos** la voz queda en el umbral. Hay que fijar la portadora, leer la forma de onda y decidir si es una persona o una síntesis antes de que el temporizador llegue a cero.
+
+## Las tres entidades
+
+| Entidad | Cámara / presencia | Firma |
+|---|---|---|
+| 👤 **El Director Fantasma** | Pasillo, voz grave y paso lento | Puede imitar una voz humana; también aparece como interferencia. |
+| 🎙️ **La Actriz de Voz** | Estudio B-84, llanto con eco doble | Su voz limpia suele ser humana; su sintética es más aguda y rota. |
+| 🕴️ **El Maniquí de Sintonía** | Conducto de aire, estática azul | Especialista en ondas cuadradas, ring-mod y picos anómalos. |
+
+Las tres se mueven entre las cuatro cámaras. El botón de la cámara que tiene presencia parpadea en rojo.
+
+## Tutorial de inicio
+
+La primera vez que se inicia una cinta en la sesión, aparece un tutorial de **cuatro pasos** antes de empezar. Explica el objetivo, cómo fijar la portadora, cómo distinguir una voz humana de una síntesis y qué pasa si se elige mal. Se puede avanzar con **SIGUIENTE**, volver con **ATRÁS**, saltar con **SALTAR E INICIAR TURNO** o cerrar con la **×**.
+
+El tutorial se puede volver a abrir desde el botón **? CÓMO JUGAR · TUTORIAL** del menú. No se guarda ninguna preferencia nueva: se muestra al comenzar la primera partida de cada sesión y no aparece de nuevo al reintentar.
+
+## Cómo jugar
+
+1. **Monitoreá** las cámaras. Hacé clic en **CAM 01–04** para cambiar la vista y observá las siluetas.
+2. **Administrá la energía.** Cerrar una puerta cuesta **3%** y, mientras esté cerrada, consume batería de forma continua. La batería también baja lentamente con el paso del tiempo; a **0%** el sistema se apaga y las cerraduras se abren.
+3. **Sintonizá.** Cuando entra una voz, la frecuencia inicial queda desviada. Girá la perilla o usá los botones **±0.1 / ±0.5** hasta que la lectura coincida con la **frecuencia objetivo**. La portadora se fija automáticamente y el osciloscopio se estabiliza.
+4. **Analizá.** Con la portadora fija, elegí:
+   - **VOZ HUMANA** si la onda es limpia, orgánica y respira.
+   - **SÍNTESIS** si la onda es cuadrada, rota o muestra picos de ring-mod. El aviso **⚠ ¡ANOMALÍA SINTÉTICA!** también aparece cuando la firma es artificial.
+5. **Sobreviví.** Aceptar una síntesis o bloquear a un humano es un error. Si la puerta está cerrada, absorbe el impacto y se abre perdiendo energía; si está abierta, la entidad entra y termina la partida con un jumpscare.
+
+## Las cuatro horas
+
+| Hora | Evento |
+|---|---|
+| 12:00 AM | Arranca el turno. La cinta empieza a girar. |
+| 02:00 AM | Cambia la hora y la señal se vuelve más inestable. |
+| 04:00 AM | El estudio respira. Las entidades se mueven más seguido. |
+| 06:00 AM | Fin del turno: si seguís vivo, la cinta se completa. |
+
+La barra superior muestra la hora, el contador de hora, el tiempo de cinta y la energía. Las horas avanzan al completar **60 segundos** cada una. La partida termina al llegar a las 06:00 AM o cuando una entidad entra.
+
+## Interfaz y audio
+
+- Estética **CRT/VHS** con líneas de barrido, grano, glitch de título, parpadeo de señal, viñeta y colores fósforo verde/rojo.
+- **Osciloscopio de Canvas** con onda limpia para humanos, onda cuadrada para síntesis, ruido de barrido cuando la portadora no está fijada y un **espectro de armónicos** que cambia con la firma.
+- **CCTV de Canvas** con pasillo en perspectiva, ruido de video, scanlines, siluetas de las entidades y monitor de cuatro cámaras.
+- **Audio sin archivos externos**:
+  - ambiente de cinta, hum de 50 Hz y armónico;
+  - voz humana con vibrato, formante y eco;
+  - voz sintética con ring-mod, distorsión y *stutter*;
+  - clics de perilla, cerraduras, aciertos, errores, campanas de hora, aviso de peligro, alarma de anomalía y jumpscare.
+- **Volumen reforzado**: el nivel general subió y se agregó un compresor de dinámica para que las voces, la alarma y el jumpscare suenen más fuertes sin saturar.
+- **Mensajes hablados**: las frases de las entidades y los avisos del sistema se leen con una voz en español del navegador (Web Speech API). Si el navegador no tiene voces disponibles, el juego sigue funcionando con el audio procedural.
+- **Alarma de anomalía**: al fijar una firma sintética suena un klaxon de tres pulsos, aparece una alerta roja más grande, el borde de la pantalla destella, el panel vibra y una voz avisa que hay que bloquear la síntesis. En los últimos **3 segundos** de una amenaza suena un aviso y la interfaz entra en estado de peligro.
+- El botón **🔊 / 🔇** o la tecla **M** silencia todo, incluida la voz del sistema. La preferencia queda en `frecuencia80.muted`.
+- El enlace **‹ BIBLIOTECA** del menú vuelve a JUEGOS PRO sin borrar los récords.
+
+## Récords
+
+- `frecuencia80.best`: mejor hora alcanzada, de **1** (12:00 AM) a **4** (06:00 AM).
+- `frecuencia80.clears`: cantidad de cintas completadas hasta el amanecer.
+- `frecuencia80.muted`: preferencia de sonido.
+
+La biblioteca lee esos valores para mostrar la mejor hora y las cintas completas en el detalle del juego. Los récords de los demás juegos no se modifican.
+
+## Detalles técnicos
+
+- Página única con **CSS y JavaScript embebidos** y secciones separadas para utilidades, audio, HUD, puertas, sintonizador, CCTV, lógica de amenazas, overlays y arranque.
+- Máquina de estados: **MENU → PLAYING ↔ TUNING_MODE → JUMPSCARE_GAME_OVER**, con pantalla de victoria y reintento.
+- Simulación con `requestAnimationFrame` y `dt` acotado; el temporizador de 8 segundos, la batería, la aparición de amenazas y el avance de hora viven en el mismo bucle.
+- El tutorial es un diálogo accesible con navegación por teclado (**←**, **→**, **Escape**), foco contenido y cierre sin iniciar partida. El estado de “ya visto” vive solo en memoria durante la sesión.
+- El análisis de onda es visual y sonoro, pero la decisión se resuelve al pulsar **VOZ HUMANA** o **SÍNTESIS** con la portadora bloqueada.
+- Layout responsive probado en **800×574** sin scroll: HUD de 36 px, grilla de consola de 499 px y barra de estado de 14 px.
+- Para reiniciar solo los récords de Frecuencia 80, borrá las claves `frecuencia80.best`, `frecuencia80.clears` y `frecuencia80.muted` desde la consola del navegador.

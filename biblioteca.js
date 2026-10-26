@@ -77,6 +77,34 @@ const GAMES = [
     url: 'juegos/mini-chef-caos/index.html',
     description:
       'Cociná hamburguesas solo o con un amigo en cooperativo local: piquen tomate, vigilen la sartén, armen los platos y sirvan cada pedido antes de que se enfríe. Un clon cenital de Overcooked para 1–2 jugadores con música lo-fi generada en vivo.',
+  },
+  {
+    id: 'juego-6',
+    title: 'Purble Place',
+    subtitle: '3 minijuegos clásicos',
+    tags: ['Clásicos', 'Puzles', '3 en 1'],
+    categories: ['Clásicos', 'Puzles'],
+    status: 'available',
+    cover: 'purble',
+    glyph: '🎂',
+    logo: 'PURBLE<br>PLACE',
+    url: 'juegos/purble-place/index.html',
+    description:
+      'El clásico de Windows con sus tres minijuegos: Comfy Cakes, Purble Pairs y Purble Shop. Armá pasteles en la línea de montaje, encontrá parejas de Purble y descubrí el look secreto usando las pistas. Todo en una sola ventana, sin conexión.',
+  },
+  {
+    id: 'juego-7',
+    title: 'Frecuencia 80',
+    subtitle: 'Voces en la oscuridad',
+    tags: ['Terror', 'Supervivencia', 'Audio'],
+    categories: ['Puzles', 'Estrategia'],
+    status: 'available',
+    cover: 'freq80',
+    glyph: '📼',
+    logo: 'FRECUENCIA<br>80',
+    url: 'juegos/frecuencia-80/index.html',
+    description:
+      'Sobreviví cuatro horas en el Estudio de Doblaje B-84. Vigilá las cámaras, administrá la batería, cerrá las puertas y sintonizá cada voz antes de que se cumplan 8 segundos. Onda limpia: humana. Onda cuadrada: síntesis. Si te equivocás, la puerta cede.',
   }
 ];
 
@@ -162,6 +190,26 @@ function readTeslaRecord() {
 
 /* Récords de Mini-Chef Caos (localStorage del juego) */
 function readChefRecord(key = 'minichef.record') {
+  try {
+    const n = Number(localStorage.getItem(key));
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+/* Récords de Purble Place (localStorage del juego) */
+function readPurbleRecord(key) {
+  try {
+    const n = Number(localStorage.getItem(key));
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+/* Récords de Frecuencia 80 (localStorage del juego) */
+function readFrecuencia80Record(key) {
   try {
     const n = Number(localStorage.getItem(key));
     return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
@@ -522,6 +570,113 @@ function openDetails(id) {
 
     openModal({
       icon: game.glyph || '👨‍🍳',
+      title: game.title,
+      html,
+      actions: [
+        { label: '▶ Jugar ahora', href: game.url, variant: 'btn--play' },
+        { label: 'Cerrar' },
+      ],
+    });
+    return;
+  }
+
+  /* Purble Place: récords de sus tres minijuegos */
+  if (game.id === 'juego-6') {
+    const cakes = readPurbleRecord('purble.cakes.best');
+    const pairs = readPurbleRecord('purble.pairs.best');
+    const shop = readPurbleRecord('purble.shop.best');
+
+    const html = `
+      <p>${esc(game.description)}</p>
+      <p style="margin-top:10px"><b style="color:#fff">Etiquetas:</b> ${esc(game.tags.join(' · '))}</p>
+      <div class="modal__stats">
+        <div class="modal__stat">
+          <span>Récord Comfy Cakes</span>
+          <b>$${cakes.toLocaleString('es-AR')}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Récord Purble Pairs</span>
+          <b>${pairs.toLocaleString('es-AR')} pts</b>
+        </div>
+        <div class="modal__stat">
+          <span>Récord Purble Shop</span>
+          <b>${shop.toLocaleString('es-AR')} pts</b>
+        </div>
+        <div class="modal__stat">
+          <span>Minijuegos</span>
+          <b>3</b>
+        </div>
+        <div class="modal__stat">
+          <span>Dificultades</span>
+          <b>Fácil · Medio · Difícil</b>
+        </div>
+        <div class="modal__stat">
+          <span>Progreso</span>
+          <b>Local</b>
+        </div>
+      </div>
+      <p style="margin-top:12px"><b style="color:#fff">Comfy Cakes:</b> elegí forma, masa, relleno, glaseado y decoración para copiar el ticket y enviá el pastel antes de que se acabe la paciencia. Tres rechazos terminan el turno.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Purble Pairs:</b> encontrá todas las parejas antes de quedarte sin movimientos o de que llegue el reloj a cero. Las cartas especiales dan comodín, mezcla o tiempo.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Purble Shop:</b> deducí el sombrero, los ojos, la nariz y la ropa del Purble secreto. Verde = rasgo exacto, amarillo = existe en otra categoría, rojo = no está en el look.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Controles:</b> mouse o toque en todos los minijuegos · ESC cierra el aviso de la ventana · el botón 🔊 silencia los efectos sintetizados.</p>
+    `;
+
+    openModal({
+      icon: game.glyph || '🎂',
+      title: game.title,
+      html,
+      actions: [
+        { label: '▶ Jugar ahora', href: game.url, variant: 'btn--play' },
+        { label: 'Cerrar' },
+      ],
+    });
+    return;
+  }
+
+  /* Frecuencia 80: mejor hora y cintas completas */
+  if (game.id === 'juego-7') {
+    const best = Math.min(4, readFrecuencia80Record('frecuencia80.best'));
+    const clears = readFrecuencia80Record('frecuencia80.clears');
+    const hours = ['12:00 AM', '02:00 AM', '04:00 AM', '06:00 AM'];
+    const bestHour = best > 0 ? hours[best - 1] : 'Sin registro';
+
+    const html = `
+      <p>${esc(game.description)}</p>
+      <p style="margin-top:10px"><b style="color:#fff">Etiquetas:</b> ${esc(game.tags.join(' · '))}</p>
+      <div class="modal__stats">
+        <div class="modal__stat">
+          <span>Mejor hora alcanzada</span>
+          <b>${bestHour}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Cintas completas</span>
+          <b>${clears}</b>
+        </div>
+        <div class="modal__stat">
+          <span>Entidades</span>
+          <b>3</b>
+        </div>
+        <div class="modal__stat">
+          <span>Turno</span>
+          <b>12 AM → 06 AM</b>
+        </div>
+        <div class="modal__stat">
+          <span>Ventana de análisis</span>
+          <b>8 segundos</b>
+        </div>
+        <div class="modal__stat">
+          <span>Audio</span>
+          <b>Procedural</b>
+        </div>
+      </div>
+      <p style="margin-top:12px"><b style="color:#fff">Sintonizador:</b> cada amenaza trae una portadora. Girá la perilla o usá los botones finos hasta que la lectura quede fijada en la frecuencia objetivo. Solo entonces podés analizar la firma.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Firma de la voz:</b> una onda limpia y orgánica es humana; una onda cuadrada, rota o con picos de ring-mod es síntesis. Si aceptás una síntesis o bloqueás a un humano, la entidad ataca.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Energía:</b> las puertas cerradas consumen batería. Si el tiempo vence con la puerta cerrada, la puerta resiste una vez pero pierde energía; si está abierta, la entidad entra.</p>
+      <p style="margin-top:8px"><b style="color:#fff">Controles:</b> mouse o toque en puertas, cámaras, perilla, botones finos y veredictos · teclas de dirección para ajustar la perilla cuando tiene foco · M silencia el audio · ESC no se usa dentro del juego.</p>
+    `;
+
+    openModal({
+      icon: game.glyph || '📼',
       title: game.title,
       html,
       actions: [

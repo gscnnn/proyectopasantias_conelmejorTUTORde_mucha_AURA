@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frecuencia 80 — Voces en la Oscuridad</title>
+<style>
+:root{--bg:#020303;--panel:rgba(2,11,7,.9);--green:#00ff66;--green2:#78ffb0;--dim:#0e7b3f;--cyan:#5eeaff;--red:#ff0055;--red2:#ff7398;--amber:#ffd166;--line:rgba(0,255,102,.27);--line2:rgba(255,0,85,.52);--mono:"Courier New","Lucida Console",monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(0,255,102,.055),transparent 58%),radial-gradient(ellipse at 50% 50%,#050807 0,#010101 72%);color:var(--green);font-family:var(--mono);user-select:none}
+body::before{content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;opacity:.12;background:repeating-radial-gradient(circle at 18% 32%,rgba(255,255,255,.13) 0 1px,transparent 1px 5px),repeating-radial-gradient(circle at 74% 66%,rgba(0,255,102,.12) 0 1px,transparent 1px 7px);background-size:9px 11px,13px 17px;animation:grainShift .45s steps(2) infinite}
+body::after{content:"";position:fixed;inset:0;z-index:130;pointer-events:none;box-shadow:inset 0 0 140px #000,inset 0 0 34px rgba(0,0,0,.9)}
+@keyframes grainShift{0%{transform:translate(0,0)}50%{transform:translate(-2%,1%)}100%{transform:translate(1%,-1%)}}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:1px solid var(--cyan);outline-offset:2px}
+.crt-fx{position:fixed;inset:0;z-index:120;pointer-events:none;opacity:.36;background:repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0,rgba(0,0,0,.02) 1px,rgba(0,0,0,.3) 2px,transparent 3px)}
+.crt-fx::before{content:"";position:absolute;left:0;right:0;height:22%;background:linear-gradient(to bottom,transparent,rgba(210,255,230,.055),transparent);animation:roll 7.5s linear infinite}
+.crt-fx::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55));mix-blend-mode:multiply}
+@keyframes roll{0%{top:-25%}100%{top:110%}}
+.screen{position:relative;z-index:2;height:100dvh}
+/* MENU */
+.menu-screen{display:grid;place-items:center;padding:14px 18px;overflow-y:auto;overflow-x:hidden;background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.38))}
+.menu-shell{width:min(820px,96vw);text-align:center;position:relative;padding-top:26px}
+.menu-kicker{font-size:clamp(8px,.8vw,10px);letter-spacing:.3em;color:var(--dim);margin:0 0 6px}
+.menu-title{margin:0;font-size:clamp(42px,8.2vw,86px);line-height:.9;letter-spacing:.07em;color:var(--red);text-shadow:4px 0 rgba(0,255,102,.38),-4px 0 rgba(94,234,255,.28),0 0 28px rgba(255,0,85,.45);position:relative;animation:titleFlicker 5s infinite}
+.menu-title::before,.menu-title::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;background:var(--bg)}
+.menu-title::before{color:var(--cyan);transform:translate(-2px,1px);clip-path:polygon(0 12%,100% 12%,100% 38%,0 38%);animation:glitchA 3.1s infinite steps(1)}
+.menu-title::after{color:var(--green);transform:translate(3px,-1px);clip-path:polygon(0 62%,100% 62%,100% 82%,0 82%);animation:glitchB 2.7s infinite steps(1)}
+@keyframes titleFlicker{0%,18%,20%,62%,64%,100%{opacity:1}19%,63%{opacity:.55}}
+@keyframes glitchA{0%,92%,100%{transform:translate(-2px,1px)}93%{transform:translate(7px,-2px)}95%{transform:translate(-7px,2px)}97%{transform:translate(2px,0)}}
+@keyframes glitchB{0%,88%,100%{transform:translate(3px,-1px)}89%{transform:translate(-6px,3px)}91%{transform:translate(8px,-2px)}94%{transform:translate(0,1px)}}
+.menu-sub{margin:8px 0 14px;font-size:clamp(9px,1.2vw,12px);letter-spacing:.26em;color:var(--green2);text-shadow:0 0 12px rgba(0,255,102,.4)}
+.menu-tag{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);padding:3px 8px;font-size:8px;letter-spacing:.18em;color:var(--dim);background:rgba(0,255,102,.03)}
+.rec-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 9px var(--red);animation:blink 1.4s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.brief-card{margin:0 auto 12px;width:min(680px,100%);border:1px solid var(--line);background:linear-gradient(135deg,rgba(0,255,102,.055),rgba(0,0,0,.55));padding:10px 12px 11px;text-align:left;box-shadow:0 0 34px rgba(0,255,102,.05)}
+.brief-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:8px;letter-spacing:.2em;color:var(--amber);border-bottom:1px dashed rgba(255,209,102,.24);padding-bottom:6px;margin-bottom:8px}
+.brief-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.brief-item{font-size:9px;line-height:1.42;color:#8fd6ac}
+.brief-item b{display:block;color:var(--green);font-size:9px;letter-spacing:.1em;margin-bottom:2px}
+.brief-item span{color:var(--dim)}
+.menu-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:min(330px,90vw);padding:13px 26px;border:1px solid var(--green);background:rgba(0,255,102,.07);color:var(--green);font-size:13px;letter-spacing:.18em;box-shadow:0 0 25px rgba(0,255,102,.13),inset 0 0 20px rgba(0,255,102,.04);transition:background .15s,color .15s,box-shadow .15s;position:relative;overflow:hidden}
+.menu-cta::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.14),transparent 80%);transform:translateX(-110%);animation:ctaSheen 3.4s infinite}
+@keyframes ctaSheen{0%,55%{transform:translateX(-110%)}80%,100%{transform:translateX(110%)}}
+.menu-cta:hover{background:var(--green);color:#001b0b;box-shadow:0 0 38px rgba(0,255,102,.35)}
+.menu-foot{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:11px 0 0;font-size:8px;letter-spacing:.12em;color:#2d7b4e}
+.menu-foot b{color:var(--amber);font-weight:400}
+.menu-sound{position:absolute;right:0;top:0;border:1px solid var(--line);background:rgba(0,0,0,.55);padding:5px 8px;font-size:8px;letter-spacing:.1em;color:var(--dim)}
+.menu-sound:hover{color:var(--green);border-color:var(--green)}
+.menu-back{position:absolute;left:0;top:0;display:inline-block;border:1px solid var(--line);background:rgba(0,0,0,.55);padding:5px 8px;font-size:8px;line-height:1;letter-spacing:.1em;color:var(--dim);text-decoration:none}
+.menu-back:hover{color:var(--green);border-color:var(--green)}
+.menu-help{display:block;margin:8px auto 0;border:1px solid rgba(94,234,255,.34);background:rgba(0,20,16,.6);color:var(--cyan);padding:6px 14px;font-size:8px;letter-spacing:.15em}
+.menu-help:hover{border-color:var(--cyan);background:rgba(94,234,255,.1);box-shadow:0 0 18px rgba(94,234,255,.12)}
+/* TUTORIAL */
+.tutorial{position:fixed;inset:0;z-index:115;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 42%,rgba(0,30,17,.82),rgba(0,3,1,.97) 72%);backdrop-filter:blur(4px)}
+.tutorial-card{position:relative;width:min(680px,96vw);max-height:calc(100dvh - 36px);overflow-y:auto;border:1px solid var(--cyan);background:linear-gradient(155deg,rgba(94,234,255,.09),rgba(0,5,3,.98) 48%,rgba(0,255,102,.04));padding:16px 20px 14px;text-align:center;box-shadow:0 0 70px rgba(94,234,255,.16),inset 0 0 50px rgba(0,0,0,.72);scrollbar-width:thin}
+.tutorial-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(90deg,var(--cyan) 0 12px,transparent 12px 18px);opacity:.45}
+.tutorial-close{position:absolute;right:9px;top:9px;z-index:2;width:24px;height:24px;border:1px solid rgba(94,234,255,.25);background:rgba(0,0,0,.5);color:var(--cyan);font-size:14px;line-height:1}
+.tutorial-close:hover{border-color:var(--red);color:var(--red)}
+.tutorial-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-right:28px;font-size:8px;letter-spacing:.18em;color:var(--cyan)}
+.tutorial-head b{font-weight:400;color:var(--dim)}
+.tutorial-visual{min-height:92px;margin:10px 0 8px;border:1px solid rgba(94,234,255,.16);background:rgba(0,0,0,.34);display:grid;place-items:center;padding:8px;gap:6px;color:var(--cyan)}
+.tutorial h2{margin:0;font-size:clamp(17px,2.8vw,26px);font-weight:400;letter-spacing:.08em;color:var(--amber);text-shadow:2px 0 rgba(255,0,85,.2),-2px 0 rgba(94,234,255,.16)}
+.tutorial p{margin:7px auto 0;max-width:570px;font-size:10px;line-height:1.55;color:#a3c4b0}
+.tutorial ul{list-style:none;margin:8px auto 0;padding:0;max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;text-align:left}
+.tutorial li{position:relative;padding-left:12px;font-size:8px;line-height:1.45;color:#6ca182}
+.tutorial li::before{content:"›";position:absolute;left:0;color:var(--green)}
+.tutorial-dots{display:flex;justify-content:center;gap:5px;margin:10px 0 8px}
+.tutorial-dots i{width:24px;height:3px;background:rgba(94,234,255,.16)}
+.tutorial-dots i.on{background:var(--cyan);box-shadow:0 0 8px rgba(94,234,255,.5)}
+.tutorial-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.tutorial-btn{border:1px solid rgba(94,234,255,.4);background:rgba(94,234,255,.08);color:var(--cyan);padding:8px 14px;font-size:9px;letter-spacing:.1em}
+.tutorial-btn:hover{border-color:var(--cyan);background:rgba(94,234,255,.16)}
+.tutorial-btn:focus-visible,.tutorial-close:focus-visible,.tutorial-skip:focus-visible,.menu-help:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tutorial-btn:disabled{opacity:.28;pointer-events:none}
+.tutorial-btn.ghost{border-color:rgba(255,255,255,.14);background:transparent;color:#6d8d7a}
+.tutorial-btn.primary{border-color:var(--red);color:var(--red2);background:rgba(255,0,85,.08)}
+.tutorial-btn.primary:hover{background:rgba(255,0,85,.18);color:#fff}
+.tutorial-skip{margin-top:8px;border:0;background:transparent;color:#3f7b59;font-size:7px;letter-spacing:.12em;text-decoration:underline}
+.tutorial-skip:hover{color:var(--amber)}
+.tut-hours{display:flex;align-items:center;gap:12px;width:min(420px,100%);justify-content:center;font-size:10px;color:var(--amber);letter-spacing:.12em}
+.tut-hours i{position:relative;flex:1;height:1px;background:rgba(255,209,102,.3)}
+.tut-hours i::after{content:"";position:absolute;right:0;top:-3px;border-left:6px solid var(--amber);border-top:3px solid transparent;border-bottom:3px solid transparent}
+.tut-caption{font-size:7px;letter-spacing:.16em;color:var(--dim)}
+.tut-tuner{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tut-tuner strong{font-size:24px;font-weight:400;color:var(--green);letter-spacing:.06em;text-shadow:0 0 16px rgba(0,255,102,.4)}
+.tut-mini{font-size:7px;letter-spacing:.13em;color:var(--dim)}
+.tut-meter{width:min(330px,80%);height:5px;border:1px solid rgba(0,255,102,.22);padding:1px}
+.tut-meter i{display:block;width:72%;height:100%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.tut-ok{padding:2px 7px;border:1px solid var(--cyan);color:var(--cyan);font-size:7px;letter-spacing:.12em}
+.tut-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(460px,100%)}
+.tut-card{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid;padding:7px 5px}
+.tut-card b{font-size:9px;font-weight:400;letter-spacing:.13em}
+.tut-card small{font-size:6px;letter-spacing:.08em}
+.tut-card.human{border-color:rgba(0,255,102,.35);color:var(--green)}
+.tut-card.synth{border-color:rgba(255,0,85,.45);color:var(--red2)}
+.tut-wave{width:100%;height:30px;color:inherit}
+.tut-wave svg{width:100%;height:100%;overflow:visible}
+.tut-danger{display:flex;flex-direction:column;justify-content:center;gap:2px;border:1px solid rgba(255,0,85,.4);padding:6px 12px;color:var(--red2)}
+.tut-danger span{font-size:7px;letter-spacing:.12em;color:var(--dim)}
+.tut-danger b{font-size:10px;font-weight:400;letter-spacing:.08em}
+.tut-danger em{font-style:normal;font-size:6px;letter-spacing:.08em;color:#7d5968}
+.tut-danger.open{border-color:var(--red);background:rgba(255,0,85,.08)}
+/* GAME FRAME */
+.game-screen{display:flex;flex-direction:column;gap:8px;width:100%;max-width:1380px;margin:0 auto;padding:9px 12px 7px;min-height:0}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;border-bottom:1px solid var(--line);padding:0 0 7px;font-size:9px;letter-spacing:.08em}
+.hud-block{display:flex;align-items:center;gap:8px;min-width:0}
+.hud-brand{flex:1.1}
+.hud-title{color:var(--green);font-size:11px;letter-spacing:.14em;white-space:nowrap}
+.hud-sub{color:var(--dim);font-size:7px;letter-spacing:.13em;margin-top:2px;white-space:nowrap}
+.hud-center{flex:1.2;justify-content:center}
+.hud-time{color:var(--amber);font-size:13px;letter-spacing:.1em;text-shadow:0 0 10px rgba(255,209,102,.3)}
+.hud-hour{color:var(--dim);font-size:7px;letter-spacing:.12em}
+.hour-line{width:92px;height:3px;background:rgba(0,255,102,.1);margin-top:4px;overflow:hidden}
+.hour-line i{display:block;height:100%;width:0;background:var(--amber);box-shadow:0 0 8px var(--amber);transition:width .2s linear}
+.hud-right{flex:1;justify-content:flex-end}
+.power-wrap{min-width:104px;text-align:right}
+.power-row{display:flex;justify-content:space-between;align-items:baseline;gap:4px;color:var(--dim);font-size:7px;letter-spacing:.1em}
+.power-row b{color:var(--green);font-weight:400;font-size:12px;letter-spacing:.04em}
+.battery{height:5px;margin-top:3px;background:rgba(0,255,102,.1);border:1px solid rgba(0,255,102,.16);padding:1px}
+.battery i{display:block;height:100%;width:100%;background:var(--green);box-shadow:0 0 8px rgba(0,255,102,.4);transition:width .2s,background .2s}
+.battery.warn i{background:var(--amber);box-shadow:0 0 8px rgba(255,209,102,.4)}
+.battery.danger i{background:var(--red);box-shadow:0 0 10px rgba(255,0,85,.5);animation:blink .8s steps(1) infinite}
+.hud-btn{border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--dim);padding:4px 6px;font-size:8px;letter-spacing:.06em;line-height:1}
+.hud-btn:hover{color:var(--green);border-color:var(--green)}
+.rec-badge{display:inline-flex;align-items:center;gap:5px;color:var(--red);font-size:8px;letter-spacing:.16em;border:1px solid rgba(255,0,85,.24);padding:3px 5px;background:rgba(255,0,85,.05)}
+.rec-badge i{width:5px;height:5px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1.4s steps(1) infinite}
+.console-grid{display:grid;grid-template-columns:.8fr 1.7fr 1.08fr;gap:9px;flex:1;min-height:0}
+.panel{min-height:0;border:1px solid var(--line);background:linear-gradient(155deg,rgba(0,255,102,.035),rgba(0,0,0,.62) 42%,rgba(0,255,102,.018));padding:9px;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden;box-shadow:inset 0 0 32px rgba(0,0,0,.5)}
+.panel::before{content:"";position:absolute;top:0;left:0;width:25px;height:1px;background:var(--green);opacity:.7}
+.panel-title{margin:0;font-size:9px;letter-spacing:.16em;color:var(--green2);display:flex;justify-content:space-between;gap:5px;align-items:center;white-space:nowrap}
+.panel-title span{color:var(--dim);font-size:7px;letter-spacing:.08em}
+.door-box{border:1px solid rgba(0,255,102,.16);background:rgba(0,0,0,.4);padding:6px;flex:none}
+.door-meta{display:flex;justify-content:space-between;align-items:center;font-size:7px;color:var(--dim);letter-spacing:.08em;margin-bottom:5px}
+.lamp{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);margin-right:4px;vertical-align:1px}
+.lamp.off{background:#173222;box-shadow:none}
+.door-btn{width:100%;border:1px solid var(--line2);background:rgba(255,0,85,.055);color:var(--red2);padding:10px 5px;font-size:9px;letter-spacing:.12em;transition:all .15s}
+.door-btn:hover{background:rgba(255,0,85,.13)}
+.door-btn.closed{border-color:var(--green);background:rgba(0,255,102,.08);color:var(--green)}
+.door-btn.has-threat{animation:threatPulse .82s infinite}
+.door-btn small{display:block;font-size:7px;letter-spacing:.05em;color:var(--dim);margin-top:3px}
+@keyframes threatPulse{0%,100%{box-shadow:0 0 0 rgba(255,0,85,0);border-color:var(--red)}50%{box-shadow:0 0 18px rgba(255,0,85,.42);border-color:var(--red2);background:rgba(255,0,85,.14)}}
+.log-box{flex:1;min-height:0;border-top:1px dashed rgba(0,255,102,.13);padding-top:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.log-label{font-size:7px;letter-spacing:.15em;color:var(--dim);flex:none}
+.audio-log{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.log-line{font-size:8px;line-height:1.35;color:#76b88f;border-left:2px solid rgba(0,255,102,.25);padding-left:5px;animation:logIn .25s ease-out}
+.log-line:first-child{color:var(--green2);border-color:var(--green)}
+.log-line.bad{color:var(--red2);border-color:var(--red)}
+.log-line.gold{color:var(--amber);border-color:var(--amber)}
+.log-line span{color:#326b49}
+@keyframes logIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.side-note{font-size:7px;line-height:1.4;color:#2c7950;flex:none;border-top:1px dashed rgba(0,255,102,.12);padding-top:5px}
+.side-note b{color:var(--green2);font-weight:400}
+/* TUNER */
+.tuner-panel{background:radial-gradient(ellipse at 50% 0,rgba(94,234,255,.055),transparent 52%),linear-gradient(160deg,rgba(0,255,102,.04),rgba(0,0,0,.72));border-color:rgba(94,234,255,.28)}
+.tuner-panel::before{background:var(--cyan)}
+.tuner-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex:none}
+.tuner-head h2{margin:0;font-size:11px;letter-spacing:.17em;color:var(--cyan);text-shadow:0 0 14px rgba(94,234,255,.24)}
+.tuner-head p{margin:3px 0 0;font-size:7px;color:#397d85;letter-spacing:.1em}
+.signal-tag{font-size:7px;letter-spacing:.08em;border:1px solid rgba(94,234,255,.22);padding:3px 5px;color:#58a8b2;white-space:nowrap}
+.scope-wrap{position:relative;flex:none;height:clamp(98px,22.5vh,168px);background:#010604;border:1px solid rgba(0,255,102,.23);overflow:hidden}
+.scope-wrap::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px);opacity:.55}
+.scope-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 50px rgba(0,0,0,.8)}
+#scopeCanvas{display:block;width:100%;height:100%}
+.scope-overlay{position:absolute;inset:6px;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-size:7px;letter-spacing:.08em;color:#4a9f72;text-shadow:0 0 5px #000}
+.scope-overlay div:last-child{text-align:right}
+.scope-mode{color:var(--green2)}
+.scope-mode.locked{color:var(--cyan)}
+.scope-mode.synth{color:var(--red)}
+.anomaly-alert{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 14px;border:2px solid var(--red);background:rgba(20,0,8,.92);color:var(--red);font-size:11px;letter-spacing:.13em;text-align:center;box-shadow:0 0 38px rgba(255,0,85,.52),inset 0 0 22px rgba(255,0,85,.15);animation:alarmFlash .52s steps(2) infinite;pointer-events:none;white-space:nowrap;text-shadow:0 0 12px rgba(255,0,85,.65)}
+.anomaly-alert small{display:block;color:var(--red2);font-size:7px;letter-spacing:.14em;margin-top:3px}
+@keyframes alarmFlash{0%,100%{background:rgba(20,0,8,.92);transform:translate(-50%,-50%) scale(1)}50%{background:rgba(255,0,85,.32);transform:translate(-50%,-50%) scale(1.045)}}
+@keyframes alarmPanel{0%,100%{box-shadow:inset 0 0 45px rgba(255,0,85,.06),0 0 0 1px rgba(255,0,85,.15)}50%{box-shadow:inset 0 0 60px rgba(255,0,85,.2),0 0 28px rgba(255,0,85,.35)}}
+@keyframes alarmButton{0%,100%{background:rgba(255,0,85,.1);box-shadow:0 0 0 rgba(255,0,85,0)}50%{background:rgba(255,0,85,.3);box-shadow:0 0 26px rgba(255,0,85,.5)}}
+@keyframes dangerPulse{0%,100%{box-shadow:inset 0 0 38px rgba(255,0,85,.04),0 0 0 1px rgba(255,0,85,.06)}50%{box-shadow:inset 0 0 52px rgba(255,0,85,.14),0 0 18px rgba(255,0,85,.2)}}
+.tuner-readout{display:flex;align-items:center;gap:9px;flex:none;min-height:64px}
+.knob{width:62px;height:62px;border-radius:50%;border:1px solid rgba(94,234,255,.36);background:radial-gradient(circle at 38% 32%,#173a33,#06100c 55%,#010403);position:relative;flex:none;touch-action:none;cursor:grab;box-shadow:0 0 18px rgba(94,234,255,.08),inset 0 0 14px rgba(0,0,0,.8)}
+.knob:active,.knob.dragging{cursor:grabbing}
+.knob::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed rgba(94,234,255,.18)}
+.knob-pointer{position:absolute;left:50%;top:7px;width:2px;height:21px;background:var(--cyan);transform-origin:50% 24px;box-shadow:0 0 7px var(--cyan);transform:rotate(-135deg)}
+.knob-label{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:6px;letter-spacing:.12em;color:#3b828a}
+.freq-block{flex:1;min-width:0}
+.freq-target{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:7px;color:#4b8d91;letter-spacing:.08em}
+.freq-target b{color:var(--amber);font-weight:400;font-size:12px;letter-spacing:.05em}
+.freq-current{display:flex;align-items:baseline;gap:6px;color:var(--dim);font-size:7px;letter-spacing:.08em;margin-top:2px}
+.freq-current strong{font-size:27px;line-height:1;color:var(--green);font-weight:400;letter-spacing:.02em;text-shadow:0 0 13px rgba(0,255,102,.28)}
+.freq-current em{font-style:normal;color:#3f7959;font-size:8px}
+.freq-current.locked strong{color:var(--cyan);text-shadow:0 0 15px rgba(94,234,255,.36)}
+.freq-current.synth.locked strong{color:var(--red);text-shadow:0 0 15px rgba(255,0,85,.36)}
+input[type=range]{width:100%;height:16px;margin:3px 0 0;accent-color:var(--green);cursor:pointer;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,rgba(0,255,102,.12),rgba(0,255,102,.42),rgba(0,255,102,.12))}
+input[type=range]::-webkit-slider-thumb{width:9px;height:15px;margin-top:-6px;background:var(--green);border:1px solid #b5ffd0;box-shadow:0 0 7px var(--green);border-radius:1px}
+input[type=range]::-moz-range-track{height:3px;background:rgba(0,255,102,.3)}
+input[type=range]::-moz-range-thumb{width:9px;height:15px;background:var(--green);border:1px solid #b5ffd0;border-radius:1px}
+.fine-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:2px}
+.fine-btn{border:1px solid rgba(0,255,102,.17);background:rgba(0,255,102,.035);color:#64b985;padding:3px 1px;font-size:7px;letter-spacing:.04em}
+.fine-btn:hover{border-color:var(--green);color:var(--green);background:rgba(0,255,102,.08)}
+.timer-ring{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(var(--green) 360deg,rgba(0,255,102,.08) 0);box-shadow:0 0 14px rgba(0,255,102,.12)}
+.timer-ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#020a06}
+.timer-ring span{position:relative;z-index:1;font-size:13px;color:var(--green);letter-spacing:.02em}
+.timer-ring small{position:absolute;bottom:9px;z-index:1;color:#397d56;font-size:6px;letter-spacing:.08em}
+.timer-ring.idle{background:conic-gradient(rgba(0,255,102,.12) 360deg,rgba(0,255,102,.04) 0)}
+.timer-ring.danger{background:conic-gradient(var(--red) var(--timer-angle,360deg),rgba(255,0,85,.1) 0);box-shadow:0 0 18px rgba(255,0,85,.24)}
+.timer-ring.danger span{color:var(--red)}
+.analysis-panel{flex:1;min-height:55px;border-top:1px dashed rgba(94,234,255,.14);padding-top:5px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
+.analysis-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline;font-size:7px;letter-spacing:.09em;color:#3b7d85}
+.analysis-head b{font-weight:400;color:#4f9aa1;letter-spacing:.06em;text-align:right}
+.analysis-panel.locked .analysis-head b{color:var(--cyan)}
+.analysis-panel.synth .analysis-head b{color:var(--red2)}
+.spectrum{height:auto;flex:1;min-height:38px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid rgba(94,234,255,.16);padding:0 2px 1px}
+.spectrum{background:repeating-linear-gradient(0deg,rgba(94,234,255,.045) 0 1px,transparent 1px 18px)}
+.spectrum i{flex:1;min-width:1px;height:8%;background:linear-gradient(to top,rgba(0,255,102,.18),var(--green));box-shadow:0 0 4px rgba(0,255,102,.22);transition:height .09s linear;opacity:.8}
+.analysis-panel.locked .spectrum i{opacity:1}
+.analysis-panel.synth .spectrum i{background:linear-gradient(to top,rgba(255,0,85,.15),var(--red));box-shadow:0 0 5px rgba(255,0,85,.26)}
+.analysis-note{font-size:7px;line-height:1.25;color:#2f7650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verdicts{display:grid;grid-template-columns:1.15fr 1fr;gap:5px;flex:none;margin-top:0}
+.verdict-btn{border:1px solid;padding:8px 3px;font-size:8px;letter-spacing:.06em;background:rgba(0,0,0,.3);transition:all .12s;position:relative}
+.verdict-btn b{display:block;font-size:9px;letter-spacing:.1em;margin-bottom:2px}
+.verdict-btn small{display:block;font-size:6px;letter-spacing:.06em;opacity:.7}
+.verdict-btn.human{border-color:rgba(0,255,102,.36);color:var(--green)}
+.verdict-btn.synth{border-color:rgba(255,0,85,.4);color:var(--red2)}
+.verdict-btn:disabled{opacity:.28;cursor:not-allowed;filter:grayscale(.35)}
+.verdict-btn:not(:disabled):hover{background:rgba(255,255,255,.06);transform:translateY(-1px)}
+/* CCTV */
+.cctv-wrap{position:relative;flex:1;min-height:82px;border:1px solid rgba(0,255,102,.2);background:#020604;overflow:hidden}
+#cctvCanvas{display:block;width:100%;height:100%}
+.cctv-overlay{position:absolute;inset:5px;z-index:2;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;font-size:7px;letter-spacing:.06em;color:#8ad3a2;text-shadow:0 0 5px #000}
+.cctv-overlay .row{display:flex;justify-content:space-between;gap:4px}
+.cctv-overlay .camname{color:var(--green2)}
+.cctv-overlay .live{color:var(--red);animation:blink 1.4s steps(1) infinite}
+.cctv-overlay .presence{color:var(--amber)}
+.cam-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;flex:none}
+.cam-btn{border:1px solid rgba(0,255,102,.15);background:rgba(0,0,0,.35);color:#3b7d56;padding:4px 1px;font-size:7px;letter-spacing:.03em}
+.cam-btn:hover{color:var(--green)}
+.cam-btn.active{border-color:var(--green);background:rgba(0,255,102,.09);color:var(--green)}
+.cam-btn.alert{border-color:var(--red);color:var(--red2);animation:blink 1s steps(1) infinite}
+.cam-note{font-size:7px;color:#2f7650;line-height:1.35;flex:none;min-height:17px}
+.cam-note b{color:var(--amber);font-weight:400}
+/* FOOTER + THREAT */
+.status-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(0,255,102,.15);padding-top:5px;font-size:7px;letter-spacing:.07em;color:#2e724a;white-space:nowrap;overflow:hidden}
+.status-bar .mid{color:var(--red2);overflow:hidden;text-overflow:ellipsis}
+.status-bar b{color:var(--green2);font-weight:400}
+.game-screen.is-tuning .status-bar .mid{color:var(--red);animation:blink 1.1s steps(1) infinite}
+.game-screen.is-danger .tuner-panel{border-color:var(--line2);animation:dangerPulse .72s steps(2) infinite}
+.game-screen.is-danger .timer-ring{box-shadow:0 0 24px rgba(255,0,85,.36)}
+.game-screen.is-danger .status-bar .mid{color:var(--red);animation:blink .62s steps(1) infinite}
+.game-screen.is-anomaly .tuner-panel{border-color:var(--red);animation:alarmPanel .55s steps(2) infinite}
+.game-screen.is-anomaly .scope-wrap{border-color:var(--red);box-shadow:0 0 26px rgba(255,0,85,.28)}
+.game-screen.is-anomaly::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;box-shadow:inset 0 0 120px 16px rgba(255,0,85,.3);animation:alarmFlashEdge .55s steps(2) infinite}
+.verdict-btn.synth.alarm-target{animation:alarmButton .48s steps(2) infinite;border-color:var(--red);color:#fff;background:rgba(255,0,85,.2);text-shadow:0 0 10px rgba(255,0,85,.6)}
+@keyframes alarmFlashEdge{0%,100%{opacity:.45}50%{opacity:1}}
+.shake{animation:shake .22s linear 2}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,2px)}}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,15px);z-index:140;padding:7px 13px;border:1px solid var(--green);background:rgba(0,12,5,.94);color:var(--green);font-size:9px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:92vw;text-align:center;box-shadow:0 0 24px rgba(0,255,102,.13)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{border-color:var(--red);color:var(--red2);box-shadow:0 0 28px rgba(255,0,85,.18)}
+.toast.gold{border-color:var(--amber);color:var(--amber)}
+/* HOUR BANNER + END */
+.hour-banner{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse,rgba(0,20,10,.5),transparent 65%);opacity:0;transition:opacity .35s}
+.hour-banner.show{opacity:1}
+.hour-banner div{text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 8vw;background:rgba(0,5,3,.72);box-shadow:0 0 50px rgba(0,0,0,.8)}
+.hour-banner small{display:block;font-size:8px;letter-spacing:.28em;color:var(--dim);margin-bottom:5px}
+.hour-banner strong{display:block;font-size:clamp(28px,5vw,52px);color:var(--amber);font-weight:400;letter-spacing:.12em;text-shadow:3px 0 rgba(255,0,85,.25),-3px 0 rgba(94,234,255,.2),0 0 25px rgba(255,209,102,.3)}
+.hour-banner p{margin:5px 0 0;color:#588b6b;font-size:9px;letter-spacing:.12em}
+.end-screen{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:18px;background:rgba(0,3,1,.9);backdrop-filter:blur(3px)}
+.end-card{width:min(520px,96vw);border:1px solid var(--red);background:linear-gradient(155deg,rgba(255,0,85,.075),rgba(0,5,2,.98) 48%,rgba(0,255,102,.035));padding:20px 22px 17px;text-align:center;box-shadow:0 0 60px rgba(255,0,85,.15),inset 0 0 45px rgba(0,0,0,.7);position:relative}
+.end-card::before{content:"ERROR DE SEÑAL";position:absolute;right:8px;top:7px;font-size:6px;letter-spacing:.16em;color:rgba(255,0,85,.45)}
+.end-card.win{border-color:var(--green);box-shadow:0 0 65px rgba(0,255,102,.16),inset 0 0 45px rgba(0,0,0,.7)}
+.end-card.win::before{content:"CINTA COMPLETA";color:rgba(0,255,102,.52)}
+.end-kicker{font-size:8px;letter-spacing:.28em;color:var(--red);margin:0 0 5px}
+.end-card.win .end-kicker{color:var(--green)}
+.end-title{margin:0;font-size:clamp(25px,4.6vw,42px);font-weight:400;letter-spacing:.09em;color:var(--red);text-shadow:3px 0 rgba(0,255,102,.24),-2px 0 rgba(94,234,255,.18)}
+.end-card.win .end-title{color:var(--green);text-shadow:3px 0 rgba(255,0,85,.2),0 0 24px rgba(0,255,102,.25)}
+.end-reason{margin:9px auto 0;max-width:390px;color:#9bb5a4;font-size:10px;line-height:1.5}
+.end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:15px 0 14px}
+.end-stat{border:1px solid rgba(0,255,102,.16);background:rgba(0,255,102,.025);padding:7px 3px}
+.end-stat small{display:block;font-size:6px;letter-spacing:.11em;color:var(--dim);margin-bottom:3px}
+.end-stat b{display:block;font-size:15px;font-weight:400;color:var(--green2)}
+.end-card.win .end-stat b{color:var(--green)}
+.end-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.end-btn{border:1px solid var(--line);background:rgba(0,255,102,.045);color:var(--green);padding:9px 15px;font-size:9px;letter-spacing:.1em}
+.end-btn:hover{background:rgba(0,255,102,.14)}
+.end-btn.ghost{border-color:rgba(255,255,255,.14);color:#6d8d7a;background:transparent}
+.end-note{margin:11px 0 0;font-size:7px;letter-spacing:.1em;color:#2f6b49}
+/* JUMPSCARE */
+.jumpscare{position:fixed;inset:0;z-index:150;background:#000;display:grid;place-items:center;overflow:hidden}
+.jumpscare::before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.1) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,0,85,.08) 0 1px,transparent 1px 7px);animation:scareGrain .08s steps(2) infinite;opacity:.6}
+.jumpscare::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 20%,#000 78%);animation:scareFlash .12s steps(1) infinite}
+.scare-svg{position:relative;z-index:2;width:min(68vmin,500px);height:auto;filter:drop-shadow(0 0 25px rgba(255,0,85,.4));animation:scareZoom .7s cubic-bezier(.2,1.8,.4,1) both,scareShake .09s steps(2) infinite}
+.scare-text{position:absolute;z-index:3;bottom:7%;left:0;right:0;text-align:center;color:var(--red);font-size:clamp(16px,3vw,28px);letter-spacing:.22em;text-shadow:3px 0 var(--cyan),-3px 0 var(--green);animation:blink .4s steps(1) infinite}
+@keyframes scareGrain{0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-2%)}}
+@keyframes scareFlash{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes scareZoom{from{transform:scale(.25) rotate(-7deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes scareShake{0%,100%{transform:translate(0,0) scale(1.01)}25%{transform:translate(-6px,3px) scale(1.03)}50%{transform:translate(5px,-4px) scale(.99)}75%{transform:translate(-3px,-2px) scale(1.02)}}
+@media (max-height:620px){
+  .game-screen{padding-top:6px;gap:6px}
+  .hud{padding-bottom:5px}
+  .hud-sub{display:none}
+  .scope-wrap{height:clamp(88px,20vh,125px)}
+  .panel{padding:7px;gap:5px}
+  .tuner-readout{min-height:56px;gap:7px}
+  .knob{width:52px;height:52px}
+  .knob-pointer{height:18px;transform-origin:50% 20px}
+  .knob-label{bottom:7px;font-size:5px}
+  .freq-current strong{font-size:23px}
+  .timer-ring{width:47px;height:47px}
+  .timer-ring span{font-size:11px}
+  .verdict-btn{padding:6px 2px}
+  .verdict-btn b{font-size:8px}
+  .brief-card{padding:8px 10px}
+  .brief-item{font-size:8px}
+  .menu-title{font-size:clamp(38px,8.2vw,68px)}
+}
+@media (max-width:720px){
+  body{overflow:auto}
+  .screen{height:auto;min-height:100dvh}
+  .game-screen{height:auto;min-height:100dvh;padding:8px}
+  .hud{flex-wrap:wrap;gap:5px}
+  .hud-center{order:3;flex-basis:100%;justify-content:flex-start}
+  .console-grid{grid-template-columns:1fr;min-height:0}
+  .panel{min-height:220px}
+  .tuner-panel{order:-1;min-height:400px}
+  .scope-wrap{height:150px}
+  .menu-title{font-size:clamp(34px,12vw,62px)}
+  .brief-grid{grid-template-columns:1fr;gap:7px}
+  .brief-item span{display:inline}
+  .menu-foot{font-size:7px}
+  .tutorial{padding:10px}
+  .tutorial-card{max-height:calc(100dvh - 20px);padding:16px 12px 13px}
+  .tutorial ul{grid-template-columns:1fr}
+  .tutorial-visual{min-height:78px}
+  .tut-compare{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="crt-fx" aria-hidden="true"></div>
+<section id="menuScreen" class="screen menu-screen">
+  <div class="menu-shell">
+    <a class="menu-back" href="../../index.html" title="Volver a la biblioteca de JUEGOS PRO">‹ BIBLIOTECA</a>
+    <button class="menu-sound" type="button" data-mute aria-label="Activar o silenciar audio">AUDIO: ON</button>
+    <p class="menu-kicker">ARCHIVO VHS · CINTA 084 · ESTUDIO DE DOBLAJE B-84</p>
+    <h1 class="menu-title" data-text="FRECUENCIA 80">FRECUENCIA 80</h1>
+    <p class="menu-sub">VOCES EN LA OSCURIDAD</p>
+    <div class="menu-tag"><span class="rec-dot"></span> SEÑAL EN VIVO · 1984 · 80.0 MHz</div>
+    <div class="brief-card">
+      <div class="brief-head"><span>INSTRUCCIONES DE SUPERVIVENCIA</span><span>SECTOR 7 // TURNO NOCTURNO</span></div>
+      <div class="brief-grid">
+        <div class="brief-item"><b>01 · MONITOREÁ</b>Vigilá las cámaras y las dos puertas. Cerrar una puerta consume batería; el edificio no perdona. <span>Energía limitada.</span></div>
+        <div class="brief-item"><b>02 · SINTONIZÁ</b>Cuando entre una voz, ajustá la portadora con la perilla o los botones finos. Tenés <b>8 segundos</b> para fijar la señal. <span>80.0 ± 2 MHz.</span></div>
+        <div class="brief-item"><b>03 · JUZGÁ</b>Onda limpia: voz humana. Onda cuadrada o rota: síntesis. Bloqueá la anomalía antes de que la puerta ceda. <span>No confíes en la voz.</span></div>
+      </div>
+    </div>
+    <button id="startBtn" class="menu-cta" type="button"><span>▶</span> INICIAR CINTA <span>▮▮</span></button>
+    <button id="tutorialBtn" class="menu-help" type="button">? CÓMO JUGAR · TUTORIAL</button>
+    <p class="menu-foot"><span>MEJOR HORA: <b id="menuBest">--:--</b></span><span>CINTAS COMPLETAS: <b id="menuClears">0</b></span><span>ENTIDADES: <b>03</b></span></p>
+    <p class="menu-foot">Usá auriculares. El estudio recomienda no escuchar la frecuencia 80 después de medianoche.</p>
+  </div>
+</section>
+<div id="tutorial" class="tutorial" hidden>
+  <section class="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutTitle" aria-describedby="tutText">
+    <button id="tutClose" class="tutorial-close" type="button" aria-label="Cerrar tutorial">×</button>
+    <div class="tutorial-head"><span id="tutKicker">PASO 01 · TU TURNO</span><b id="tutCount">01 / 04</b></div>
+    <div id="tutVisual" class="tutorial-visual" aria-hidden="true"></div>
+    <h2 id="tutTitle">SOBREVIVÍ CUATRO HORAS</h2>
+    <p id="tutText"></p>
+    <ul id="tutPoints"></ul>
+    <div id="tutDots" class="tutorial-dots" aria-hidden="true"></div>
+    <div class="tutorial-actions">
+      <button id="tutBack" class="tutorial-btn ghost" type="button">← ATRÁS</button>
+      <button id="tutNext" class="tutorial-btn primary" type="button">SIGUIENTE →</button>
+    </div>
+    <button id="tutSkip" class="tutorial-skip" type="button">SALTAR TUTORIAL</button>
+  </section>
+</div>
+<section id="gameScreen" class="screen game-screen" hidden>
+  <header class="hud">
+    <div class="hud-block hud-brand">
+      <div>
+        <div class="hud-title">ESTUDIO DE DOBLAJE B-84</div>
+        <div class="hud-sub">SEÑAL DE VIDEO: ESTABLE · NOCHE 01 · CINTA 084</div>
+      </div>
+    </div>
+    <div class="hud-block hud-center">
+      <span class="rec-badge"><i></i>REC</span>
+      <div>
+        <div class="hud-time"><span id="hourLabel">12:00 AM</span></div>
+        <div class="hud-hour"><span id="hourCount">HORA 1 / 4</span> · <span id="tapeTime">00:00:00</span></div>
+        <div class="hour-line"><i id="hourProgress"></i></div>
+      </div>
+    </div>
+    <div class="hud-block hud-right">
+      <div class="power-wrap" id="batteryBox">
+        <div class="power-row"><span>ENERGÍA</span><b id="batteryText">100%</b></div>
+        <div class="battery"><i id="batteryFill"></i></div>
+      </div>
+      <button class="hud-btn" type="button" data-mute aria-label="Activar o silenciar audio">🔊</button>
+      <button class="hud-btn" type="button" id="exitBtn">MENÚ</button>
+    </div>
+  </header>
+  <main class="console-grid">
+    <section class="panel station-panel">
+      <h2 class="panel-title">ESTACIÓN IZQUIERDA <span>ACCESO A</span></h2>
+      <div class="door-box">
+        <div class="door-meta"><span><i id="leftDoorLamp" class="lamp"></i><span id="leftDoorState">ABIERTA</span></span><span id="leftThreatLabel">SIN AMENAZA</span></div>
+        <button id="leftDoorBtn" class="door-btn" type="button">PUERTA IZQ: [ABIERTA]<small>CERRAR · -3% ENERGÍA</small></button>
+      </div>
+      <div class="log-box">
+        <div class="log-label">REGISTRO DE AUDIO:</div>
+        <div id="audioLog" class="audio-log"></div>
+      </div>
+      <div class="side-note"><b>CONTROL DE ACCESO:</b> Cerrar una puerta cuesta energía. Si fallás el análisis, una puerta cerrada puede absorber el golpe una vez.</div>
+    </section>
+    <section class="panel tuner-panel" id="tunerPanel">
+      <div class="tuner-head">
+        <div>
+          <h2>SINTONIZADOR OSCILOSCÓPICO</h2>
+          <p>ANALIZADOR DE ARMÓNICOS VOCALES · MODELO 1984</p>
+        </div>
+        <span class="signal-tag" id="signalTag">SIN SEÑAL</span>
+      </div>
+      <div class="scope-wrap">
+        <canvas id="scopeCanvas" aria-label="Osciloscopio de la señal entrante"></canvas>
+        <div class="scope-overlay">
+          <div><span class="scope-mode" id="scopeMode">MODO: VIGILANCIA</span><br><span id="scopeHint">LIMPIA = HUMANA · CUADRADA = SÍNTESIS</span></div>
+          <div><span id="scopeTarget">OBJ: --.- MHz</span><br><span id="scopeTrace">TRACE: 01</span></div>
+        </div>
+        <div class="anomaly-alert" id="anomalyAlert" role="alert" aria-live="assertive" hidden>⚠ ¡ANOMALÍA SINTÉTICA!<small>FIRMA CUADRADA · BLOQUEAR</small></div>
+      </div>
+      <div class="tuner-readout">
+        <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Perilla de frecuencia" aria-valuemin="78" aria-valuemax="82" aria-valuenow="80">
+          <div class="knob-pointer" id="knobPointer"></div>
+          <span class="knob-label">FINE</span>
+        </div>
+        <div class="freq-block">
+          <div class="freq-target"><span>FRECUENCIA OBJETIVO</span><b id="targetFreq">--.-</b></div>
+          <div class="freq-current" id="freqCurrent"><strong id="currentFreq">80.0</strong><em>MHz</em><span id="signalQuality">· SIN PORTADORA</span></div>
+          <input id="freqRange" type="range" min="78" max="82" step="0.1" value="80" aria-label="Ajuste de frecuencia" />
+          <div class="fine-row">
+            <button class="fine-btn" type="button" data-fine="-0.5">-0.5</button>
+            <button class="fine-btn" type="button" data-fine="-0.1">-0.1</button>
+            <button class="fine-btn" type="button" data-fine="0.1">+0.1</button>
+            <button class="fine-btn" type="button" data-fine="0.5">+0.5</button>
+          </div>
+        </div>
+        <div class="timer-ring idle" id="timerRing"><span id="timerText">--</span><small>SEG</small></div>
+      </div>
+      <div class="analysis-panel" id="analysisPanel">
+        <div class="analysis-head"><span>ESPECTRO DE ARMÓNICOS</span><b id="waveShape">SIN LECTURA</b></div>
+        <div class="spectrum" id="spectrum">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="analysis-note" id="analysisNote">Fijá la portadora para revelar la firma de la voz.</div>
+      </div>
+      <div class="verdicts">
+        <button class="verdict-btn human" type="button" data-verdict="human" disabled><b>VOZ HUMANA</b><small>ACEPTAR · ABRIR CANAL</small></button>
+        <button class="verdict-btn synth" type="button" data-verdict="synthetic" disabled><b>SÍNTESIS</b><small>BLOQUEAR · CERRAR CANAL</small></button>
+      </div>
+    </section>
+    <section class="panel station-panel">
+      <h2 class="panel-title">ESTACIÓN DERECHA <span>ACCESO B</span></h2>
+      <div class="door-box">
+        <div class="door-meta"><span><i id="rightDoorLamp" class="lamp"></i><span id="rightDoorState">ABIERTA</span></span><span id="rightThreatLabel">SIN AMENAZA</span></div>
+        <button id="rightDoorBtn" class="door-btn" type="button">PUERTA DER: [ABIERTA]<small>CERRAR · -3% ENERGÍA</small></button>
+      </div>
+      <div class="cctv-wrap">
+        <canvas id="cctvCanvas" aria-label="Monitor de circuito cerrado"></canvas>
+        <div class="cctv-overlay">
+          <div class="row"><span class="camname" id="camName">CAM-02 · ESTUDIO B-84</span><span class="live">● LIVE</span></div>
+          <div class="row"><span id="camPresence">SIN MOVIMIENTO</span><span id="camClock">00:00:00</span></div>
+        </div>
+      </div>
+      <div class="cam-picker">
+        <button class="cam-btn" type="button" data-cam="0">CAM 01</button>
+        <button class="cam-btn active" type="button" data-cam="1">CAM 02</button>
+        <button class="cam-btn" type="button" data-cam="2">CAM 03</button>
+        <button class="cam-btn" type="button" data-cam="3">CAM 04</button>
+      </div>
+      <div class="cam-note" id="camNote"><b>CAM-02:</b> Estudio vacío. La cinta sigue girando.</div>
+      <div class="side-note"><b>ENTIDADES:</b> El Director Fantasma, La Actriz de Voz y El Maniquí de Sintonía recorren las cámaras. <b>Estudio B-84.</b></div>
+    </section>
+  </main>
+  <footer class="status-bar">
+    <span>SISTEMA DE SEGURIDAD <b>V-2.4</b></span>
+    <span class="mid" id="footerMessage">NO ABRA SI LA FRECUENCIA ES CUADRADA.</span>
+    <span id="footerSignal">SEÑAL <b>ESTABLE</b></span>
+  </footer>
+</section>
+<div id="hourBanner" class="hour-banner" aria-live="polite"><div><small>SECTOR 7 // CAMBIO DE HORA</small><strong id="hourBannerTime">02:00 AM</strong><p id="hourBannerNote">LA SEÑAL CAMBIA DE FORMA</p></div></div>
+<div id="endScreen" class="end-screen" hidden>
+  <div class="end-card" id="endCard">
+    <p class="end-kicker" id="endKicker">SEÑAL INTERRUMPIDA</p>
+    <h2 class="end-title" id="endTitle">FIN DE LA CINTA</h2>
+    <p class="end-reason" id="endReason">La puerta cedió. Algo respiró del otro lado.</p>
+    <div class="end-stats">
+      <div class="end-stat"><small>HORA ALCANZADA</small><b id="endHour">12:00 AM</b></div>
+      <div class="end-stat"><small>ANÁLISIS CORRECTOS</small><b id="endCorrect">0</b></div>
+      <div class="end-stat"><small>ENERGÍA RESTANTE</small><b id="endBattery">0%</b></div>
+    </div>
+    <div class="end-actions">
+      <button class="end-btn" type="button" id="retryBtn">REINSERTAR CASETE</button>
+      <button class="end-btn ghost" type="button" id="menuBtn">VOLVER AL MENÚ</button>
+    </div>
+    <p class="end-note" id="endNote">CINTA 084 · ESTUDIO B-84 · ARCHIVO RESERVADO</p>
+  </div>
+</div>
+<div id="jumpscare" class="jumpscare" hidden aria-hidden="true">
+  <svg class="scare-svg" viewBox="0 0 400 400" aria-hidden="true">
+    <defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter></defs>
+    <g filter="url(#rough)">
+      <ellipse cx="200" cy="210" rx="110" ry="142" fill="#070707" stroke="#ff0055" stroke-width="3"/>
+      <ellipse cx="158" cy="174" rx="31" ry="42" fill="#f2f5ee"/>
+      <ellipse cx="242" cy="174" rx="31" ry="42" fill="#f2f5ee"/>
+      <circle cx="158" cy="178" r="9" fill="#ff0055"/><circle cx="242" cy="178" r="9" fill="#ff0055"/>
+      <path d="M124 262 Q200 226 276 262 L256 306 Q200 282 144 306 Z" fill="#080808" stroke="#ff0055" stroke-width="2"/>
+      <path d="M144 270 l12 28 11-25 12 27 11-27 12 26 11-25 12 27 11-26" fill="none" stroke="#f2f5ee" stroke-width="4"/>
+      <path d="M91 104 Q200 20 309 104" fill="none" stroke="#ff0055" stroke-width="2" opacity=".7"/>
+      <path d="M64 330 Q200 372 336 330" fill="none" stroke="#ff0055" stroke-width="1.5" opacity=".5"/>
+    </g>
+    <g opacity=".25" stroke="#00ff66" stroke-width="1"><path d="M20 80h360M20 120h360M20 280h360M20 320h360"/></g>
+  </svg>
+  <div class="scare-text">SEÑAL PERDIDA</div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const round1 = (v) => Math.round(v * 10) / 10;
+  const rand = (lo, hi) => Math.random() * (hi - lo) + lo;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const fmtFreq = (v) => v.toFixed(1);
+  const HOUR_SECONDS = 60;
+
+  const HOURS = [
+    { time: '12:00 AM', count: 'HORA 1 / 4', note: 'LA CINTA EMPIEZA A GIRAR' },
+    { time: '02:00 AM', count: 'HORA 2 / 4', note: 'ALGO CAMBIÓ DE LUGAR' },
+    { time: '04:00 AM', count: 'HORA 3 / 4', note: 'EL ESTUDIO RESPIRA' },
+    { time: '06:00 AM', count: 'HORA 4 / 4', note: 'LA LUZ ESTÁ CERCA' }
+  ];
+
+  const CAMS = [
+    { id: 'CAM-01', name: 'PASILLO IZQUIERDO' },
+    { id: 'CAM-02', name: 'ESTUDIO B-84' },
+    { id: 'CAM-03', name: 'CONDUCTO DE AIRE' },
+    { id: 'CAM-04', name: 'PASILLO DERECHO' }
+  ];
+
+  const ENTITIES = {
+    director: {
+      name: 'EL DIRECTOR FANTASMA',
+      short: 'Director',
+      note: 'PASO LENTO · VOZ GRAVE',
+      color: '#79ffc5'
+    },
+    actress: {
+      name: 'LA ACTRIZ DE VOZ',
+      short: 'Actriz',
+      note: 'LLANTO LEJANO · ECO DOBLE',
+      color: '#ff91b8'
+    },
+    mannequin: {
+      name: 'EL MANIQUÍ DE SINTONÍA',
+      short: 'Maniquí',
+      note: 'ESTÁTICA AZUL · FRECUENCIA ROTA',
+      color: '#ff335f'
+    }
+  };
+
+  const MESSAGES = [
+    'Hace frío aquí afuera. Abrí la puerta, por favor.',
+    '¿Me escuchás? Soy yo. No te asustes.',
+    'La cinta no es lo que dice. No la pongas otra vez.',
+    'Hay alguien detrás de mí. Déjame entrar.',
+    'Tu nombre está en la lista del estudio. No lo leas.',
+    'Solo quiero terminar la grabación. Una toma más.',
+    '¿Por qué cerraron el estudio? ¿Por qué me dejaron adentro?',
+    'La voz que oíste anoche era mía. Te lo juro.',
+    'No mires la cámara tres. Está aprendiendo.',
+    'Abrí el canal. Tengo la cara de alguien que conocés.',
+    'El reloj llegó a las seis y todavía no salí.',
+    'Si esto es una prueba, ya aprobé. Decime que aprobé.'
+  ];
+
+  const TUTORIAL_STEPS = [
+    {
+      kicker: 'PASO 01 · TU TURNO',
+      title: 'SOBREVIVÍ CUATRO HORAS',
+      text: 'De 12:00 AM a 06:00 AM. Una voz va a llegar a la puerta izquierda o derecha. No abras ninguna puerta sin analizarla primero.',
+      points: [
+        'Las cámaras muestran dónde está la entidad.',
+        'Cerrar puertas consume batería. La energía no se recupera sola.'
+      ],
+      visual: `<div class="tut-hours"><span>12:00 AM</span><i></i><span>06:00 AM</span></div><div class="tut-caption">4 HORAS · 2 PUERTAS · 3 ENTIDADES</div>`
+    },
+    {
+      kicker: 'PASO 02 · SINTONIZÁ',
+      title: 'FIJÁ LA PORTADORA EN 8 SEGUNDOS',
+      text: 'Cuando llega una voz, el sintonizador se descalibra. Mirá FRECUENCIA OBJETIVO y mové la perilla, el deslizador o los botones ±0.1 hasta que diga PORTADORA FIJADA.',
+      points: [
+        'El anillo de la izquierda muestra los segundos que quedan.',
+        'Si movés la perilla fuera del objetivo, perdés la señal: volvé a sintonizar.'
+      ],
+      visual: `<div class="tut-tuner"><span class="tut-mini">FRECUENCIA OBJETIVO</span><strong>80.4 MHz</strong><div class="tut-meter"><i></i></div><span class="tut-ok">PORTADORA FIJADA</span></div>`
+    },
+    {
+      kicker: 'PASO 03 · LEÉ LA FIRMA',
+      title: 'LIMPIA = HUMANA · CUADRADA = SÍNTESIS',
+      text: 'Con la portadora fija, el espectro revela la firma de la voz. Decidí y pulsá el botón correcto antes de que el tiempo llegue a cero.',
+      points: [
+        'ONDA LIMPIA / ORGÁNICA → VOZ HUMANA → ACEPTAR.',
+        'ONDA CUADRADA / ANÓMALA → SÍNTESIS → BLOQUEAR.'
+      ],
+      visual: `<div class="tut-compare"><div class="tut-card human"><b>LIMPIA</b><span class="tut-wave"><svg viewBox="0 0 120 30" preserveAspectRatio="none"><path d="M0 15 C 10 2, 20 2, 30 15 S 50 28, 60 15 S 80 2, 90 15 S 110 28, 120 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><small>VOZ HUMANA · ACEPTAR</small></div><div class="tut-card synth"><b>CUADRADA</b><span class="tut-wave"><svg viewBox="0 0 120 30" preserveAspectRatio="none"><path d="M0 24 L0 7 L20 7 L20 24 L40 24 L40 7 L60 7 L60 24 L80 24 L80 7 L100 7 L100 24 L120 24" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><small>SÍNTESIS · BLOQUEAR</small></div></div>`
+    },
+    {
+      kicker: 'PASO 04 · SOBREVIVÍ',
+      title: 'SI TE EQUIVOCÁS, LA PUERTA CEDE',
+      text: 'Una puerta cerrada absorbe un impacto una vez, pero pierde 22–24% de energía. Con la puerta abierta, la entidad entra y el turno termina.',
+      points: [
+        'Cerrar una puerta cuesta 3% de energía.',
+        'La puerta cerrada consume batería mientras permanece cerrada.'
+      ],
+      visual: `<div class="tut-compare"><div class="tut-danger"><span>PUERTA CERRADA</span><b>-22% / -24% ENERGÍA</b><em>absorbe un impacto</em></div><div class="tut-danger open"><span>PUERTA ABIERTA</span><b>FIN DE LA CINTA</b><em>sin segunda oportunidad</em></div></div>`
+    }
+  ];
+
+  const UI = {
+    menu: $('#menuScreen'),
+    game: $('#gameScreen'),
+    menuBest: $('#menuBest'),
+    menuClears: $('#menuClears'),
+    start: $('#startBtn'),
+    tutorialBtn: $('#tutorialBtn'),
+    tutorial: $('#tutorial'),
+    tutClose: $('#tutClose'),
+    tutKicker: $('#tutKicker'),
+    tutCount: $('#tutCount'),
+    tutVisual: $('#tutVisual'),
+    tutTitle: $('#tutTitle'),
+    tutText: $('#tutText'),
+    tutPoints: $('#tutPoints'),
+    tutDots: $('#tutDots'),
+    tutBack: $('#tutBack'),
+    tutNext: $('#tutNext'),
+    tutSkip: $('#tutSkip'),
+    hourLabel: $('#hourLabel'),
+    hourCount: $('#hourCount'),
+    hourProgress: $('#hourProgress'),
+    tapeTime: $('#tapeTime'),
+    batteryBox: $('#batteryBox'),
+    batteryFill: $('#batteryFill'),
+    batteryText: $('#batteryText'),
+    leftDoorBtn: $('#leftDoorBtn'),
+    rightDoorBtn: $('#rightDoorBtn'),
+    leftDoorLamp: $('#leftDoorLamp'),
+    rightDoorLamp: $('#rightDoorLamp'),
+    leftDoorState: $('#leftDoorState'),
+    rightDoorState: $('#rightDoorState'),
+    leftThreatLabel: $('#leftThreatLabel'),
+    rightThreatLabel: $('#rightThreatLabel'),
+    audioLog: $('#audioLog'),
+    tunerPanel: $('#tunerPanel'),
+    signalTag: $('#signalTag'),
+    scopeCanvas: $('#scopeCanvas'),
+    scopeMode: $('#scopeMode'),
+    scopeHint: $('#scopeHint'),
+    scopeTarget: $('#scopeTarget'),
+    scopeTrace: $('#scopeTrace'),
+    anomaly: $('#anomalyAlert'),
+    analysisPanel: $('#analysisPanel'),
+    waveShape: $('#waveShape'),
+    analysisNote: $('#analysisNote'),
+    spectrumBars: $$('#spectrum i'),
+    knob: $('#knob'),
+    knobPointer: $('#knobPointer'),
+    freqRange: $('#freqRange'),
+    currentFreq: $('#currentFreq'),
+    targetFreq: $('#targetFreq'),
+    signalQuality: $('#signalQuality'),
+    freqCurrent: $('#freqCurrent'),
+    timerRing: $('#timerRing'),
+    timerText: $('#timerText'),
+    humanBtn: $('[data-verdict="human"]'),
+    synthBtn: $('[data-verdict="synthetic"]'),
+    cctvCanvas: $('#cctvCanvas'),
+    camName: $('#camName'),
+    camPresence: $('#camPresence'),
+    camClock: $('#camClock'),
+    camNote: $('#camNote'),
+    camButtons: $$('[data-cam]'),
+    footerMessage: $('#footerMessage'),
+    footerSignal: $('#footerSignal'),
+    hourBanner: $('#hourBanner'),
+    hourBannerTime: $('#hourBannerTime'),
+    hourBannerNote: $('#hourBannerNote'),
+    toast: $('#toast'),
+    end: $('#endScreen'),
+    endCard: $('#endCard'),
+    endKicker: $('#endKicker'),
+    endTitle: $('#endTitle'),
+    endReason: $('#endReason'),
+    endHour: $('#endHour'),
+    endCorrect: $('#endCorrect'),
+    endBattery: $('#endBattery'),
+    endNote: $('#endNote'),
+    retry: $('#retryBtn'),
+    toMenu: $('#menuBtn'),
+    exit: $('#exitBtn'),
+    jumpscare: $('#jumpscare')
+  };
+
+  const F80 = {
+    state: 'MENU',
+    active: false,
+    hourIndex: 0,
+    hourElapsed: 0,
+    tapeSeconds: 0,
+    battery: 100,
+    doors: { left: false, right: false },
+    frequency: 80.0,
+    threat: null,
+    nextThreatIn: 9,
+    selectedCam: 1,
+    camMoveIn: 4,
+    entities: [
+      { key: 'director', cam: 1, alert: false },
+      { key: 'actress', cam: 2, alert: false },
+      { key: 'mannequin', cam: 0, alert: false }
+    ],
+    stats: { correct: 0, wrong: 0, accepted: 0, blocked: 0 },
+    lastFrame: 0,
+    muted: false,
+    toastTimer: 0,
+    bannerTimer: 0,
+    shakeTimer: 0,
+    camClickAt: 0,
+    tutorialSeen: false,
+    anomalyAlarm: false,
+    dangerCue: false,
+    humanLockCue: false
+  };
+  window.F80 = F80;
+
+  function readNum(key, fallback = 0) {
+    try {
+      const value = Number(localStorage.getItem(key));
+      return Number.isFinite(value) ? value : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function writeNum(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch (e) { /* almacenamiento bloqueado */ }
+  }
+
+  function formatTape(total) {
+    const sec = Math.max(0, Math.floor(total));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function formatLogTime() {
+    return formatTape(F80.tapeSeconds).slice(3);
+  }
+
+  function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function entityAt(cam) {
+    return F80.entities.filter((item) => item.cam === cam);
+  }
+
+  function currentEntity() {
+    if (!F80.threat) return null;
+    return F80.entities.find((item) => item.key === F80.threat.entityKey) || null;
+  }
+  const SFX = {
+    ctx: null,
+    master: null,
+    comp: null,
+    noise: null,
+    muted: false,
+    level: 0.96,
+    ambientStarted: false,
+    voiceNodes: null,
+    voiceTimer: 0,
+    init() {
+      try {
+        if (!this.ctx) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return;
+          this.ctx = new AudioCtor();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.muted ? 0.0001 : this.level;
+          this.comp = this.ctx.createDynamicsCompressor();
+          this.comp.threshold.value = -10;
+          this.comp.knee.value = 18;
+          this.comp.ratio.value = 8;
+          this.comp.attack.value = 0.003;
+          this.comp.release.value = 0.25;
+          this.master.connect(this.comp).connect(this.ctx.destination);
+          this.noise = this.makeNoise(2);
+          this.startAmbient();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.setMuted(this.muted);
+      } catch (e) { /* audio no disponible */ }
+    },
+    now() { return this.ctx ? this.ctx.currentTime : 0; },
+    makeNoise(seconds) {
+      if (!this.ctx) return null;
+      const frames = Math.max(1, Math.floor(this.ctx.sampleRate * seconds));
+      const buffer = this.ctx.createBuffer(1, frames, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < frames; i += 1) data[i] = Math.random() * 2 - 1;
+      return buffer;
+    },
+    setMuted(value) {
+      this.muted = Boolean(value);
+      writeNum('frecuencia80.muted', this.muted ? 1 : 0);
+      if (this.master) {
+        const target = this.muted ? 0.0001 : this.level;
+        this.master.gain.cancelScheduledValues(this.now());
+        this.master.gain.setTargetAtTime(target, this.now(), 0.04);
+      }
+      if (this.muted) this.stopSpeech();
+      syncMuteButtons();
+    },
+    toggleMute() {
+      this.init();
+      this.setMuted(!this.muted);
+    },
+    startAmbient() {
+      if (!this.ctx || this.ambientStarted) return;
+      this.ambientStarted = true;
+      const t = this.now();
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noise;
+      noise.loop = true;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 340;
+      lp.Q.value = 0.7;
+      const ng = this.ctx.createGain();
+      ng.gain.value = 0.022;
+      noise.connect(lp).connect(ng).connect(this.master);
+      noise.start(t);
+      const hum = this.ctx.createOscillator();
+      hum.type = 'sine';
+      hum.frequency.value = 50;
+      const hg = this.ctx.createGain();
+      hg.gain.value = 0.019;
+      hum.connect(hg).connect(this.master);
+      hum.start(t);
+      const harmonic = this.ctx.createOscillator();
+      harmonic.type = 'sine';
+      harmonic.frequency.value = 100;
+      const hg2 = this.ctx.createGain();
+      hg2.gain.value = 0.005;
+      harmonic.connect(hg2).connect(this.master);
+      harmonic.start(t);
+    },
+    beep(freq, duration, type = 'square', volume = 0.05, delay = 0) {
+      if (!this.ctx) return;
+      const t = this.now() + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(gain).connect(this.master);
+      osc.start(t);
+      osc.stop(t + duration + 0.03);
+    },
+    click() {
+      if (!this.ctx) return;
+      const t = this.now();
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noise;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1300;
+      bp.Q.value = 1.1;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.055, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      src.connect(bp).connect(g).connect(this.master);
+      src.start(t);
+      src.stop(t + 0.06);
+    },
+    lock() {
+      this.beep(740, 0.07, 'square', 0.055);
+      this.beep(1180, 0.08, 'square', 0.045, 0.075);
+    },
+    success() {
+      this.beep(523, 0.11, 'triangle', 0.055);
+      this.beep(659, 0.11, 'triangle', 0.05, 0.1);
+      this.beep(880, 0.2, 'triangle', 0.045, 0.2);
+    },
+    reject() {
+      this.beep(160, 0.24, 'sawtooth', 0.08);
+      this.beep(115, 0.35, 'square', 0.055, 0.08);
+    },
+    door() {
+      if (!this.ctx) return;
+      const t = this.now();
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(92, t);
+      osc.frequency.exponentialRampToValueAtTime(48, t + 0.28);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.045, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(g).connect(this.master);
+      osc.start(t);
+      osc.stop(t + 0.36);
+      this.click();
+    },
+    hour() {
+      this.beep(220, 0.16, 'sine', 0.06);
+      this.beep(330, 0.16, 'sine', 0.05, 0.17);
+      this.beep(440, 0.28, 'sine', 0.04, 0.34);
+    },
+    win() {
+      [392, 523, 659, 784].forEach((f, i) => this.beep(f, 0.32, 'triangle', 0.05, i * 0.18));
+    },
+    warning() {
+      this.beep(920, 0.08, 'square', 0.075);
+      this.beep(920, 0.08, 'square', 0.075, 0.13);
+      this.beep(1240, 0.12, 'square', 0.055, 0.27);
+    },
+    alarm() {
+      if (!this.ctx) return;
+      const t = this.now();
+      for (let i = 0; i < 3; i += 1) {
+        const start = t + i * 0.42;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(560, start);
+        osc.frequency.exponentialRampToValueAtTime(1180, start + 0.16);
+        osc.frequency.exponentialRampToValueAtTime(480, start + 0.34);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.13, start + 0.025);
+        g.gain.setValueAtTime(0.13, start + 0.29);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.4);
+        osc.connect(g).connect(this.master);
+        osc.start(start);
+        osc.stop(start + 0.42);
+      }
+      this.beep(150, 0.36, 'square', 0.12);
+      this.beep(150, 0.36, 'square', 0.1, 0.42);
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noise;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1900;
+      bp.Q.value = .7;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.11, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
+      src.connect(bp).connect(g).connect(this.master);
+      src.start(t);
+      src.stop(t + 1.3);
+    },
+    doorBreak() {
+      if (!this.ctx) return;
+      const t = this.now();
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noise;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 900;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      src.connect(lp).connect(g).connect(this.master);
+      src.start(t);
+      src.stop(t + 0.75);
+      this.beep(72, 0.8, 'sawtooth', 0.095);
+    },
+    jumpscare() {
+      if (!this.ctx) return;
+      const t = this.now();
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noise;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1700, t);
+      bp.frequency.exponentialRampToValueAtTime(450, t + 1.1);
+      bp.Q.value = 0.8;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.24, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
+      src.connect(bp).connect(g).connect(this.master);
+      src.start(t);
+      src.stop(t + 1.3);
+      const osc = this.ctx.createOscillator();
+      const og = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(310, t);
+      osc.frequency.exponentialRampToValueAtTime(52, t + 1.2);
+      og.gain.setValueAtTime(0.0001, t);
+      og.gain.exponentialRampToValueAtTime(0.15, t + 0.025);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 1.22);
+      osc.connect(og).connect(this.master);
+      osc.start(t);
+      osc.stop(t + 1.25);
+    }
+  };
+  SFX.stopSpeech = function stopSpeech() {
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (e) { /* voz del sistema no disponible */ }
+  };
+
+  SFX.speechVoice = function speechVoice() {
+    try {
+      if (!window.speechSynthesis) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((voice) => /^es([-_]|$)/i.test(voice.lang))
+        || voices.find((voice) => /spanish|español/i.test(voice.name))
+        || null;
+    } catch (e) { return null; }
+  };
+
+  SFX.speak = function speak(text, options = {}) {
+    if (this.muted || !text) return;
+    try {
+      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(String(text));
+      utterance.lang = 'es-ES';
+      utterance.rate = options.rate || 0.92;
+      utterance.pitch = Number.isFinite(options.pitch) ? options.pitch : 0.62;
+      utterance.volume = Number.isFinite(options.volume) ? options.volume : 1;
+      const voice = this.speechVoice();
+      if (voice) utterance.voice = voice;
+      window.speechSynthesis.speak(utterance);
+    } catch (e) { /* la voz del sistema es opcional */ }
+  };
+
+  SFX.stopVoice = function stopVoice() {
+    if (!this.ctx || !this.voiceNodes) return;
+    const nodes = this.voiceNodes;
+    this.voiceNodes = null;
+    clearTimeout(this.voiceTimer);
+    const t = this.now();
+    try {
+      nodes.out.gain.cancelScheduledValues(t);
+      nodes.out.gain.setTargetAtTime(0.0001, t, 0.06);
+    } catch (e) { /* nodo ya detenido */ }
+    nodes.sources.forEach((node) => {
+      try { node.stop(t + 0.22); } catch (e) { /* nodo ya detenido */ }
+    });
+  };
+
+  SFX.voice = function voice(type, message = '') {
+    this.stopVoice();
+    this.stopSpeech();
+    if (!this.ctx) return;
+    const t = this.now();
+    const out = this.ctx.createGain();
+    const master = this.master;
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(type === 'human' ? 0.145 : 0.11, t + 0.28);
+    out.gain.setValueAtTime(type === 'human' ? 0.145 : 0.11, t + 4.8);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + 7.6);
+    out.connect(master);
+    const sources = [];
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = type === 'human' ? 760 : 1180;
+    filter.Q.value = type === 'human' ? 4.2 : 1.2;
+    filter.connect(out);
+    const delay = this.ctx.createDelay(0.6);
+    delay.delayTime.value = type === 'human' ? 0.29 : 0.17;
+    const feedback = this.ctx.createGain();
+    feedback.gain.value = type === 'human' ? 0.19 : 0.31;
+    filter.connect(delay);
+    delay.connect(feedback);
+    feedback.connect(delay);
+    delay.connect(out);
+    if (type === 'human') {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(208, t);
+      osc.frequency.exponentialRampToValueAtTime(141, t + 4.9);
+      const second = this.ctx.createOscillator();
+      second.type = 'sine';
+      second.frequency.setValueAtTime(416, t);
+      second.frequency.exponentialRampToValueAtTime(282, t + 4.9);
+      const secondGain = this.ctx.createGain();
+      secondGain.gain.value = 0.15;
+      const vibrato = this.ctx.createOscillator();
+      vibrato.frequency.value = 5.3;
+      const vibratoGain = this.ctx.createGain();
+      vibratoGain.gain.value = 4.5;
+      vibrato.connect(vibratoGain).connect(osc.frequency);
+      const tremolo = this.ctx.createOscillator();
+      tremolo.frequency.value = 2.1;
+      const tremoloGain = this.ctx.createGain();
+      tremoloGain.gain.value = 0.013;
+      tremolo.connect(tremoloGain).connect(out.gain);
+      osc.connect(filter);
+      second.connect(secondGain).connect(filter);
+      sources.push(osc, second, vibrato, tremolo);
+    } else {
+      const carrier = this.ctx.createOscillator();
+      carrier.type = 'square';
+      carrier.frequency.setValueAtTime(124, t);
+      carrier.frequency.exponentialRampToValueAtTime(83, t + 5.2);
+      const ring = this.ctx.createGain();
+      ring.gain.value = 0;
+      const ringOsc = this.ctx.createOscillator();
+      ringOsc.type = 'sawtooth';
+      ringOsc.frequency.setValueAtTime(41, t);
+      ringOsc.frequency.linearRampToValueAtTime(67, t + 5.2);
+      const ringDepth = this.ctx.createGain();
+      ringDepth.gain.value = 0.48;
+      ringOsc.connect(ringDepth).connect(ring.gain);
+      const shaper = this.ctx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i += 1) {
+        const x = i / 128 - 1;
+        curve[i] = Math.tanh(x * 4.2);
+      }
+      shaper.curve = curve;
+      const stutter = this.ctx.createOscillator();
+      stutter.type = 'square';
+      stutter.frequency.value = 7.2;
+      const stutterGain = this.ctx.createGain();
+      stutterGain.gain.value = 0.014;
+      stutter.connect(stutterGain).connect(out.gain);
+      carrier.connect(ring).connect(shaper).connect(filter);
+      sources.push(carrier, ringOsc, stutter);
+    }
+    sources.forEach((node) => { node.start(t); });
+    this.voiceNodes = { out, sources };
+    this.voiceTimer = setTimeout(() => this.stopVoice(), 7900);
+    if (message) {
+      this.speak(message, type === 'human'
+        ? { pitch: 0.78, rate: 0.9, volume: 1 }
+        : { pitch: 0.34, rate: 0.78, volume: 0.94 });
+    }
+  };
+  function syncMuteButtons() {
+    $$('[data-mute]').forEach((button) => {
+      const isText = button.classList.contains('menu-sound');
+      button.textContent = isText ? (SFX.muted ? 'AUDIO: OFF' : 'AUDIO: ON') : (SFX.muted ? '🔇' : '🔊');
+      button.setAttribute('aria-pressed', String(SFX.muted));
+      button.title = SFX.muted ? 'Activar audio' : 'Silenciar audio';
+    });
+  }
+
+  function addLog(text, tone = '') {
+    const line = document.createElement('div');
+    line.className = `log-line${tone ? ` ${tone}` : ''}`;
+    const stamp = document.createElement('span');
+    stamp.textContent = `[${formatLogTime()}] `;
+    line.appendChild(stamp);
+    line.appendChild(document.createTextNode(text));
+    UI.audioLog.prepend(line);
+    while (UI.audioLog.children.length > 4) UI.audioLog.lastElementChild.remove();
+  }
+
+  function toast(message, tone = '') {
+    UI.toast.textContent = message;
+    UI.toast.className = `toast show${tone ? ` ${tone}` : ''}`;
+    clearTimeout(F80.toastTimer);
+    F80.toastTimer = setTimeout(() => { UI.toast.className = 'toast'; }, 2600);
+  }
+
+  function shake() {
+    UI.game.classList.remove('shake');
+    void UI.game.offsetWidth;
+    UI.game.classList.add('shake');
+    clearTimeout(F80.shakeTimer);
+    F80.shakeTimer = setTimeout(() => UI.game.classList.remove('shake'), 520);
+  }
+
+  function showHourBanner(index) {
+    const hour = HOURS[index];
+    UI.hourBannerTime.textContent = hour.time;
+    UI.hourBannerNote.textContent = hour.note;
+    UI.hourBanner.classList.add('show');
+    clearTimeout(F80.bannerTimer);
+    F80.bannerTimer = setTimeout(() => UI.hourBanner.classList.remove('show'), 2100);
+  }
+
+  function updateCamUI() {
+    const cam = CAMS[F80.selectedCam];
+    const present = entityAt(F80.selectedCam);
+    UI.camName.textContent = `${cam.id} · ${cam.name}`;
+    UI.camPresence.textContent = present.length ? (present.some((e) => e.alert) ? 'MOVIMIENTO / ENTIDAD' : 'PRESENCIA DETECTADA') : 'SIN MOVIMIENTO';
+    if (present.length) {
+      const names = present.map((e) => ENTITIES[e.key].name).join(' + ');
+      UI.camNote.innerHTML = `<b>${cam.id}:</b> ${names}. ${present.some((e) => e.alert) ? 'La figura está en el umbral.' : 'No se mueve, pero la cinta sí.'}`;
+    } else {
+      const notes = [
+        'Pasillo vacío. Las luces parpadean a destiempo.',
+        'Estudio vacío. La cinta sigue girando.',
+        'El conducto respira. No hay nada visible.',
+        'La puerta está abierta. Demasiado silencio.'
+      ];
+      UI.camNote.innerHTML = `<b>${cam.id}:</b> ${notes[F80.selectedCam]}`;
+    }
+    UI.camButtons.forEach((button) => {
+      const index = Number(button.dataset.cam);
+      const here = entityAt(index);
+      button.classList.toggle('active', index === F80.selectedCam);
+      button.classList.toggle('alert', here.some((e) => e.alert));
+    });
+    UI.camClock.textContent = formatTape(F80.tapeSeconds);
+  }
+
+  function selectCam(index, silent = false) {
+    if (!Number.isInteger(index) || index < 0 || index > 3) return;
+    if (F80.selectedCam === index && !silent) {
+      if (performance.now() - F80.camClickAt > 400) {
+        F80.camClickAt = performance.now();
+        if (!SFX.muted) SFX.click();
+      }
+      return;
+    }
+    F80.selectedCam = index;
+    updateCamUI();
+    if (!silent) {
+      F80.camClickAt = performance.now();
+      SFX.click();
+    }
+  }
+
+  function setCameraNote(message) {
+    UI.camNote.innerHTML = message;
+  }
+
+  function updateHud() {
+    const battery = clamp(F80.battery, 0, 100);
+    UI.batteryFill.style.width = `${battery}%`;
+    UI.batteryText.textContent = `${Math.ceil(battery)}%`;
+    UI.batteryBox.classList.toggle('warn', battery <= 45 && battery > 22);
+    UI.batteryBox.classList.toggle('danger', battery <= 22);
+    const hour = HOURS[F80.hourIndex];
+    UI.hourLabel.textContent = hour.time;
+    UI.hourCount.textContent = hour.count;
+    UI.hourProgress.style.width = `${clamp((F80.hourElapsed / HOUR_SECONDS) * 100, 0, 100)}%`;
+    UI.tapeTime.textContent = formatTape(F80.tapeSeconds);
+    UI.camClock.textContent = formatTape(F80.tapeSeconds);
+    UI.footerSignal.innerHTML = F80.threat ? 'SEÑAL <b style="color:var(--red)">INTERFERIDA</b>' : 'SEÑAL <b>ESTABLE</b>';
+  }
+
+  function updateDoorUI(side) {
+    const closed = F80.doors[side];
+    const btn = side === 'left' ? UI.leftDoorBtn : UI.rightDoorBtn;
+    const label = side === 'left' ? UI.leftDoorState : UI.rightDoorState;
+    const lamp = side === 'left' ? UI.leftDoorLamp : UI.rightDoorLamp;
+    const threatLabel = side === 'left' ? UI.leftThreatLabel : UI.rightThreatLabel;
+    const name = side === 'left' ? 'IZQ' : 'DER';
+    btn.classList.toggle('closed', closed);
+    btn.classList.toggle('has-threat', Boolean(F80.threat && F80.threat.side === side));
+    btn.innerHTML = `PUERTA ${name}: [${closed ? 'CERRADA' : 'ABIERTA'}]<small>${closed ? 'ABRIR · SIN COSTO' : 'CERRAR · -3% ENERGÍA'}</small>`;
+    label.textContent = closed ? 'CERRADA' : 'ABIERTA';
+    lamp.classList.toggle('off', !closed);
+    threatLabel.textContent = F80.threat && F80.threat.side === side ? 'VOZ EN EL UMBRAL' : 'SIN AMENAZA';
+    threatLabel.style.color = F80.threat && F80.threat.side === side ? 'var(--red)' : '';
+  }
+
+  function updateDoorsUI() {
+    updateDoorUI('left');
+    updateDoorUI('right');
+  }
+  function updateTimerUI() {
+    if (!F80.threat) {
+      UI.timerRing.className = 'timer-ring idle';
+      UI.timerRing.style.background = '';
+      UI.timerText.textContent = '--';
+      UI.game.classList.remove('is-danger');
+      F80.dangerCue = false;
+      return;
+    }
+    const left = Math.max(0, F80.threat.timeLeft);
+    const pct = clamp(left / 8, 0, 1);
+    const danger = left <= 3;
+    UI.timerRing.className = `timer-ring${danger ? ' danger' : ''}`;
+    UI.timerRing.style.background = `conic-gradient(${danger ? 'var(--red)' : 'var(--green)'} ${pct * 360}deg, rgba(0,255,102,.08) 0)`;
+    UI.timerText.textContent = left.toFixed(1);
+    UI.game.classList.toggle('is-danger', danger);
+    if (danger && !F80.dangerCue) {
+      F80.dangerCue = true;
+      SFX.warning();
+    } else if (!danger) {
+      F80.dangerCue = false;
+    }
+  }
+
+  function paintSpectrum(now) {
+    const threat = F80.threat;
+    const locked = Boolean(threat && threat.locked);
+    const synth = Boolean(threat && threat.type === 'synthetic');
+    const phase = now / 260;
+    UI.spectrumBars.forEach((bar, index) => {
+      let height;
+      if (!threat) {
+        height = 17 + Math.abs(Math.sin(index * 0.73 + phase * 0.5)) * 23;
+      } else if (!locked) {
+        height = 6 + Math.random() * 28;
+      } else if (synth) {
+        height = (index % 2 ? 62 : 26) + Math.sin(index * 1.8 + phase) * 13 + Math.random() * 17;
+      } else {
+        height = 84 - index * 3.4 + Math.sin(index * 0.58 + phase * 0.8) * 8;
+      }
+      bar.style.height = `${clamp(height, 4, 97)}%`;
+    });
+  }
+
+  function updateTunerUI() {
+    const threat = F80.threat;
+    const locked = Boolean(threat && threat.locked);
+    const synth = Boolean(threat && threat.type === 'synthetic');
+    UI.currentFreq.textContent = fmtFreq(F80.frequency);
+    UI.freqRange.value = String(F80.frequency);
+    const angle = -135 + ((F80.frequency - 78) / 4) * 270;
+    UI.knobPointer.style.transform = `rotate(${angle}deg)`;
+    UI.knob.setAttribute('aria-valuenow', fmtFreq(F80.frequency));
+    UI.targetFreq.textContent = threat ? fmtFreq(threat.target) : '--.-';
+    UI.freqCurrent.classList.toggle('locked', locked);
+    UI.freqCurrent.classList.toggle('synth', locked && synth);
+    UI.humanBtn.disabled = !locked;
+    UI.synthBtn.disabled = !locked;
+    const alarm = Boolean(locked && synth);
+    UI.anomaly.hidden = !alarm;
+    UI.game.classList.toggle('is-anomaly', alarm);
+    UI.synthBtn.classList.toggle('alarm-target', alarm);
+    if (alarm && !F80.anomalyAlarm) {
+      F80.anomalyAlarm = true;
+      SFX.alarm();
+      SFX.speak('Anomalía sintética detectada. Firma cuadrada. Presione Síntesis para bloquear.', { pitch: 0.42, rate: 1.02, volume: 1 });
+      shake();
+      toast('⚠ ANOMALÍA SINTÉTICA // BLOQUEAR', 'bad');
+    } else if (!alarm) {
+      F80.anomalyAlarm = false;
+    }
+    if (locked && !synth && !F80.humanLockCue) {
+      F80.humanLockCue = true;
+      SFX.speak('Voz humana detectada. Puede aceptar.', { pitch: 0.82, rate: 0.96, volume: 0.95 });
+    } else if (!locked || synth) {
+      F80.humanLockCue = false;
+    }
+    if (!threat) {
+      UI.signalTag.textContent = 'SIN SEÑAL';
+      UI.signalTag.style.color = '';
+      UI.signalTag.style.borderColor = '';
+      UI.signalQuality.textContent = '· SIN PORTADORA';
+      UI.scopeMode.textContent = 'MODO: VIGILANCIA';
+      UI.scopeMode.className = 'scope-mode';
+      UI.scopeTarget.textContent = 'OBJ: --.- MHz';
+      UI.scopeTrace.textContent = 'TRACE: 01';
+      UI.analysisPanel.className = 'analysis-panel';
+      UI.waveShape.textContent = 'SIN LECTURA';
+      UI.analysisNote.textContent = 'Fijá la portadora para revelar la firma de la voz.';
+    } else if (locked) {
+      UI.signalTag.textContent = synth ? 'ANOMALÍA FIJADA' : 'VOZ FIJADA';
+      UI.signalTag.style.color = synth ? 'var(--red)' : 'var(--cyan)';
+      UI.signalTag.style.borderColor = synth ? 'var(--line2)' : 'rgba(94,234,255,.42)';
+      UI.signalQuality.textContent = '· PORTADORA FIJADA';
+      UI.scopeMode.textContent = synth ? 'MODO: FIRMA SINTÉTICA' : 'MODO: VOZ HUMANA';
+      UI.scopeMode.className = `scope-mode${synth ? ' synth' : ' locked'}`;
+      UI.scopeTarget.textContent = `OBJ: ${fmtFreq(threat.target)} MHz`;
+      UI.scopeTrace.textContent = 'TRACE: LOCK';
+      UI.analysisPanel.className = `analysis-panel${synth ? ' synth' : ''} locked`;
+      UI.waveShape.textContent = synth ? 'CUADRADA / ANÓMALA' : 'LIMPIA / ORGÁNICA';
+      UI.analysisNote.textContent = synth
+        ? 'Picos de ring-mod. La firma no pertenece a una garganta humana.'
+        : 'La onda respira. Firma compatible con una voz humana.';
+    } else {
+      UI.signalTag.textContent = 'BARRIDO';
+      UI.signalTag.style.color = 'var(--amber)';
+      UI.signalTag.style.borderColor = 'rgba(255,209,102,.4)';
+      UI.signalQuality.textContent = `· ±${Math.abs(F80.frequency - threat.target).toFixed(1)} MHz`;
+      UI.scopeMode.textContent = 'MODO: BUSCANDO PORTADORA';
+      UI.scopeMode.className = 'scope-mode';
+      UI.scopeTarget.textContent = `OBJ: ${fmtFreq(threat.target)} MHz`;
+      UI.scopeTrace.textContent = 'TRACE: UNSYNC';
+      UI.analysisPanel.className = 'analysis-panel';
+      UI.waveShape.textContent = 'BARRIDO';
+      UI.analysisNote.textContent = 'Ajustá la portadora para revelar la firma de la voz.';
+    }
+    paintSpectrum(performance.now());
+    updateTimerUI();
+  }
+
+  function setFrequency(value, silent = false) {
+    const next = clamp(round1(value), 78, 82);
+    if (next === F80.frequency) {
+      updateTunerUI();
+      return;
+    }
+    F80.frequency = next;
+    if (F80.threat) {
+      const aligned = Math.abs(next - F80.threat.target) <= 0.051;
+      if (aligned && !F80.threat.locked) {
+        F80.threat.locked = true;
+        addLog('PORTADORA FIJADA. ANALIZÁ LA ONDA ANTES DE QUE CIERRE EL CANAL.', 'gold');
+        SFX.lock();
+      } else if (!aligned && F80.threat.locked) {
+        F80.threat.locked = false;
+        addLog('PORTADORA PERDIDA. VOLVÉ A SINTONIZAR.', 'bad');
+        SFX.reject();
+      }
+    }
+    updateTunerUI();
+    if (!silent && !SFX.muted) SFX.beep(320, 0.025, 'square', 0.012);
+  }
+
+  function adjustFrequency(delta) {
+    setFrequency(F80.frequency + delta);
+  }
+
+  function toggleDoor(side) {
+    if (!F80.active || (F80.state !== 'PLAYING' && F80.state !== 'TUNING_MODE')) return;
+    if (!F80.doors[side]) {
+      F80.battery = clamp(F80.battery - 3, 0, 100);
+      addLog(`PUERTA ${side === 'left' ? 'IZQUIERDA' : 'DERECHA'} CERRADA. -3% ENERGÍA.`, '');
+    } else {
+      addLog(`PUERTA ${side === 'left' ? 'IZQUIERDA' : 'DERECHA'} ABIERTA.`);
+    }
+    F80.doors[side] = !F80.doors[side];
+    SFX.door();
+    updateDoorsUI();
+    updateHud();
+    if (F80.battery <= 0) fail('APAGÓN TOTAL. Las cerraduras se abrieron solas.');
+  }
+
+  function updateMenuRecord() {
+    const best = clamp(readNum('frecuencia80.best', 0), 0, 4);
+    const clears = Math.max(0, readNum('frecuencia80.clears', 0));
+    UI.menuBest.textContent = best > 0 ? HOURS[best - 1].time : '--:--';
+    UI.menuClears.textContent = String(clears);
+  }
+
+  function saveResult(won) {
+    const hour = won ? 4 : F80.hourIndex + 1;
+    const best = Math.max(readNum('frecuencia80.best', 0), hour);
+    writeNum('frecuencia80.best', clamp(best, 0, 4));
+    if (won) writeNum('frecuencia80.clears', readNum('frecuencia80.clears', 0) + 1);
+  }
+
+  function beginGame() {
+    SFX.muted = readNum('frecuencia80.muted', 0) === 1;
+    SFX.init();
+    SFX.setMuted(SFX.muted);
+    SFX.stopSpeech();
+    F80.active = true;
+    F80.state = 'PLAYING';
+    F80.hourIndex = 0;
+    F80.hourElapsed = 0;
+    F80.tapeSeconds = 0;
+    F80.battery = 100;
+    F80.doors = { left: false, right: false };
+    F80.frequency = 80.0;
+    F80.threat = null;
+    F80.nextThreatIn = 8;
+    F80.selectedCam = 1;
+    F80.camMoveIn = 4;
+    F80.stats = { correct: 0, wrong: 0, accepted: 0, blocked: 0 };
+    F80.entities = [
+      { key: 'director', cam: 1, alert: false },
+      { key: 'actress', cam: 2, alert: false },
+      { key: 'mannequin', cam: 0, alert: false }
+    ];
+    F80.lastFrame = performance.now();
+    F80.anomalyAlarm = false;
+    F80.dangerCue = false;
+    F80.humanLockCue = false;
+    UI.menu.hidden = true;
+    UI.game.hidden = false;
+    UI.end.hidden = true;
+    UI.jumpscare.hidden = true;
+    UI.hourBanner.classList.remove('show');
+    UI.game.classList.remove('is-tuning', 'is-danger', 'is-anomaly');
+    UI.synthBtn.classList.remove('alarm-target');
+    UI.audioLog.innerHTML = '';
+    UI.footerMessage.textContent = 'NO ABRA SI LA FRECUENCIA ES CUADRADA.';
+    addLog('CINTA INSERTADA. SISTEMA DE VIGILANCIA V-2.4.');
+    addLog('TURNO NOCTURNO INICIADO // 12:00 AM', 'gold');
+    addLog('NUNCA ABRAS UNA PUERTA SIN ANALIZAR LA VOZ.');
+    updateHud();
+    updateDoorsUI();
+    updateTunerUI();
+    updateCamUI();
+    updateMenuRecord();
+    if (!SFX.muted) SFX.hour();
+  }
+  function spawnThreat(options = {}) {
+    if (!F80.active || F80.threat) return null;
+    const side = options.side === 'left' || options.side === 'right' ? options.side : (Math.random() < 0.5 ? 'left' : 'right');
+    const entityKey = ENTITIES[options.entityKey] ? options.entityKey : pick(Object.keys(ENTITIES));
+    const type = options.type === 'human' || options.type === 'synthetic' ? options.type : (Math.random() < 0.52 ? 'synthetic' : 'human');
+    let target = round1(Number.isFinite(options.target) ? options.target : rand(79.0, 81.0));
+    target = clamp(target, 78, 82);
+    let start = round1(target + (Math.random() < 0.5 ? -1 : 1) * rand(0.4, 1.0));
+    if (start === target) start = round1(target + 0.7);
+    start = clamp(start, 78, 82);
+    if (start === target) start = target >= 80 ? round1(target - 0.6) : round1(target + 0.6);
+    const message = pick(MESSAGES);
+    const entity = F80.entities.find((item) => item.key === entityKey);
+    entity.cam = side === 'left' ? 0 : 3;
+    entity.alert = true;
+    F80.threat = {
+      side,
+      entityKey,
+      type,
+      target,
+      timeLeft: 8,
+      locked: false,
+      message
+    };
+    F80.frequency = start;
+    F80.state = 'TUNING_MODE';
+    F80.anomalyAlarm = false;
+    F80.dangerCue = false;
+    F80.humanLockCue = false;
+    UI.game.classList.add('is-tuning');
+    UI.footerMessage.textContent = `FRECUENCIA INESTABLE EN PUERTA ${side === 'left' ? 'IZQUIERDA' : 'DERECHA'} // 8 SEGUNDOS PARA FIJAR LA SEÑAL.`;
+    addLog(`VOZ ENTRANTE EN PUERTA ${side === 'left' ? 'IZQ.' : 'DER.'}: “${message}”`, 'gold');
+    updateDoorsUI();
+    updateTunerUI();
+    updateCamUI();
+    updateHud();
+    SFX.voice(type, message);
+    toast(`VOZ ENTRANTE // PUERTA ${side === 'left' ? 'IZQUIERDA' : 'DERECHA'}`, 'bad');
+    return F80.threat;
+  }
+
+  function clearThreat(extraLog = '') {
+    if (!F80.threat) return;
+    const entity = currentEntity();
+    if (entity) {
+      entity.alert = false;
+      entity.cam = pick([0, 1, 2, 3].filter((cam) => cam !== entity.cam));
+    }
+    SFX.stopVoice();
+    SFX.stopSpeech();
+    F80.threat = null;
+    F80.state = 'PLAYING';
+    F80.nextThreatIn = rand(15, 27);
+    UI.game.classList.remove('is-tuning');
+    UI.footerMessage.textContent = 'NO ABRA SI LA FRECUENCIA ES CUADRADA.';
+    if (extraLog) addLog(extraLog);
+    updateDoorsUI();
+    updateTunerUI();
+    updateCamUI();
+    updateHud();
+  }
+
+  function breachThreat(reason) {
+    if (!F80.threat) return;
+    const threat = F80.threat;
+    if (F80.doors[threat.side]) {
+      F80.battery = clamp(F80.battery - 24, 0, 100);
+      F80.doors[threat.side] = false;
+      SFX.doorBreak();
+      shake();
+      addLog('LA PUERTA CEDIÓ. LA ENTIDAD SE RETIRÓ, PERO EL SISTEMA ESTÁ DAÑADO. -24% ENERGÍA.', 'bad');
+      toast('LA PUERTA RESISTIÓ EL GOLPE // -24% ENERGÍA', 'bad');
+      clearThreat();
+      if (F80.battery <= 0) fail('APAGÓN TOTAL. Sin energía, las puertas se abren solas.');
+    } else {
+      fail(reason);
+    }
+  }
+
+  function resolveThreat(kind) {
+    if (!F80.active || F80.state !== 'TUNING_MODE' || !F80.threat) return;
+    if (!F80.threat.locked) {
+      toast('SINTONIZÁ LA PORTADORA PRIMERO.', 'gold');
+      return;
+    }
+    const threat = F80.threat;
+    const correct = threat.type === kind;
+    if (correct) {
+      F80.stats.correct += 1;
+      if (kind === 'human') {
+        F80.stats.accepted += 1;
+        F80.battery = clamp(F80.battery + 2, 0, 100);
+        SFX.success();
+        addLog('VOZ HUMANA VERIFICADA. CANAL ABIERTO. +2% ENERGÍA.', '');
+        toast('VOZ HUMANA // CANAL ABIERTO', '');
+        clearThreat();
+      } else {
+        F80.stats.blocked += 1;
+        SFX.success();
+        addLog('SÍNTESIS NEUTRALIZADA. LA ENTIDAD SE DESVANECIÓ.', '');
+        toast('SÍNTESIS BLOQUEADA // ENTIDAD NEUTRALIZADA', '');
+        clearThreat();
+      }
+      updateHud();
+      return;
+    }
+    F80.stats.wrong += 1;
+    if (F80.doors[threat.side]) {
+      F80.battery = clamp(F80.battery - 22, 0, 100);
+      F80.doors[threat.side] = false;
+      SFX.doorBreak();
+      shake();
+      addLog('ANÁLISIS ERRÓNEO. LA PUERTA CEDIÓ Y ABSORBIÓ EL IMPACTO. -22% ENERGÍA.', 'bad');
+      toast('ANÁLISIS ERRÓNEO // LA PUERTA RESISTIÓ', 'bad');
+      clearThreat();
+      if (F80.battery <= 0) fail('APAGÓN TOTAL. El edificio se quedó a oscuras.');
+    } else {
+      SFX.reject();
+      fail('ANÁLISIS ERRÓNEO. La puerta estaba abierta. La entidad entró con tu propia voz.');
+    }
+  }
+
+  function presentEnd(won, reason) {
+    UI.endCard.classList.toggle('win', won);
+    UI.end.hidden = false;
+    UI.endKicker.textContent = won ? 'CINTA 084 // TURNO COMPLETADO' : `SEÑAL INTERRUMPIDA // ${HOURS[F80.hourIndex].time}`;
+    UI.endTitle.textContent = won ? '06:00 AM' : 'FIN DE LA CINTA';
+    UI.endReason.textContent = reason;
+    UI.endHour.textContent = HOURS[F80.hourIndex].time;
+    UI.endCorrect.textContent = String(F80.stats.correct);
+    UI.endBattery.textContent = `${Math.ceil(F80.battery)}%`;
+    UI.endNote.textContent = won
+      ? `CINTAS COMPLETAS: ${readNum('frecuencia80.clears', 0)} · LA FRECUENCIA 80 SIGUE EMITIENDO`
+      : 'REINSERTÁ EL CASETE PARA REINTENTAR EL TURNO';
+    updateMenuRecord();
+  }
+
+  function fail(reason) {
+    if (!F80.active) return;
+    F80.active = false;
+    F80.state = 'JUMPSCARE_GAME_OVER';
+    UI.toast.className = 'toast';
+    SFX.stopVoice();
+    SFX.stopSpeech();
+    SFX.jumpscare();
+    saveResult(false);
+    UI.game.classList.remove('is-tuning', 'is-danger', 'is-anomaly');
+    UI.synthBtn.classList.remove('alarm-target');
+    UI.anomaly.hidden = true;
+    UI.footerMessage.textContent = 'SEÑAL PERDIDA // NO HAY RETORNO EN ESTA CINTA.';
+    UI.footerSignal.innerHTML = 'SEÑAL <b style="color:var(--red)">PERDIDA</b>';
+    presentEnd(false, reason);
+    UI.jumpscare.hidden = false;
+    UI.jumpscare.setAttribute('aria-hidden', 'false');
+    clearTimeout(F80.scareTimer);
+    F80.scareTimer = setTimeout(() => {
+      UI.jumpscare.hidden = true;
+      UI.jumpscare.setAttribute('aria-hidden', 'true');
+    }, 1050);
+  }
+
+  function win() {
+    if (!F80.active) return;
+    F80.active = false;
+    F80.hourIndex = HOURS.length - 1;
+    F80.hourElapsed = HOUR_SECONDS;
+    F80.state = 'PLAYING';
+    SFX.stopVoice();
+    SFX.stopSpeech();
+    SFX.win();
+    saveResult(true);
+    updateHud();
+    UI.game.classList.remove('is-tuning', 'is-danger', 'is-anomaly');
+    UI.synthBtn.classList.remove('alarm-target');
+    UI.anomaly.hidden = true;
+    UI.footerMessage.textContent = '06:00 AM // TURNO COMPLETADO.';
+    addLog('06:00 AM. LA LUZ ENTRA POR LA PUERTA. EL ESTUDIO QUEDA EN SILENCIO.', 'gold');
+    presentEnd(true, 'La cinta llegó al amanecer. Sobreviviste a las voces... por ahora.');
+  }
+
+  function returnToMenu() {
+    F80.active = false;
+    F80.state = 'MENU';
+    F80.threat = null;
+    SFX.stopVoice();
+    SFX.stopSpeech();
+    clearTimeout(F80.bannerTimer);
+    clearTimeout(F80.scareTimer);
+    F80.anomalyAlarm = false;
+    F80.dangerCue = false;
+    F80.humanLockCue = false;
+    UI.game.classList.remove('is-tuning', 'is-danger', 'is-anomaly');
+    UI.synthBtn.classList.remove('alarm-target');
+    UI.anomaly.hidden = true;
+    UI.game.hidden = true;
+    UI.menu.hidden = false;
+    UI.end.hidden = true;
+    UI.jumpscare.hidden = true;
+    UI.hourBanner.classList.remove('show');
+    updateMenuRecord();
+  }
+  function failThreat() {
+    if (!F80.threat) return;
+    breachThreat('El temporizador llegó a cero. La puerta estaba abierta. Algo entró.');
+  }
+
+  function advanceHour() {
+    if (F80.hourIndex >= HOURS.length - 2) {
+      F80.hourIndex = HOURS.length - 1;
+      F80.hourElapsed = HOUR_SECONDS;
+      updateHud();
+      win();
+      return;
+    }
+    F80.hourIndex += 1;
+    F80.hourElapsed = 0;
+    F80.nextThreatIn = Math.min(F80.nextThreatIn, rand(6, 10));
+    showHourBanner(F80.hourIndex);
+    SFX.hour();
+    addLog(`CAMBIO DE HORA // ${HOURS[F80.hourIndex].time}. ${HOURS[F80.hourIndex].note}.`, 'gold');
+    updateHud();
+  }
+
+  function updateGame(dt) {
+    if (!F80.active) return;
+    F80.tapeSeconds += dt;
+    const closedDoors = (F80.doors.left ? 1 : 0) + (F80.doors.right ? 1 : 0);
+    F80.battery = clamp(F80.battery - (0.05 + closedDoors * 1.15) * dt, 0, 100);
+    F80.hourElapsed += dt;
+    if (F80.battery <= 0) {
+      F80.battery = 0;
+      updateHud();
+      fail('APAGÓN TOTAL. Las luces se apagaron y las cerraduras se abrieron solas.');
+      return;
+    }
+    if (F80.threat) {
+      F80.threat.timeLeft -= dt;
+      updateTimerUI();
+      if (F80.threat.timeLeft <= 0) {
+        failThreat();
+        if (!F80.active) return;
+      }
+    }
+    if (!F80.threat) {
+      F80.nextThreatIn -= dt;
+      if (F80.nextThreatIn <= 0) {
+        spawnThreat();
+        if (!F80.active) return;
+      }
+    }
+    if (!F80.threat && F80.hourElapsed >= HOUR_SECONDS) {
+      advanceHour();
+      if (!F80.active) return;
+    }
+    F80.camMoveIn -= dt;
+    if (F80.camMoveIn <= 0) {
+      F80.camMoveIn = rand(4, 8);
+      const free = F80.entities.filter((entity) => !entity.alert);
+      if (free.length) {
+        const entity = pick(free);
+        const destinations = [0, 1, 2, 3].filter((cam) => cam !== entity.cam);
+        entity.cam = pick(destinations);
+        updateCamUI();
+      }
+    }
+    F80.uiTick = (F80.uiTick || 0) + dt;
+    if (F80.uiTick >= 0.18) {
+      F80.uiTick = 0;
+      updateHud();
+      updateCamUI();
+    }
+    F80.specTick = (F80.specTick || 0) + dt;
+    if (F80.specTick >= 0.085) {
+      F80.specTick = 0;
+      paintSpectrum(performance.now());
+    }
+  }
+  function fitCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(40, canvas.clientWidth || 300);
+    const h = Math.max(30, canvas.clientHeight || 120);
+    const width = Math.round(w * dpr);
+    const height = Math.round(h * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawScope(now) {
+    const { ctx, w, h } = fitCanvas(UI.scopeCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#020b06');
+    bg.addColorStop(1, '#000403');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(0,255,102,.085)';
+    ctx.lineWidth = 1;
+    const stepX = Math.max(20, w / 18);
+    const stepY = Math.max(14, h / 8);
+    for (let x = 0; x <= w; x += stepX) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y <= h; y += stepY) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = 'rgba(0,255,102,.17)';
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+    ctx.setLineDash([]);
+    const threat = F80.threat;
+    const locked = Boolean(threat && threat.locked);
+    const synth = Boolean(threat && threat.type === 'synthetic');
+    const phase = now / 1000;
+    const center = h / 2;
+    const amp = h * 0.36;
+    let color = 'rgba(0,255,102,.64)';
+    if (threat) color = locked ? (synth ? '#ff0055' : '#00ff66') : '#ffd166';
+    const offset = threat ? Math.abs(F80.frequency - threat.target) : 0;
+    const clarity = threat ? (locked ? 1 : clamp(1 - offset / 1.25, 0.08, 0.52)) : 0.55;
+    ctx.save();
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 1) {
+      let signal = 0;
+      if (!threat) {
+        signal = Math.sin(x * 0.045 + phase * 2.1) * 0.32 + Math.sin(x * 0.117 - phase * 4.7) * 0.1 + Math.sin(x * 0.014 + phase * 0.6) * 0.16;
+      } else if (synth) {
+        const square = Math.sign(Math.sin(x * 0.047 + phase * 5.7));
+        const ring = Math.sin(x * 0.019 + phase * 8.3);
+        const spike = Math.random() < 0.018 ? rand(-0.75, 0.75) : 0;
+        signal = square * 0.46 + ring * 0.33 + spike;
+      } else {
+        const voice = Math.sin(x * 0.049 + phase * 2.9) * 0.62;
+        const harmonic = Math.sin(x * 0.111 - phase * 1.6) * 0.18;
+        const swell = 0.7 + 0.3 * Math.sin(x * 0.012 + phase * 0.8);
+        signal = (voice + harmonic) * swell;
+      }
+      const jitter = (Math.random() * 2 - 1) * (1 - clarity) * 1.35;
+      const y = center + signal * amp * (0.35 + clarity * 0.65) + jitter * amp * 0.34;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = locked ? 1.8 : 1.3;
+    ctx.shadowBlur = locked ? 12 : 6;
+    ctx.shadowColor = color;
+    ctx.stroke();
+    if (threat && !locked) {
+      ctx.globalAlpha = 0.32;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const y = center + (Math.random() * 2 - 1) * amp * 0.75;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+    ctx.restore();
+    const scanY = (phase * 30) % h;
+    const scan = ctx.createLinearGradient(0, scanY - 8, 0, scanY + 8);
+    scan.addColorStop(0, 'rgba(0,255,102,0)');
+    scan.addColorStop(0.5, 'rgba(120,255,175,.09)');
+    scan.addColorStop(1, 'rgba(0,255,102,0)');
+    ctx.fillStyle = scan;
+    ctx.fillRect(0, scanY - 8, w, 16);
+  }
+  function drawSilhouette(ctx, key, x, baseY, scale, alert, now) {
+    const flicker = alert ? 0.62 + Math.sin(now / 95) * 0.2 : 0.4;
+    const color = alert ? 'rgba(255,60,105,' + flicker + ')' : 'rgba(110,255,160,' + flicker + ')';
+    ctx.save();
+    ctx.translate(x, baseY);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.shadowBlur = 9;
+    ctx.shadowColor = color;
+    if (key === 'director') {
+      ctx.fillRect(-11 * scale, -58 * scale, 22 * scale, 40 * scale);
+      ctx.fillRect(-18 * scale, -22 * scale, 36 * scale, 22 * scale);
+      ctx.beginPath(); ctx.arc(0, -68 * scale, 10 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-16 * scale, -78 * scale, 32 * scale, 4 * scale);
+      ctx.fillRect(-9 * scale, -85 * scale, 18 * scale, 9 * scale);
+      ctx.fillStyle = 'rgba(255,240,220,.35)';
+      ctx.fillRect(-5 * scale, -70 * scale, 2 * scale, 2 * scale);
+      ctx.fillRect(4 * scale, -70 * scale, 2 * scale, 2 * scale);
+    } else if (key === 'actress') {
+      ctx.beginPath();
+      ctx.moveTo(-16 * scale, -20 * scale);
+      ctx.lineTo(-7 * scale, -58 * scale);
+      ctx.lineTo(7 * scale, -58 * scale);
+      ctx.lineTo(16 * scale, -20 * scale);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -67 * scale, 9 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-12 * scale, -76 * scale);
+      ctx.quadraticCurveTo(-18 * scale, -57 * scale, -11 * scale, -35 * scale);
+      ctx.lineTo(-6 * scale, -60 * scale);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(12 * scale, -76 * scale);
+      ctx.quadraticCurveTo(18 * scale, -57 * scale, 11 * scale, -35 * scale);
+      ctx.lineTo(6 * scale, -60 * scale);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,235,245,.42)';
+      ctx.fillRect(-4 * scale, -69 * scale, 2 * scale, 2 * scale);
+      ctx.fillRect(3 * scale, -69 * scale, 2 * scale, 2 * scale);
+    } else {
+      ctx.fillRect(-13 * scale, -59 * scale, 26 * scale, 40 * scale);
+      ctx.fillRect(-10 * scale, -19 * scale, 7 * scale, 19 * scale);
+      ctx.fillRect(3 * scale, -19 * scale, 7 * scale, 19 * scale);
+      ctx.beginPath(); ctx.arc(0, -68 * scale, 10 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(235,245,232,.5)';
+      ctx.beginPath(); ctx.arc(0, -68 * scale, 7 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#031008';
+      ctx.fillRect(-5 * scale, -70 * scale, 3 * scale, 2 * scale);
+      ctx.fillRect(2 * scale, -70 * scale, 3 * scale, 2 * scale);
+      ctx.fillRect(-4 * scale, -63 * scale, 8 * scale, 1.5 * scale);
+    }
+    ctx.restore();
+  }
+
+  function drawCCTV(now) {
+    const { ctx, w, h } = fitCanvas(UI.cctvCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#06110b');
+    bg.addColorStop(0.55, '#020805');
+    bg.addColorStop(1, '#000302');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    const vx = w * 0.5;
+    const vy = h * 0.46;
+    ctx.strokeStyle = 'rgba(0,255,102,.12)';
+    ctx.lineWidth = 1;
+    [[0, 0], [w, 0], [0, h], [w, h]].forEach(([x, y]) => {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(vx, vy); ctx.stroke();
+    });
+    for (let i = 0; i < 5; i += 1) {
+      const t = i / 5;
+      const y = vy + (h - vy) * t * t;
+      ctx.strokeStyle = `rgba(0,255,102,${0.09 - t * 0.014})`;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(0,255,102,.2)';
+    ctx.strokeRect(w * 0.31, h * 0.18, w * 0.38, h * 0.64);
+    ctx.strokeRect(w * 0.36, h * 0.23, w * 0.28, h * 0.54);
+    ctx.fillStyle = 'rgba(0,255,102,.05)';
+    ctx.fillRect(w * 0.36, h * 0.23, w * 0.28, h * 0.54);
+    const present = entityAt(F80.selectedCam);
+    present.forEach((entity, index) => {
+      const offset = present.length === 1 ? 0 : (index === 0 ? -1 : 1) * w * 0.16;
+      drawSilhouette(ctx, entity.key, w * 0.5 + offset, h * 0.84, h / 128, entity.alert, now);
+    });
+    if (present.some((entity) => entity.alert)) {
+      ctx.fillStyle = 'rgba(255,0,85,.035)';
+      ctx.fillRect(0, 0, w, h);
+    }
+    for (let i = 0; i < 70; i += 1) {
+      const alpha = Math.random() * 0.12;
+      ctx.fillStyle = `rgba(200,255,220,${alpha})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 1.4 + 0.4, Math.random() * 1.4 + 0.4);
+    }
+    const scanY = (now * 0.05) % h;
+    ctx.fillStyle = 'rgba(170,255,205,.055)';
+    ctx.fillRect(0, scanY, w, 2);
+    if (Math.random() < 0.06) {
+      ctx.fillStyle = 'rgba(255,255,255,.08)';
+      ctx.fillRect(0, Math.random() * h, w, Math.random() * 2 + 1);
+    }
+    const vignette = ctx.createRadialGradient(w / 2, h / 2, h * 0.18, w / 2, h / 2, Math.max(w, h) * 0.68);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)');
+    vignette.addColorStop(1, 'rgba(0,0,0,.78)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
+  }
+  let knobDrag = null;
+  let tutorialIndex = 0;
+  let tutorialStartPending = false;
+  let tutorialReturnFocus = null;
+
+  function renderTutorial() {
+    const step = TUTORIAL_STEPS[tutorialIndex];
+    const last = tutorialIndex === TUTORIAL_STEPS.length - 1;
+    UI.tutKicker.textContent = step.kicker;
+    UI.tutCount.textContent = `${String(tutorialIndex + 1).padStart(2, '0')} / ${String(TUTORIAL_STEPS.length).padStart(2, '0')}`;
+    UI.tutVisual.innerHTML = step.visual;
+    UI.tutTitle.textContent = step.title;
+    UI.tutText.textContent = step.text;
+    UI.tutPoints.innerHTML = step.points.map((point) => `<li>${point}</li>`).join('');
+    UI.tutDots.innerHTML = TUTORIAL_STEPS.map((_, index) => `<i class="${index === tutorialIndex ? 'on' : ''}"></i>`).join('');
+    UI.tutBack.disabled = tutorialIndex === 0;
+    UI.tutNext.textContent = last
+      ? (tutorialStartPending ? 'ENTENDIDO · INICIAR TURNO' : 'ENTENDIDO · CERRAR')
+      : 'SIGUIENTE →';
+    UI.tutSkip.textContent = tutorialStartPending ? 'SALTAR E INICIAR TURNO' : 'CERRAR TUTORIAL';
+  }
+
+  function openTutorial(startPending = false) {
+    if (F80.active) return;
+    tutorialStartPending = Boolean(startPending);
+    tutorialIndex = 0;
+    tutorialReturnFocus = document.activeElement;
+    UI.tutorial.hidden = false;
+    renderTutorial();
+    setTimeout(() => {
+      if (!UI.tutorial.hidden) UI.tutNext.focus();
+    }, 0);
+  }
+
+  function hideTutorial(restoreFocus = true) {
+    UI.tutorial.hidden = true;
+    tutorialStartPending = false;
+    const focus = tutorialReturnFocus;
+    tutorialReturnFocus = null;
+    if (restoreFocus && focus && typeof focus.focus === 'function' && document.contains(focus)) {
+      try { focus.focus(); } catch (e) { /* foco opcional */ }
+    }
+  }
+
+  function closeTutorial() {
+    hideTutorial(true);
+  }
+
+  function finishTutorial(shouldStart = true) {
+    const start = Boolean(shouldStart && tutorialStartPending);
+    F80.tutorialSeen = true;
+    hideTutorial(false);
+    if (start) beginGame();
+  }
+
+  function stepTutorial(delta) {
+    tutorialIndex = clamp(tutorialIndex + delta, 0, TUTORIAL_STEPS.length - 1);
+    renderTutorial();
+  }
+
+  UI.tutorial.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeTutorial();
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      stepTutorial(1);
+      return;
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      stepTutorial(-1);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const focusables = [UI.tutClose, UI.tutBack, UI.tutNext, UI.tutSkip].filter((element) => !element.disabled);
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  UI.tutClose.addEventListener('click', closeTutorial);
+  UI.tutBack.addEventListener('click', () => stepTutorial(-1));
+  UI.tutNext.addEventListener('click', () => {
+    if (tutorialIndex >= TUTORIAL_STEPS.length - 1) finishTutorial(true);
+    else stepTutorial(1);
+  });
+  UI.tutSkip.addEventListener('click', () => finishTutorial(true));
+  UI.tutorialBtn.addEventListener('click', () => {
+    SFX.init();
+    openTutorial(false);
+  });
+
+  UI.start.addEventListener('click', () => {
+    SFX.init();
+    if (F80.tutorialSeen) beginGame();
+    else openTutorial(true);
+  });
+  UI.retry.addEventListener('click', () => {
+    SFX.init();
+    beginGame();
+  });
+  UI.toMenu.addEventListener('click', returnToMenu);
+  UI.exit.addEventListener('click', returnToMenu);
+  $$('[data-mute]').forEach((button) => {
+    button.addEventListener('click', () => {
+      SFX.toggleMute();
+      F80.muted = SFX.muted;
+    });
+  });
+  UI.leftDoorBtn.addEventListener('click', () => toggleDoor('left'));
+  UI.rightDoorBtn.addEventListener('click', () => toggleDoor('right'));
+  UI.humanBtn.addEventListener('click', () => resolveThreat('human'));
+  UI.synthBtn.addEventListener('click', () => resolveThreat('synthetic'));
+  UI.freqRange.addEventListener('input', (event) => setFrequency(Number(event.target.value), true));
+  $$('[data-fine]').forEach((button) => {
+    button.addEventListener('click', () => adjustFrequency(Number(button.dataset.fine)));
+  });
+  UI.camButtons.forEach((button) => {
+    button.addEventListener('click', () => selectCam(Number(button.dataset.cam)));
+  });
+  UI.knob.addEventListener('pointerdown', (event) => {
+    if (!F80.active) return;
+    event.preventDefault();
+    knobDrag = { x: event.clientX, y: event.clientY, start: F80.frequency };
+    UI.knob.classList.add('dragging');
+    try { UI.knob.setPointerCapture(event.pointerId); } catch (e) { /* captura opcional */ }
+    SFX.click();
+  });
+  UI.knob.addEventListener('pointermove', (event) => {
+    if (!knobDrag) return;
+    event.preventDefault();
+    const delta = (knobDrag.y - event.clientY) + (knobDrag.x - event.clientX);
+    setFrequency(knobDrag.start + delta / 38, true);
+  });
+  const stopKnob = () => {
+    if (!knobDrag) return;
+    knobDrag = null;
+    UI.knob.classList.remove('dragging');
+    if (!SFX.muted) SFX.click();
+  };
+  UI.knob.addEventListener('pointerup', stopKnob);
+  UI.knob.addEventListener('pointercancel', stopKnob);
+  UI.knob.addEventListener('keydown', (event) => {
+    if (!F80.active) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      adjustFrequency(-0.1);
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      adjustFrequency(0.1);
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !UI.tutorial.hidden) {
+      closeTutorial();
+      return;
+    }
+    if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey) {
+      SFX.toggleMute();
+      F80.muted = SFX.muted;
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    F80.lastFrame = performance.now();
+    if (!document.hidden && SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume();
+  });
+
+  function loop(now) {
+    if (F80.active) {
+      const dt = F80.lastFrame ? Math.min((now - F80.lastFrame) / 1000, 0.1) : 0;
+      F80.lastFrame = now;
+      updateGame(dt);
+    } else {
+      F80.lastFrame = now;
+    }
+    if (!UI.game.hidden) {
+      drawScope(now);
+      drawCCTV(now);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  F80.spawn = spawnThreat;
+  F80.setFreq = setFrequency;
+  F80.resolve = resolveThreat;
+  F80.advance = advanceHour;
+  F80.clear = clearThreat;
+  F80.begin = beginGame;
+  F80.menu = returnToMenu;
+  F80.openTutorial = openTutorial;
+  F80.update = updateGame;
+  F80.draw = () => {
+    drawScope(performance.now());
+    drawCCTV(performance.now());
+  };
+
+  function boot() {
+    SFX.muted = readNum('frecuencia80.muted', 0) === 1;
+    F80.muted = SFX.muted;
+    syncMuteButtons();
+    updateMenuRecord();
+    updateHud();
+    updateDoorsUI();
+    updateTunerUI();
+    updateCamUI();
+    paintSpectrum(performance.now());
+    requestAnimationFrame(loop);
+  }
+
+  boot();
+})();
+
+</script>
+</body>
+</html>

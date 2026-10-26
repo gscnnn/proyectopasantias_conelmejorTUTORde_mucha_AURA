@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Purble Place — Clásico</title>
+<style>
+/* =========================================================
+   PURBLE PLACE — CLON COMPLETO EN UN SOLO ARCHIVO
+   Escritorio clásico + Comfy Cakes + Purble Pairs + Purble Shop
+   ========================================================= */
+:root{
+  --face:#ece9d8; --face2:#f8f6ee; --dark:#716f64; --mid:#aca899; --light:#fff;
+  --blue:#0a5bd8; --blue2:#0831d9; --blue3:#4a9bff;
+  --purple:#6d2b93; --purple2:#3f145c; --purple3:#c99ae7;
+  --ink:#1d1b18;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{font-family:Tahoma,"Segoe UI",Verdana,sans-serif;font-size:12px;color:var(--ink);background:#2f78bd;user-select:none}
+button{font:inherit;color:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:2px dotted #111;outline-offset:2px}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:13px;height:13px}
+::-webkit-scrollbar-track{background:#e7e5db;border:1px solid #b7b4a9}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#fff,#d6d3c8);border:1px solid #8f8c81}
+
+/* Escritorio */
+.desktop{position:fixed;inset:0;overflow:hidden;background:
+  radial-gradient(circle at 78% 12%,rgba(255,255,255,.95) 0 3%,rgba(255,255,255,.3) 4%,transparent 10%),
+  radial-gradient(circle at 18% 20%,rgba(255,255,255,.8) 0 2.4%,rgba(255,255,255,.25) 3.4%,transparent 10%),
+  linear-gradient(180deg,#1e73c9 0%,#5ea9e8 42%,#b8e2fb 58%,#78bd4b 58.2%,#3b8a2d 100%)}
+.desktop::before{content:"";position:absolute;left:-8%;right:38%;top:51%;height:28%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#9bd45d,#438d2d);box-shadow:inset 0 14px 30px rgba(255,255,255,.25)}
+.desktop::after{content:"";position:absolute;left:42%;right:-12%;top:55%;height:24%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#78bd4b,#2e6c22);box-shadow:inset 0 14px 26px rgba(255,255,255,.18)}
+.desktop-icons{position:absolute;left:16px;top:18px;z-index:5;display:grid;gap:16px;width:78px;color:#fff;text-shadow:1px 1px 2px #000}
+.desktop-icon{display:grid;justify-items:center;gap:3px;font-size:10px;text-align:center;opacity:.92}
+.desktop-icon b{font-size:27px;line-height:1;filter:drop-shadow(2px 2px 1px rgba(0,0,0,.5))}
+
+/* Ventana XP */
+.xp-window{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(1180px,calc(100vw - 84px));height:calc(100vh - 78px);min-height:430px;z-index:10;display:flex;flex-direction:column;background:var(--face);border:3px solid var(--blue2);border-radius:9px 9px 3px 3px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset -1px -1px 0 #7c9ddb;transition:top .2s,height .2s,width .2s,transform .22s,opacity .22s}
+.xp-window.maximized{top:0;width:100%;height:calc(100vh - 42px);border-radius:0}
+.xp-window.minimized{transform:translate(-50%,calc(100vh + 100px));opacity:0;pointer-events:none}
+.titlebar{height:30px;flex:0 0 30px;display:flex;align-items:center;padding:3px 4px 3px 6px;color:#fff;background:linear-gradient(180deg,#2f8cff 0%,#0b4fc8 48%,#083bb3 100%);border-bottom:1px solid #0831d9;font-weight:bold;font-size:13px;text-shadow:1px 1px 1px rgba(0,0,0,.45)}
+.titlebar-left{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.pp-logo{display:grid;place-items:center;width:19px;height:19px;border-radius:4px;background:linear-gradient(145deg,#c690e5,#6d2b93);border:1px solid #e9d4f7;color:#fff;font:bold 13px Georgia,serif;text-shadow:1px 1px 0 #3f145c;flex:none}
+.window-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.window-buttons{display:flex;gap:2px;flex:none}
+.win-btn{width:22px;height:20px;display:grid;place-items:center;border:1px solid #fff;border-right-color:#5c5c5c;border-bottom-color:#5c5c5c;background:linear-gradient(180deg,#fdfdfd,#d4d0c8);color:#111;font:bold 12px Tahoma;text-shadow:none;cursor:pointer;padding:0}
+.win-btn.close{background:linear-gradient(180deg,#ff9a8d,#d74231)}
+.win-btn:active{border-color:#5c5c5c #fff #fff #5c5c5c;background:#c9c6bc}
+.menubar{height:26px;flex:0 0 26px;display:flex;align-items:center;gap:8px;padding:2px 8px;background:var(--face);border-bottom:1px solid var(--mid);font-size:11px}
+.menubar-spacer{flex:1}
+.menubar-tip{color:#6a675e;font-size:10px}
+.window-content{position:relative;flex:1;min-height:0;background:var(--face2);overflow:hidden}
+.screen{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.screen[hidden]{display:none}
+
+/* Controles XP */
+.xp-btn{min-height:24px;padding:3px 10px;border:1px solid #fff;border-right-color:#555;border-bottom-color:#555;background:linear-gradient(180deg,#fff,#dedbd1);box-shadow:inset 0 -1px 0 #f7f5ee;cursor:pointer;font-size:11px;white-space:nowrap}
+.xp-btn:hover{background:linear-gradient(180deg,#fffef5,#eee9d5)}
+.xp-btn:active{border-color:#555 #fff #fff #555;background:#d6d2c6;padding:4px 9px 2px 11px}
+.xp-btn.primary{color:#fff;border-color:#5da0ff;border-right-color:#082d93;border-bottom-color:#082d93;background:linear-gradient(180deg,#4a9bff,#0b50c9);text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.xp-btn.primary:hover{background:linear-gradient(180deg,#65adff,#0d5de1)}
+.xp-btn:disabled{color:#999;text-shadow:none;background:#e3e0d5;border-color:#fff #aaa #aaa #fff;cursor:not-allowed}
+
+/* Menú principal */
+.menu-screen{padding:12px 16px 8px;background:radial-gradient(circle at 50% 0%,#fff 0%,#f6edff 42%,#e6d3f4 100%);justify-content:space-between}
+.menu-banner{display:flex;align-items:center;gap:16px;flex:none;padding:8px 18px;border:2px solid #623686;background:linear-gradient(90deg,#fff9ff,#e4c7f5 52%,#c79ae4);box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #8d5eaa,0 3px 10px rgba(91,42,122,.18)}
+.menu-banner h1{margin:0;font-family:"Trebuchet MS",Tahoma,sans-serif;font-size:clamp(24px,3.7vw,40px);line-height:1;letter-spacing:.08em;color:#552276;text-shadow:2px 2px 0 #fff,4px 4px 0 rgba(85,34,118,.18)}
+.menu-banner p{margin:4px 0 0;color:#6c4387;font-size:12px}
+.purble-face{position:relative;width:62px;height:58px;border-radius:48% 48% 45% 45%;background:radial-gradient(circle at 35% 25%,#d6a4ec,#9b54bd 58%,#763495);border:2px solid #612d7c;box-shadow:inset 5px 5px 9px rgba(255,255,255,.35),0 4px 8px rgba(67,20,88,.3);flex:none}
+.purble-face::before{content:"";position:absolute;left:9px;top:-14px;width:42px;height:18px;border-radius:12px 12px 3px 3px;background:linear-gradient(#8b3cae,#5d1d7d);border:2px solid #4b1466;transform:rotate(-3deg)}
+.purble-face::after{content:"";position:absolute;left:16px;top:23px;width:9px;height:11px;border-radius:50%;background:#261030;box-shadow:20px 0 0 #261030,var(--eye,0) 0 0 transparent;box-shadow:20px 0 0 #261030}
+.menu-banner .face-eye{position:absolute;left:16px;top:23px;width:9px;height:11px;border-radius:50%;background:#261030;box-shadow:20px 0 0 #261030}
+.menu-banner .face-mouth{position:absolute;left:25px;top:41px;width:15px;height:7px;border-bottom:3px solid #3b183f;border-radius:50%}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1;min-height:0;margin:12px 0 8px}
+.game-card{position:relative;display:flex;flex-direction:column;gap:7px;min-height:0;padding:10px;border:2px solid #fff;border-right-color:#858278;border-bottom-color:#858278;background:linear-gradient(180deg,#fffefa,#eee9da);box-shadow:inset 1px 1px 0 #fff,0 3px 7px rgba(0,0,0,.12);cursor:pointer;text-align:left;transition:transform .14s,box-shadow .14s,background .14s}
+.game-card:hover{transform:translateY(-3px);background:linear-gradient(180deg,#fff,#fff7df);box-shadow:0 9px 18px rgba(80,40,110,.24)}
+.game-card:active{transform:translateY(0);border-color:#858278 #fff #fff #858278}
+.card-art{position:relative;flex:1;min-height:90px;display:grid;place-items:center;overflow:hidden;border:2px inset #b9adca;background:radial-gradient(circle at 50% 30%,#fff 0 18%,transparent 19%),linear-gradient(160deg,#e9c7fa,#9e57bd 58%,#5b237a);isolation:isolate}
+.card-art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 11px,rgba(255,255,255,.07) 11px 12px);z-index:-1}
+.card-art .big-icon{font-size:clamp(44px,6vw,70px);line-height:1;filter:drop-shadow(0 8px 8px rgba(35,10,50,.4));transition:transform .18s}
+.game-card:hover .big-icon{transform:scale(1.08) rotate(-3deg)}
+.game-card h3{margin:0;font:bold 16px "Trebuchet MS",Tahoma;color:#54216f}
+.game-card p{margin:0;font-size:11px;line-height:1.35;color:#544d5e;flex:none}
+.game-card .card-best{font-size:9px;color:#7c5a91;border-top:1px dotted #b9a8c8;padding-top:4px}
+.card-art.pairs{background:radial-gradient(circle at 50% 30%,#fff 0 18%,transparent 19%),linear-gradient(160deg,#d9b6f4,#7c3fa5 58%,#471762)}
+.card-art.shop{background:radial-gradient(circle at 50% 30%,#fff 0 18%,transparent 19%),linear-gradient(160deg,#f2d4ff,#b063cd 58%,#622581)}
+.menu-footer{display:flex;align-items:center;gap:10px;flex:none;font-size:10px;color:#695478}
+.menu-footer a{color:#3c2c8e;font-weight:bold;text-decoration:none}
+.menu-footer a:hover{text-decoration:underline}
+.menu-footer .sep{flex:1}
+
+/* Barra de tareas */
+.taskbar{position:fixed;left:0;right:0;bottom:0;height:42px;z-index:100;display:flex;align-items:center;gap:5px;padding:3px 6px;color:#fff;background:linear-gradient(180deg,#3f8ff1 0%,#1e68d7 10%,#0b4bb8 55%,#083a9b 100%);border-top:1px solid #6eafff;box-shadow:0 -2px 5px rgba(0,0,0,.25)}
+.start-btn{height:34px;padding:0 16px 0 10px;display:flex;align-items:center;gap:7px;border:1px solid #7ed06b;border-right-color:#1b5c10;border-bottom-color:#1b5c10;border-radius:0 9px 9px 0;background:linear-gradient(180deg,#8ee179,#42a832 48%,#2c841d);color:#fff;font:bold italic 15px "Trebuchet MS",Tahoma;text-shadow:1px 1px 1px #195d11;cursor:pointer}
+.start-btn .orb{width:16px;height:16px;border-radius:45%;background:radial-gradient(circle at 32% 28%,#fff,#f8d34d 38%,#e38213 75%,#a34e05);border:1px solid #fff2a9}
+.task-app{height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;border:1px solid #73b2ff;border-right-color:#0a2f82;border-bottom-color:#0a2f82;background:linear-gradient(180deg,#5aa4fa,#1556bd);color:#fff;text-shadow:1px 1px 1px #0a2f82;cursor:pointer;font-size:11px}
+.task-app:hover{background:linear-gradient(180deg,#75b6ff,#2268d1)}
+.tray{margin-left:auto;height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #0b327d;border-right-color:#6eafff;border-bottom-color:#6eafff;background:linear-gradient(180deg,#0d54bd,#0a3f96);font-size:11px;text-shadow:1px 1px 0 #062767}
+.tray .tiny{font-size:14px;line-height:1}
+.toast{position:fixed;left:50%;bottom:52px;z-index:150;transform:translateX(-50%);padding:7px 14px;border:2px solid #fff;border-right-color:#5a476f;border-bottom-color:#5a476f;background:#f9f3ff;color:#42195d;font-weight:bold;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .16s,bottom .16s;max-width:78vw;text-align:center}
+.toast.show{opacity:1;bottom:56px}
+
+/* Diálogo del sistema */
+.system-dialog{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,0,0,.35)}
+.dialog-window{width:min(410px,92vw);background:var(--face);border:3px solid var(--blue2);border-radius:8px 8px 2px 2px;box-shadow:0 18px 55px rgba(0,0,0,.5)}
+.dialog-body{padding:18px 18px 12px;display:flex;gap:14px;align-items:flex-start;background:var(--face2)}
+.dialog-icon{font-size:32px;line-height:1;filter:drop-shadow(2px 2px 1px rgba(0,0,0,.2))}
+.dialog-body p{margin:0;line-height:1.5}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #ccc7b7;background:var(--face)}
+/* Barra de juego */
+.game-topbar{flex:0 0 44px;display:flex;align-items:center;gap:9px;padding:5px 9px;background:linear-gradient(180deg,#faf8f1,#ddd9ca);border-bottom:1px solid var(--mid)}
+.game-title{font:bold 14px "Trebuchet MS",Tahoma;color:#50236b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-title small{display:block;font:10px Tahoma;color:#7f7689;font-weight:normal}
+.hud{margin-left:auto;display:flex;gap:5px;flex:none}
+.hud-box{min-width:56px;padding:2px 7px;text-align:center;background:#fff;border:1px solid #9e9b90;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #c9c6bc}
+.hud-box span{display:block;font-size:8px;color:#6e6a61;text-transform:uppercase;letter-spacing:.05em}
+.hud-box b{font-size:12px;color:#2c2433;white-space:nowrap}
+.hud-box.hearts b{color:#c43b46;letter-spacing:1px}
+.game-body{flex:1;min-height:0;display:flex;gap:9px;padding:9px;overflow:hidden}
+.panel{background:var(--face2);border:2px inset #c4beb0;padding:8px}
+.panel-title{margin:0 0 6px;font:bold 11px Tahoma;color:#554e5d;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #ccc5b5;padding-bottom:4px}
+
+/* Comfy Cakes */
+.cc-body{background:linear-gradient(180deg,#f8ead5,#f1d5b8)}
+.cc-ticket{width:210px;flex:none;display:flex;flex-direction:column;gap:6px;background:#fffdf0;border:1px solid #8b6d4b;box-shadow:4px 4px 0 rgba(91,64,35,.12),inset 0 0 0 4px #fffaf0;padding:9px;overflow:auto}
+.ticket-head{font:bold 12px "Courier New",monospace;text-transform:uppercase;border-bottom:2px dashed #7a5b3c;padding-bottom:5px;color:#5a3a1d;display:flex;justify-content:space-between;gap:6px}
+.ticket-head span:last-child{font-weight:normal;font-size:10px}
+.ticket-row{display:grid;grid-template-columns:58px 1fr;gap:5px;align-items:center;font-size:10px;line-height:1.2;border-bottom:1px dotted #d4c5ae;padding:2px 0}
+.ticket-row b{font-weight:bold;color:#4f3520}
+.ticket-row .chip{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.3);flex:none;vertical-align:-1px}
+.ticket-note{font:9px "Courier New",monospace;color:#7e654d;line-height:1.35;margin-top:auto;padding-top:5px}
+.patience{margin-top:2px}
+.patience-label{display:flex;justify-content:space-between;font-size:9px;color:#715944;margin-bottom:2px}
+.patience-track{height:10px;border:1px solid #6b5b48;background:#e8ddc9;padding:1px}
+.patience-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#55b64d,#b6d84b);transition:width .1s linear}
+.patience-track i.warn{background:linear-gradient(90deg,#e3a22e,#ffd24a)}
+.patience-track i.danger{background:linear-gradient(90deg,#c62e2e,#ff6a5e)}
+.cc-factory{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:6px;overflow:hidden;border:2px inset #c8b090;background:
+  linear-gradient(90deg,rgba(255,255,255,.35),transparent 16%,transparent 84%,rgba(255,255,255,.25)),
+  repeating-linear-gradient(90deg,#f6e3c6 0 26px,#efd7b5 26px 52px)}
+.factory-sign{flex:none;text-align:center;font:bold 13px "Trebuchet MS";letter-spacing:.14em;color:#8b3747;text-shadow:1px 1px 0 #fff;background:linear-gradient(180deg,#fff8e8,#f3d9a7);border:1px solid #b58b51;border-radius:20px 20px 5px 5px;padding:3px;margin:0 18%}
+.station-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:none}
+.station-node{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;padding:3px 2px;border:1px solid #b8a78e;background:#fff8ea;font-size:9px;color:#74614e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station-node b{font-size:14px;line-height:1}
+.station-node.is-active{background:#ffe58a;border-color:#9b6b14;color:#4f360c;box-shadow:0 0 0 2px rgba(255,210,70,.4);font-weight:bold}
+.station-node.is-done{background:#e5f3d6;border-color:#86a46b;color:#456234}
+.belt-zone{position:relative;flex:0 0 116px;overflow:hidden;border:2px inset #9e9588;background:linear-gradient(180deg,#d9e9f3 0 33%,#bcd2df 33%,#e8d2b5 34%,#e6cba8 100%)}
+.belt-zone::before{content:"";position:absolute;left:0;right:0;top:0;height:34%;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,255,255,.32) 18px 20px);opacity:.5}
+.belt{position:absolute;left:16px;right:16px;bottom:12px;height:42px;border:2px solid #57544f;border-radius:20px;background:
+  repeating-linear-gradient(90deg,#4f4b47 0 19px,#68635d 19px 22px,#3e3b38 22px 41px);
+  box-shadow:inset 0 5px 7px rgba(255,255,255,.16),inset 0 -7px 9px rgba(0,0,0,.35);animation:beltMove .8s linear infinite}
+@keyframes beltMove{to{background-position:41px 0}}
+.belt:after{content:"";position:absolute;left:8%;right:8%;top:17px;height:5px;border-radius:5px;background:repeating-linear-gradient(90deg,#f5d35d 0 15px,transparent 15px 30px);opacity:.45}
+#ccCake{position:absolute;left:8%;bottom:20px;width:126px;height:94px;margin-left:-63px;transition:left .55s cubic-bezier(.3,.8,.4,1),transform .35s,opacity .35s;z-index:2;filter:drop-shadow(0 5px 3px rgba(0,0,0,.18))}
+#ccCake.sent{left:105%!important;opacity:.1;transform:scale(.85)}
+#ccCake.bad{animation:cakeShake .4s}
+@keyframes cakeShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-2deg)}75%{transform:translateX(8px) rotate(2deg)}}
+.cake-svg{display:block;width:100%;height:100%}
+.cc-controls{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:auto;background:#fffaf0;border:1px solid #a58b68;padding:6px}
+.station-heading{display:flex;align-items:baseline;gap:8px;font-weight:bold;font-size:12px;color:#68421d}
+.station-heading span{font-weight:normal;font-size:9px;color:#977c5e}
+.option-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.option-group h4{width:58px;flex:none;margin:0;font-size:9px;text-transform:uppercase;color:#7c664f;letter-spacing:.04em}
+.option-list{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+.option-btn{display:inline-flex;align-items:center;gap:4px;min-height:25px;padding:2px 7px;border:1px solid #fff;border-right-color:#7b6b5a;border-bottom-color:#7b6b5a;background:linear-gradient(#fff,#e8dfd1);font-size:10px;cursor:pointer}
+.option-btn:hover{background:#fff6d8}
+.option-btn.is-selected{border-color:#7b5a15 #fff #fff #7b5a15;background:#ffe68a;box-shadow:inset 2px 2px 0 rgba(139,94,10,.15);font-weight:bold}
+.option-btn .swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.35);flex:none}
+.option-btn .shape-ico{font-size:15px;line-height:1;color:#8b5a2b}
+.cc-actions{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;border-top:1px solid #e0d4c2;padding-top:5px}
+.cc-actions .hint{font-size:9px;color:#8a7258;line-height:1.25}
+.result-overlay{position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:14px;background:rgba(42,18,58,.64)}
+.result-card{width:min(470px,96%);background:var(--face);border:3px solid var(--blue2);border-radius:9px 9px 2px 2px;box-shadow:0 18px 55px rgba(0,0,0,.5);overflow:hidden}
+.result-card .titlebar{height:28px;flex-basis:28px}
+.result-inner{padding:16px 18px;background:var(--face2);display:flex;gap:16px;align-items:center}
+.result-emoji{font-size:58px;line-height:1;flex:none;filter:drop-shadow(2px 3px 1px rgba(0,0,0,.22))}
+.result-inner h2{margin:0 0 4px;font:bold 19px "Trebuchet MS";color:#5b2179}
+.result-inner p{margin:3px 0;line-height:1.4}
+.result-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.result-stat{padding:4px 6px;background:#fff;border:1px solid #c3beb0;font-size:10px}
+.result-stat b{display:block;font-size:14px;color:#55226f}
+.result-actions{display:flex;justify-content:flex-end;gap:7px;padding:10px 14px;border-top:1px solid #c9c3b4;background:var(--face)}
+/* Purble Pairs */
+.pairs-body{background:linear-gradient(135deg,#f4e8fb,#e5cdf3 55%,#d7b8eb)}
+.pairs-side{width:176px;flex:none;display:flex;flex-direction:column;gap:7px;overflow:auto}
+.pairs-panel{background:#fffafd;border:2px inset #c4b4cd;padding:7px;font-size:10px;line-height:1.35;color:#554b5e}
+.pairs-panel h4{margin:0 0 5px;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#6a3b85;border-bottom:1px solid #d9c8e2;padding-bottom:3px}
+.diff-list{display:grid;gap:4px}
+.diff-btn{display:flex;justify-content:space-between;gap:6px;padding:4px 6px;border:1px solid #bca9c8;background:#fff;font-size:10px;cursor:pointer;text-align:left}
+.diff-btn:hover{background:#f9efff}
+.diff-btn.is-active{background:#7a3fa1;color:#fff;border-color:#54216f}
+.diff-btn small{opacity:.7}
+.legend{display:grid;gap:3px;font-size:9px}
+.legend span{display:flex;align-items:center;gap:5px}
+.pairs-board-wrap{position:relative;flex:1;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden;border:2px inset #b7a4c4;background:
+  radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),transparent 48%),
+  repeating-linear-gradient(45deg,rgba(109,43,147,.06) 0 12px,transparent 12px 24px),#efe2f7;padding:8px}
+.pairs-board{display:grid;grid-template-columns:repeat(var(--cols,5),var(--size,64px));grid-auto-rows:var(--size,64px);gap:5px;justify-content:center;align-content:center}
+.pair-card{position:relative;width:var(--size,64px);height:var(--size,64px);border:0;background:transparent;padding:0;perspective:600px;cursor:pointer;transition:opacity .3s,transform .3s}
+.pair-card.is-removed{opacity:0;transform:scale(.5);pointer-events:none}
+.pair-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .3s;border-radius:5px;box-shadow:1px 2px 4px rgba(56,22,73,.28)}
+.pair-card.is-open .pair-inner,.pair-card.is-matched .pair-inner{transform:rotateY(180deg)}
+.pair-card.is-matched .pair-inner{box-shadow:0 0 0 2px #f6cf4f,1px 2px 4px rgba(56,22,73,.28)}
+.pair-face{position:absolute;inset:0;border-radius:5px;overflow:hidden;backface-visibility:hidden;border:1px solid #4f2364}
+.pair-back{display:grid;place-items:center;background:
+  radial-gradient(circle at 50% 40%,rgba(255,255,255,.28),transparent 34%),
+  repeating-linear-gradient(45deg,#8f4ab0 0 8px,#7a379d 8px 16px);color:#f0d5ff;font:bold 26px Georgia,serif;text-shadow:2px 2px 0 #4e1c66}
+.pair-back::before{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.38);border-radius:3px}
+.pair-front{transform:rotateY(180deg);display:grid;place-items:center;background:linear-gradient(180deg,#fffef9,#e8ddf1)}
+.pair-front.char{background:linear-gradient(180deg,#fffef9 0%,#f0e4fa 100%)}
+.pair-front.special{background:linear-gradient(145deg,#fff5a6,#f2b72d)}
+.pair-front.shuffle{background:linear-gradient(145deg,#d9edff,#64a5e8)}
+.pair-front.clock{background:linear-gradient(145deg,#ffd8d6,#e86458)}
+.special-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;padding:2px;text-align:center;line-height:1.05}
+.special-face .special-icon{font-size:24px;line-height:1}
+.special-face small{font-size:7px;font-weight:bold;text-transform:uppercase;color:#5c3d09;letter-spacing:.02em}
+.avatar-svg{display:block;width:100%;height:100%}
+.pairs-overlay{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(41,16,58,.62)}
+.pairs-overlay .result-inner{display:block}
+.pairs-overlay .result-emoji{float:left;margin-right:14px}
+.pairs-footer{flex:none;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#6f5b7b;padding:0 2px}
+
+/* Purble Shop */
+.shop-body{background:linear-gradient(135deg,#f7eaff,#ead3f6 52%,#d8b8eb)}
+.shop-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.shop-stage{flex:1;min-height:0;display:flex;gap:9px;background:
+  radial-gradient(circle at 50% 35%,#fff7ff 0 16%,transparent 17%),
+  repeating-linear-gradient(90deg,rgba(94,34,120,.06) 0 18px,transparent 18px 36px),#f9f0ff;border:2px inset #b9a2c8;padding:8px;overflow:hidden}
+.secret-box{width:126px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:2px solid #6d3a87;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 6px,transparent 6px 13px),
+  linear-gradient(180deg,#a64fc6,#5d217c);color:#f4defd;padding:7px;text-align:center;box-shadow:inset 0 0 18px rgba(0,0,0,.25)}
+.secret-box h4{margin:0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#f5d8ff}
+.secret-figure{width:82px;height:105px;display:grid;place-items:center;border-radius:50% 50% 8px 8px;border:1px solid rgba(255,255,255,.35);background:rgba(31,7,43,.35);font:bold 48px Georgia,serif;color:rgba(255,255,255,.6);text-shadow:0 4px 0 rgba(0,0,0,.22)}
+.secret-box p{margin:0;font-size:8px;line-height:1.35;color:#e6c9f2}
+.shop-preview{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;overflow:hidden}
+.shop-preview::after{content:"";position:absolute;left:12%;right:12%;bottom:4px;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(77,32,95,.28),transparent 70%)}
+.shop-preview .person{width:min(190px,80%);height:min(235px,90%);position:relative;z-index:1;filter:drop-shadow(0 8px 4px rgba(61,23,75,.22))}
+.preview-label{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:2;background:#fff;border:1px solid #aa98b8;padding:2px 8px;font-size:9px;color:#5b2d73;white-space:nowrap}
+.shop-shelf{flex:none;background:#fffafd;border:2px inset #c7b5d1;padding:6px;overflow:auto}
+.shop-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.shop-slot{min-width:0}
+.shop-slot h4{margin:0 0 3px;font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:#6d3d85;text-align:center}
+.trait-list{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.trait-btn{display:flex;align-items:center;justify-content:center;gap:2px;min-width:32px;height:27px;padding:1px 3px;border:1px solid #fff;border-right-color:#80727f;border-bottom-color:#80727f;background:linear-gradient(#fff,#e9e2ec);cursor:pointer;font-size:8px;line-height:1}
+.trait-btn:hover{background:#fff4ce}
+.trait-btn.is-selected{background:#ffe177;border-color:#7d5b0d #fff #fff #7d5b0d;box-shadow:inset 1px 1px 0 rgba(120,82,4,.2);font-weight:bold}
+.trait-swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.34);background:var(--swatch,#a35);flex:none}
+.trait-btn .trait-name{display:none}
+.shop-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;background:#f3e5fa;border:1px solid #b9a4c7;padding:5px 7px;font-size:9px;color:#674a76}
+.shop-history{width:232px;flex:none;display:flex;flex-direction:column;gap:5px;background:#fffafd;border:2px inset #c4b3ce;padding:6px;overflow:hidden}
+.shop-history h4{margin:0;font-size:10px;text-transform:uppercase;color:#65377e;border-bottom:1px solid #d8c6e1;padding-bottom:3px}
+.shop-history-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px}
+.history-row{display:grid;grid-template-columns:19px 43px 1fr;gap:4px;align-items:center;background:#fff;border:1px solid #d3c4da;padding:3px}
+.history-row.latest{border-color:#d3a52d;background:#fff9d9;box-shadow:0 0 0 1px rgba(255,216,80,.45)}
+.history-num{font:bold 10px Tahoma;color:#755687;text-align:center}
+.history-avatar{width:40px;height:43px}
+.history-avatar svg{width:100%;height:100%}
+.clue-dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;max-width:55px}
+.clue-dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.28);display:grid;place-items:center;font:bold 8px Tahoma;color:#fff;flex:none}
+.clue-dot.green{background:#3f9c4a}
+.clue-dot.yellow{background:#e0b72a;color:#4f3c00}
+.clue-dot.red{background:#c74343}
+.clue-dot.red::after{content:"×";line-height:1}
+.shop-legend{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 4px;font-size:8px;color:#68556f;border-top:1px solid #d8c6e1;padding-top:4px}
+.shop-legend span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.empty-history{font-size:9px;color:#9c8ba7;text-align:center;padding:12px 4px;line-height:1.4}
+
+/* Ajustes responsivos */
+@media (max-width:760px){
+  .desktop-icons{display:none}
+  .xp-window{width:calc(100vw - 18px);top:9px;height:calc(100vh - 61px)}
+  .menu-grid{gap:7px}
+  .game-card{padding:6px}
+  .game-card h3{font-size:13px}
+  .game-card p{font-size:9px}
+  .card-art{min-height:60px}
+  .cc-ticket{width:165px}
+  .pairs-side{width:132px}
+  .pairs-panel{padding:5px}
+  .pairs-panel h4{font-size:9px}
+  .shop-history{width:170px}
+  .secret-box{width:96px}
+  .shop-preview .person{width:135px}
+  .trait-btn{min-width:25px;height:24px}
+}
+@media (max-height:620px){
+  .menu-banner{padding:5px 14px}
+  .menu-banner h1{font-size:26px}
+  .menu-banner p{font-size:10px}
+  .purble-face{width:48px;height:45px}
+  .purble-face::before{width:34px;height:14px;top:-11px;left:6px}
+  .game-card p{font-size:9px;line-height:1.25}
+  .card-art{min-height:56px}
+  .menu-grid{margin:7px 0 5px}
+  .cc-ticket{padding:6px}
+  .ticket-row{font-size:9px;padding:1px 0}
+  .cc-controls{padding:4px}
+  .option-btn{min-height:22px;font-size:9px}
+  .game-body{padding:6px;gap:6px}
+  .game-topbar{flex-basis:38px;padding:3px 7px}
+  .hud-box{padding:1px 5px;min-width:48px}
+  .shop-stage{padding:5px}
+  .shop-preview .person{height:190px}
+}
+</style>
+</head>
+<body>
+<div class="desktop">
+  <div class="desktop-icons" aria-hidden="true">
+    <div class="desktop-icon"><b>🖥️</b><span>Mi PC</span></div>
+    <div class="desktop-icon"><b>🎮</b><span>Purble Place</span></div>
+    <div class="desktop-icon"><b>🗑️</b><span>Papelera</span></div>
+  </div>
+
+  <section class="xp-window" id="appWindow" aria-label="Purble Place">
+    <div class="titlebar">
+      <div class="titlebar-left"><span class="pp-logo">P</span><span class="window-title" id="windowTitle">Purble Place - Seleccione un juego</span></div>
+      <div class="window-buttons">
+        <button class="win-btn" id="btnMinimize" type="button" aria-label="Minimizar">_</button>
+        <button class="win-btn" id="btnMaximize" type="button" aria-label="Maximizar">□</button>
+        <button class="win-btn close" id="btnClose" type="button" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+    <div class="menubar">
+      <button class="xp-btn" id="btnMute" type="button" aria-pressed="false">🔊 Sonido</button>
+      <span class="menubar-spacer"></span>
+      <span class="menubar-tip">Purble Place · 3 juegos clásicos</span>
+    </div>
+    <div class="window-content" id="windowContent">
+      <main class="screen menu-screen" id="screenMenu">
+        <div class="menu-banner">
+          <div class="purble-face" aria-hidden="true"><span class="face-eye"></span><span class="face-mouth"></span></div>
+          <div>
+            <h1>PURBLE PLACE</h1>
+            <p>Seleccione un juego y empiece la diversión.</p>
+          </div>
+        </div>
+        <div class="menu-grid">
+          <button class="game-card" type="button" data-launch="comfy">
+            <span class="card-art"><span class="big-icon">🎂</span></span>
+            <h3>Comfy Cakes</h3>
+            <p>Pastelería rápida y línea de montaje. Armá cada pedido con forma, masa, relleno, glaseado y decoración.</p>
+            <span class="card-best" id="bestComfy">Récord: $0</span>
+          </button>
+          <button class="game-card" type="button" data-launch="pairs">
+            <span class="card-art pairs"><span class="big-icon">🃏</span></span>
+            <h3>Purble Pairs</h3>
+            <p>Memoria, parejas y disfraces. Encontrá a los Purble iguales antes de quedarte sin movimientos.</p>
+            <span class="card-best" id="bestPairs">Récord: 0 pts</span>
+          </button>
+          <button class="game-card" type="button" data-launch="shop">
+            <span class="card-art shop"><span class="big-icon">🕵️</span></span>
+            <h3>Purble Shop</h3>
+            <p>Adiviná el look secreto. Probá sombrero, ojos, nariz y ropa, y usá las pistas para deducir la combinación.</p>
+            <span class="card-best" id="bestShop">Récord: 0 pts</span>
+          </button>
+        </div>
+        <div class="menu-footer">
+          <a href="../../index.html">‹ Volver a JUEGOS PRO</a>
+          <span class="sep"></span>
+          <span>Hacé clic en un juego para comenzar · Sonido sintetizado en vivo</span>
+        </div>
+      </main>
+
+      <section class="screen" id="screenComfy" hidden>
+        <div class="game-topbar">
+          <button class="xp-btn" type="button" data-menu>← Menú</button>
+          <div class="game-title">🎂 Comfy Cakes<small>Línea de montaje</small></div>
+          <div class="hud">
+            <div class="hud-box"><span>Nivel</span><b id="ccLevel">1</b></div>
+            <div class="hud-box"><span>Caja</span><b id="ccScore">$0</b></div>
+            <div class="hud-box hearts"><span>Errores</span><b id="ccLives">♥♥♥</b></div>
+          </div>
+        </div>
+        <div class="game-body cc-body">
+          <aside class="cc-ticket">
+            <div class="ticket-head"><span>Pedido <span id="ccOrderNo">#1</span></span><span>Comfy Cakes</span></div>
+            <div id="ccTicket"></div>
+            <div class="patience">
+              <div class="patience-label"><span>Paciencia de la estación</span><b id="ccPatienceText">10.0s</b></div>
+              <div class="patience-track"><i id="ccPatienceBar"></i></div>
+            </div>
+            <div class="ticket-note">Armá el pastel tal como lo pide el ticket. Tres pasteles rechazados y se termina el turno.</div>
+          </aside>
+          <div class="cc-factory">
+            <div class="factory-sign">COMFY CAKES · FÁBRICA DE PASTELES</div>
+            <div class="station-strip" id="ccStations"></div>
+            <div class="belt-zone">
+              <div class="belt"></div>
+              <div id="ccCake" aria-hidden="true"></div>
+            </div>
+            <div class="cc-controls" id="ccControls"></div>
+          </div>
+        </div>
+        <div class="result-overlay" id="ccResult" hidden>
+          <div class="result-card">
+            <div class="titlebar"><div class="titlebar-left"><span class="pp-logo">P</span><span class="window-title">Comfy Cakes - Fin del turno</span></div></div>
+            <div class="result-inner">
+              <div class="result-emoji" id="ccResultEmoji">🎂</div>
+              <div style="flex:1">
+                <h2 id="ccResultTitle">Turno terminado</h2>
+                <p id="ccResultText"></p>
+                <div class="result-stats">
+                  <div class="result-stat">Caja<b id="ccResultScore">$0</b></div>
+                  <div class="result-stat">Pedidos servidos<b id="ccResultServed">0</b></div>
+                  <div class="result-stat">Nivel alcanzado<b id="ccResultLevel">1</b></div>
+                  <div class="result-stat">Récord<b id="ccResultBest">$0</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="result-actions">
+              <button class="xp-btn" type="button" data-menu>Menú</button>
+              <button class="xp-btn primary" type="button" data-cc-restart>Otro turno</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="screen" id="screenPairs" hidden>
+        <div class="game-topbar">
+          <button class="xp-btn" type="button" data-menu>← Menú</button>
+          <div class="game-title">🃏 Purble Pairs<small>Memoria y disfraces</small></div>
+          <div class="hud">
+            <div class="hud-box"><span>Movimientos</span><b id="ppMoves">0</b></div>
+            <div class="hud-box"><span>Tiempo</span><b id="ppTime">0:00</b></div>
+            <div class="hud-box"><span>Puntos</span><b id="ppScore">0</b></div>
+          </div>
+        </div>
+        <div class="game-body pairs-body">
+          <aside class="pairs-side">
+            <div class="pairs-panel">
+              <h4>Dificultad</h4>
+              <div class="diff-list" id="pairsDiffs"></div>
+            </div>
+            <div class="pairs-panel" style="flex:1">
+              <h4>Cartas especiales</h4>
+              <div class="legend">
+                <span><b>🌟</b> Comodín: empareja la próxima carta</span>
+                <span><b>🔄</b> Mezcla: baraja las cartas ocultas</span>
+                <span><b>⏱️</b> Reloj: resta 10 segundos</span>
+                <span><b>💡</b> Las parejas exactas quedan descubiertas.</span>
+              </div>
+              <p style="margin:7px 0 0;color:#826d8f">Cada intento gasta un movimiento. Completá todas las parejas antes de quedarte sin movimientos o sin tiempo.</p>
+            </div>
+            <button class="xp-btn" type="button" id="pairsRestart">↻ Reiniciar tablero</button>
+          </aside>
+          <div class="pairs-board-wrap" id="pairsBoardWrap">
+            <div class="pairs-board" id="pairsBoard" aria-label="Tablero de memoria"></div>
+            <div class="pairs-overlay" id="pairsOverlay" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screenShop" hidden>
+        <div class="game-topbar">
+          <button class="xp-btn" type="button" data-menu>← Menú</button>
+          <div class="game-title">🕵️ Purble Shop<small>El look secreto</small></div>
+          <div class="hud">
+            <div class="hud-box"><span>Nivel</span><b id="shopLevel">1</b></div>
+            <div class="hud-box"><span>Intentos</span><b id="shopAttempts">10</b></div>
+            <div class="hud-box"><span>Puntos</span><b id="shopScore">0</b></div>
+          </div>
+        </div>
+        <div class="game-body shop-body">
+          <div class="shop-main">
+            <div class="shop-stage">
+              <div class="secret-box">
+                <h4>Look secreto</h4>
+                <div class="secret-figure" id="shopSecretFigure">?</div>
+                <p>El personaje está detrás de la cortina. Usá las pistas de la derecha para descubrirlo.</p>
+              </div>
+              <div class="shop-preview">
+                <div class="person" id="shopPreview"></div>
+                <span class="preview-label">Tu propuesta</span>
+              </div>
+            </div>
+            <div class="shop-shelf">
+              <div class="shop-slots" id="shopShelf"></div>
+              <div class="shop-controls">
+                <span>Elegí una opción de cada categoría y probá el look.</span>
+                <button class="xp-btn primary" type="button" id="shopTry">Probar combinación</button>
+              </div>
+            </div>
+          </div>
+          <aside class="shop-history">
+            <h4>Intentos y pistas</h4>
+            <div class="shop-history-list" id="shopHistory"></div>
+            <div class="shop-legend">
+              <span><i class="clue-dot green"></i> Exacto</span>
+              <span><i class="clue-dot yellow"></i> Otra categoría</span>
+              <span><i class="clue-dot red"></i> No existe</span>
+            </div>
+            <button class="xp-btn" type="button" id="shopReset" style="margin-top:2px">↻ Nuevo look</button>
+          </aside>
+        </div>
+        <div class="result-overlay" id="shopResult" hidden></div>
+      </section>
+    </div>
+  </section>
+
+  <div class="taskbar">
+    <button class="start-btn" type="button" id="startBtn"><span class="orb"></span>Inicio</button>
+    <button class="task-app" type="button" id="taskApp"><span class="pp-logo" style="width:16px;height:16px;font-size:10px">P</span> Purble Place</button>
+    <div class="tray"><span class="tiny">🔊</span><span id="taskClock">00:00</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="system-dialog" id="closeDialog" hidden>
+  <div class="dialog-window" role="dialog" aria-modal="true" aria-labelledby="closeTitle">
+    <div class="titlebar"><div class="titlebar-left"><span class="pp-logo">P</span><span class="window-title" id="closeTitle">Cerrar Purble Place</span></div><button class="win-btn close" type="button" data-close-dialog aria-label="Cancelar">×</button></div>
+    <div class="dialog-body">
+      <div class="dialog-icon">❓</div>
+      <p>¿Querés cerrar Purble Place y volver a la biblioteca de JUEGOS PRO?</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="xp-btn" type="button" data-close-dialog>Cancelar</button>
+      <button class="xp-btn primary" type="button" id="confirmClose">Sí, salir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   1. Utilidades, sonido y shell de Windows
+   ========================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const pad2 = (n) => String(n).padStart(2, '0');
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const rand = (n) => Math.floor(Math.random() * n);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = (arr) => {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = rand(i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+const readNum = (key, fallback = 0) => {
+  try {
+    const n = Number(localStorage.getItem(key));
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : fallback;
+  } catch (e) { return fallback; }
+};
+const writeNum = (key, value) => {
+  try { localStorage.setItem(key, String(Math.max(0, Math.floor(value)))); } catch (e) {}
+};
+const fmt = (n) => Math.round(n).toLocaleString('es-AR');
+const fmtTime = (sec) => `${Math.floor(Math.max(0, sec) / 60)}:${pad2(Math.floor(Math.max(0, sec) % 60))}`;
+
+/* Sonido sintetizado con Web Audio */
+const Sound = {
+  ctx: null, master: null,
+  muted: (() => { try { return localStorage.getItem('purble.muted') === '1'; } catch (e) { return false; } })(),
+  ensure() {
+    if (this.muted) return null;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.32;
+        this.master.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    } catch (e) { return null; }
+  },
+  tone(freq, dur = 0.1, type = 'sine', vol = 0.16, delay = 0, slide = null) {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(this.master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  },
+  noise(dur = 0.16, vol = 0.09, delay = 0) {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1250;
+    gain.gain.value = vol;
+    src.buffer = buf;
+    src.connect(filter).connect(gain).connect(this.master);
+    src.start(ctx.currentTime + delay);
+  },
+  click() { this.tone(760, 0.035, 'square', 0.055); },
+  flip() { this.tone(520, 0.05, 'sine', 0.09, 0, 760); },
+  match() { [660, 880, 1100].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.14, i * 0.07)); },
+  error() { this.tone(180, 0.24, 'sawtooth', 0.14, 0, 88); this.tone(120, 0.2, 'square', 0.08, 0.02); },
+  success() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.16, i * 0.08)); },
+  cash() { [880, 1175, 1320].forEach((f, i) => this.tone(f, 0.14, 'square', 0.09, i * 0.055)); },
+  lose() { [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.28, 'sawtooth', 0.12, i * 0.15)); },
+  shuffle() { for (let i = 0; i < 6; i++) this.noise(0.06, 0.05, i * 0.035); },
+  tick() { this.tone(1050, 0.025, 'square', 0.035); },
+  setMuted(v) {
+    this.muted = !!v;
+    try { localStorage.setItem('purble.muted', this.muted ? '1' : '0'); } catch (e) {}
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.32, this.ctx.currentTime, 0.015);
+    }
+    updateMuteButton();
+  },
+  toggle() { this.setMuted(!this.muted); if (!this.muted) { this.ensure(); this.click(); } }
+};
+document.addEventListener('pointerdown', () => Sound.ensure(), { once: true });
+
+const toastEl = $('#toast');
+let toastTimer = null;
+function toast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+function updateMuteButton() {
+  const b = $('#btnMute');
+  if (!b) return;
+  b.textContent = Sound.muted ? '🔇 Silencio' : '🔊 Sonido';
+  b.setAttribute('aria-pressed', Sound.muted ? 'true' : 'false');
+}
+$('#btnMute').addEventListener('click', () => Sound.toggle());
+updateMuteButton();
+
+function updateClock() {
+  const d = new Date();
+  $('#taskClock').textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+/* Ventana y navegación */
+const appWindow = $('#appWindow');
+const screens = { menu: $('#screenMenu'), comfy: $('#screenComfy'), pairs: $('#screenPairs'), shop: $('#screenShop') };
+const titles = {
+  menu: 'Purble Place - Seleccione un juego',
+  comfy: 'Purble Place - Comfy Cakes',
+  pairs: 'Purble Place - Purble Pairs',
+  shop: 'Purble Place - Purble Shop'
+};
+let activeScreen = 'menu';
+let minimized = false;
+
+function setMinimized(v) {
+  minimized = v;
+  appWindow.classList.toggle('minimized', v);
+  $('#taskApp').style.opacity = v ? '.8' : '1';
+}
+$('#btnMinimize').addEventListener('click', () => { Sound.click(); setMinimized(true); });
+$('#taskApp').addEventListener('click', () => { Sound.click(); if (minimized) setMinimized(false); });
+$('#btnMaximize').addEventListener('click', () => { Sound.click(); appWindow.classList.toggle('maximized'); });
+$('#btnClose').addEventListener('click', () => { Sound.click(); $('#closeDialog').hidden = false; });
+$('#startBtn').addEventListener('click', () => toast('Inicio de Windows simulado · Elegí un juego desde la ventana.'));
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close-dialog]')) $('#closeDialog').hidden = true;
+});
+$('#confirmClose').addEventListener('click', () => { window.location.href = '../../index.html'; });
+
+function showScreen(name) {
+  if (activeScreen === 'comfy' && name !== 'comfy') Comfy.stop();
+  if (activeScreen === 'pairs' && name !== 'pairs') Pairs.stop();
+  if (activeScreen === 'shop' && name !== 'shop') Shop.stop();
+  activeScreen = name;
+  Object.entries(screens).forEach(([key, el]) => { el.hidden = key !== name; });
+  $('#windowTitle').textContent = titles[name];
+  document.title = name === 'menu' ? 'Purble Place — Clásico' : `Purble Place — ${name === 'comfy' ? 'Comfy Cakes' : name === 'pairs' ? 'Purble Pairs' : 'Purble Shop'}`;
+  setMinimized(false);
+  if (name === 'menu') renderMenuBests();
+  if (name === 'comfy') Comfy.start();
+  if (name === 'pairs') Pairs.start(Pairs.lastDiff || 'easy');
+  if (name === 'shop') Shop.start(1, 0);
+}
+
+function renderMenuBests() {
+  $('#bestComfy').textContent = `Récord: $${fmt(readNum('purble.cakes.best'))}`;
+  $('#bestPairs').textContent = `Récord: ${fmt(readNum('purble.pairs.best'))} pts`;
+  $('#bestShop').textContent = `Récord: ${fmt(readNum('purble.shop.best'))} pts`;
+}
+
+document.addEventListener('click', (e) => {
+  const launch = e.target.closest('[data-launch]');
+  if (launch) { Sound.ensure(); Sound.click(); showScreen(launch.dataset.launch); return; }
+  if (e.target.closest('[data-menu]')) { Sound.click(); showScreen('menu'); return; }
+  if (e.target.closest('button')) Sound.ensure();
+});
+/* =========================================================
+   2. Comfy Cakes
+   ========================================================= */
+const CC = {
+  shapes: [
+    { id: 'round', name: 'Redondo', icon: '●' },
+    { id: 'square', name: 'Cuadrado', icon: '■' },
+    { id: 'heart', name: 'Corazón', icon: '♥' }
+  ],
+  batters: [
+    { id: 'vainilla', name: 'Vainilla', color: '#f0cb6d' },
+    { id: 'fresa', name: 'Fresa', color: '#ee9ab6' },
+    { id: 'chocolate', name: 'Chocolate', color: '#845339' }
+  ],
+  fillings: [
+    { id: 'none', name: 'Sin relleno', color: '#e6dcc8' },
+    { id: 'crema', name: 'Crema', color: '#fff0bd' },
+    { id: 'fresa', name: 'Fresa', color: '#ef8eaa' },
+    { id: 'chocolate', name: 'Chocolate', color: '#74452e' }
+  ],
+  frostings: [
+    { id: 'white', name: 'Blanco', color: '#fff8ea' },
+    { id: 'pink', name: 'Rosa', color: '#f59bc3' },
+    { id: 'green', name: 'Verde', color: '#98d77f' },
+    { id: 'yellow', name: 'Amarillo', color: '#f4cf51' }
+  ],
+  syrups: [
+    { id: 'none', name: 'Sin sirope' },
+    { id: 'diagonal', name: 'Diagonal' },
+    { id: 'horizontal', name: 'Horizontal' }
+  ],
+  toppers: [
+    { id: 'none', name: 'Sin adorno' },
+    { id: 'cherry', name: 'Cereza', icon: '🍒' },
+    { id: 'candle', name: 'Vela', icon: '🕯️' }
+  ],
+  stationNames: ['Bizcocho', 'Relleno', 'Glaseado', 'Decoración', 'Envío'],
+  stationIcons: ['🧁', '🍮', '🎨', '🍒', '📦']
+};
+const ccFind = (arr, id) => arr.find((x) => x.id === id) || arr[0];
+const ccFilling = (id) => ccFind(CC.fillings, id || 'none');
+const ccFrosting = (id) => ccFind(CC.frostings, id || 'white');
+const ccSyrup = (id) => ccFind(CC.syrups, id || 'none');
+const ccTopper = (id) => ccFind(CC.toppers, id || 'none');
+let ccClipSeq = 0;
+
+function ccShapePath(shape) {
+  if (shape === 'square') return 'M42 58 H158 V130 H42 Z';
+  if (shape === 'heart') return 'M100 132 C73 112 43 94 43 73 C43 56 55 46 70 46 C82 46 92 53 100 63 C108 53 118 46 130 46 C145 46 158 56 158 73 C158 94 128 112 100 132 Z';
+  return 'M43 88 Q43 60 71 60 H129 Q157 60 157 88 V108 Q157 132 131 132 H69 Q43 132 43 108 Z';
+}
+function ccCakeSVG(cake, compact = false) {
+  const shape = cake.shape || 'round';
+  const batter = (CC.batters.find((x) => x.id === cake.batter) || {}).color || '#d4c7b2';
+  const frost = ccFrosting(cake.frosting).color;
+  const filling = cake.filling && cake.filling !== 'none' ? ccFilling(cake.filling).color : null;
+  const id = `ccclip${++ccClipSeq}`;
+  const path = ccShapePath(shape);
+  const syrup = cake.syrup || 'none';
+  const top = cake.topper || 'none';
+  let syrupMarkup = '';
+  if (syrup === 'diagonal') {
+    syrupMarkup = `<g clip-path="url(#${id})" opacity=".85"><path d="M18 73 L58 113 M45 58 L92 105 M74 53 L121 100 M104 51 L151 98 M134 52 L181 99" stroke="#824b25" stroke-width="5" stroke-linecap="round"/></g>`;
+  } else if (syrup === 'horizontal') {
+    syrupMarkup = `<g clip-path="url(#${id})" opacity=".85"><path d="M30 79 H170 M30 92 H170 M30 105 H170" stroke="#824b25" stroke-width="5" stroke-linecap="round"/></g>`;
+  }
+  let topperMarkup = '';
+  if (top === 'cherry') {
+    topperMarkup = `<g><path d="M100 47 Q104 30 116 26" fill="none" stroke="#4c7d2a" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="54" r="12" fill="#cf3146" stroke="#8e1728" stroke-width="2"/><circle cx="96" cy="50" r="3.5" fill="#ff9fab" opacity=".8"/></g>`;
+  } else if (top === 'candle') {
+    topperMarkup = `<g><rect x="94" y="26" width="12" height="30" rx="2" fill="#e7e1ff" stroke="#7b6fa8"/><rect x="94" y="33" width="12" height="4" fill="#e15b74"/><path d="M100 12 C108 21 106 28 100 30 C94 28 92 21 100 12Z" fill="#ffc32e" stroke="#dd6d17"/></g>`;
+  }
+  const drip = `<g clip-path="url(#${id})" opacity=".8"><circle cx="58" cy="82" r="6" fill="${frost}"/><circle cx="84" cy="89" r="5" fill="${frost}"/><circle cx="121" cy="83" r="7" fill="${frost}"/><circle cx="145" cy="91" r="4" fill="${frost}"/></g>`;
+  return `<svg class="cake-svg" viewBox="0 0 200 150" aria-hidden="true">
+    <defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs>
+    <ellipse cx="100" cy="137" rx="${compact ? 58 : 66}" ry="8" fill="rgba(68,43,22,.2)"/>
+    <path d="${path}" fill="${batter}" stroke="rgba(82,51,25,.42)" stroke-width="2"/>
+    <g clip-path="url(#${id})">
+      <rect x="30" y="56" width="140" height="27" fill="${frost}"/>
+      <rect x="30" y="54" width="140" height="7" fill="#fff" opacity=".26"/>
+      ${filling ? `<rect x="30" y="91" width="140" height="12" fill="${filling}" opacity=".96"/>` : ''}
+    </g>
+    ${drip}${syrupMarkup}${topperMarkup}
+    <path d="${path}" fill="none" stroke="rgba(85,53,25,.22)" stroke-width="1.5"/>
+  </svg>`;
+}
+function ccTicketValue(field) {
+  const o = Comfy.order || {};
+  if (field === 'shape') return esc((ccFind(CC.shapes, o.shape) || {}).name || '—');
+  if (field === 'batter') { const x = ccFind(CC.batters, o.batter); return `<span class="chip"><span class="dot" style="background:${x.color}"></span>${esc(x.name)}</span>`; }
+  if (field === 'filling') { const x = ccFilling(o.filling); return `<span class="chip"><span class="dot" style="background:${x.color}"></span>${esc(x.name)}</span>`; }
+  if (field === 'frosting') { const x = ccFrosting(o.frosting); return `<span class="chip"><span class="dot" style="background:${x.color}"></span>${esc(x.name)}</span>`; }
+  if (field === 'syrup') return esc(ccSyrup(o.syrup).name);
+  if (field === 'topper') { const x = ccTopper(o.topper); return `${x.icon || ''} ${esc(x.name)}`; }
+  return '—';
+}
+function ccRenderTicket() {
+  const rows = [['Forma', 'shape'], ['Masa', 'batter'], ['Relleno', 'filling'], ['Glaseado', 'frosting'], ['Sirope', 'syrup'], ['Adorno', 'topper']];
+  $('#ccTicket').innerHTML = rows.map(([label, field]) => `<div class="ticket-row"><b>${label}</b><span>${ccTicketValue(field)}</span></div>`).join('');
+  $('#ccOrderNo').textContent = `#${Comfy.orderNo}`;
+  $('#ccLevel').textContent = Comfy.level;
+}
+function ccRenderStations() {
+  $('#ccStations').innerHTML = CC.stationNames.map((name, i) => `<div class="station-node ${i === Comfy.station ? 'is-active' : i < Comfy.station ? 'is-done' : ''}"><b>${CC.stationIcons[i]}</b><span>${name}</span></div>`).join('');
+}
+const Comfy = {
+  active: false, busy: false, timer: null, station: 0, remaining: 10,
+  orderNo: 0, order: null, cake: null, score: 0, errors: 0, level: 1, served: 0,
+  start() {
+    this.stop();
+    this.active = true; this.busy = false;
+    this.station = 0; this.remaining = 10;
+    this.orderNo = 0; this.score = 0; this.errors = 0; this.level = 1; this.served = 0;
+    $('#ccResult').hidden = true;
+    $('#ccCake').className = '';
+    this.updateLives();
+    this.newOrder();
+  },
+  stop() {
+    if (this.active && this.score > 0) {
+      writeNum('purble.cakes.best', Math.max(readNum('purble.cakes.best'), this.score));
+    }
+    this.active = false;
+    clearInterval(this.timer);
+    this.timer = null;
+  },
+  newOrder() {
+    if (!this.active) return;
+    this.orderNo += 1;
+    const lvl = this.level;
+    const maybe = (arr, chance = 0.8) => Math.random() < chance ? arr[rand(arr.length)] : arr[0];
+    this.order = {
+      shape: CC.shapes[rand(CC.shapes.length)].id,
+      batter: CC.batters[rand(CC.batters.length)].id,
+      filling: lvl >= 2 ? (Math.random() < 0.22 ? null : CC.fillings[1 + rand(CC.fillings.length - 1)].id) : null,
+      frosting: CC.frostings[rand(CC.frostings.length)].id,
+      syrup: lvl >= 3 ? (Math.random() < 0.25 ? null : ['diagonal', 'horizontal'][rand(2)]) : null,
+      topper: lvl >= 2 ? maybe([null, 'cherry', 'candle'], 0.85) : null
+    };
+    this.cake = { shape: null, batter: null, filling: null, frosting: null, syrup: null, topper: null };
+    this.station = 0; this.busy = false;
+    $('#ccCake').className = '';
+    this.renderAll();
+    this.startTimer();
+  },
+  renderAll() {
+    ccRenderTicket(); ccRenderStations(); this.renderCake(); this.renderControls(); this.updateLives();
+    $('#ccScore').textContent = `$${fmt(this.score)}`;
+  },
+  renderCake() {
+    $('#ccCake').innerHTML = ccCakeSVG(this.cake);
+    $('#ccCake').style.left = `${8 + this.station * 21.5}%`;
+  },
+  option(field, item, iconMode = false) {
+    const current = this.cake[field] == null ? 'none' : this.cake[field];
+    const selected = current === item.id;
+    let visual = '';
+    if (field === 'shape') visual = `<span class="shape-ico">${item.icon}</span>`;
+    else if (item.color) visual = `<span class="swatch" style="background:${item.color}"></span>`;
+    else if (item.icon) visual = `<span>${item.icon}</span>`;
+    return `<button type="button" class="option-btn ${selected ? 'is-selected' : ''}" data-field="${field}" data-value="${item.id}">${visual}<span>${esc(item.name)}</span></button>`;
+  },
+  group(title, field, items) {
+    return `<div class="option-group"><h4>${title}</h4><div class="option-list">${items.map((x) => this.option(field, x)).join('')}</div></div>`;
+  },
+  renderControls() {
+    const box = $('#ccControls');
+    const station = this.station;
+    let body = '';
+    if (station === 0) {
+      body = this.group('Forma', 'shape', CC.shapes) + this.group('Masa', 'batter', CC.batters);
+    } else if (station === 1) {
+      body = this.group('Relleno', 'filling', CC.fillings);
+    } else if (station === 2) {
+      body = this.group('Glaseado', 'frosting', CC.frostings);
+    } else if (station === 3) {
+      body = this.group('Sirope', 'syrup', CC.syrups) + this.group('Adorno', 'topper', CC.toppers);
+    } else {
+      body = `<div class="option-group"><h4>Listo</h4><div class="option-list" style="display:block;font-size:10px;color:#7a6249;line-height:1.4">Revisá el ticket y enviá el pastel a la caja. Si no coincide con el pedido, el cliente lo rechaza.</div></div>`;
+    }
+    const labels = ['Elegí forma y masa', 'Agregá o evitá el relleno', 'Aplicá el glaseado', 'Decorá el pastel', 'Enviá el pastel'];
+    const buttonLabel = station === 4 ? '📦 Enviar a caja' : 'Siguiente →';
+    box.innerHTML = `<div class="station-heading">${CC.stationIcons[station]} Estación ${station + 1}: ${CC.stationNames[station]}<span>${labels[station]}</span></div>
+      ${body}
+      <div class="cc-actions"><span class="hint">Mientras esperás, el ticket no cambia. La barra muestra cuánto aguanta la estación.</span><button class="xp-btn primary" type="button" id="ccNext">${buttonLabel}</button></div>`;
+  },
+  startTimer() {
+    clearInterval(this.timer);
+    if (!this.active) return;
+    this.remaining = 10;
+    this.tickBar();
+    this.timer = setInterval(() => {
+      if (!this.active || this.busy || document.hidden) return;
+      this.remaining -= 0.1;
+      if (this.remaining <= 0) {
+        this.remaining = 0;
+        this.tickBar();
+        if (this.station === 4) this.finish(false);
+        else this.advance();
+        return;
+      }
+      this.tickBar();
+    }, 100);
+  },
+  tickBar() {
+    const pct = clamp(this.remaining / 10, 0, 1);
+    const bar = $('#ccPatienceBar');
+    if (bar) {
+      bar.style.width = `${pct * 100}%`;
+      bar.className = pct < 0.25 ? 'danger' : pct < 0.55 ? 'warn' : '';
+    }
+    $('#ccPatienceText').textContent = `${this.remaining.toFixed(1)}s`;
+  },
+  advance() {
+    if (!this.active || this.busy || this.station >= 4) return;
+    this.station += 1;
+    Sound.tick();
+    this.renderAll();
+    this.startTimer();
+  },
+  finish(byPlayer) {
+    if (!this.active || this.busy) return;
+    this.busy = true;
+    clearInterval(this.timer);
+    this.timer = null;
+    const fields = ['shape', 'batter', 'filling', 'frosting', 'syrup', 'topper'];
+    const wrong = fields.filter((f) => (this.cake[f] ?? null) !== (this.order[f] ?? null));
+    if (wrong.length === 0) {
+      const gain = 80 + this.level * 25 + Math.round(this.remaining * 3);
+      this.score += gain;
+      this.served += 1;
+      this.level = 1 + Math.floor(this.served / 2);
+      writeNum('purble.cakes.best', Math.max(readNum('purble.cakes.best'), this.score));
+      $('#ccScore').textContent = `$${fmt(this.score)}`;
+      $('#ccCake').classList.add('sent');
+      Sound.cash();
+      toast(`¡Pedido perfecto! +$${fmt(gain)}`);
+      setTimeout(() => {
+        if (!this.active) return;
+        this.busy = false;
+        this.newOrder();
+      }, 700);
+    } else {
+      this.errors += 1;
+      this.updateLives();
+      $('#ccCake').classList.add('bad');
+      Sound.error();
+      const names = wrong.map((f) => ({shape:'forma', batter:'masa', filling:'relleno', frosting:'glaseado', syrup:'sirope', topper:'adorno'}[f]));
+      toast(`Pedido rechazado: revisá ${names.join(', ')}.`);
+      setTimeout(() => {
+        if (!this.active) return;
+        if (this.errors >= 3) { this.end(); return; }
+        this.busy = false;
+        this.newOrder();
+      }, 1100);
+    }
+  },
+  updateLives() {
+    $('#ccLives').textContent = '♥'.repeat(Math.max(0, 3 - this.errors)) + '♡'.repeat(this.errors);
+  },
+  end() {
+    this.stop();
+    const best = Math.max(readNum('purble.cakes.best'), this.score);
+    writeNum('purble.cakes.best', best);
+    $('#ccResultTitle').textContent = 'Se acabó el turno';
+    $('#ccResultText').textContent = 'Tres pedidos rechazados. La fábrica cierra por hoy… ¡pero podés intentarlo otra vez!';
+    $('#ccResultEmoji').textContent = '😵‍💫';
+    $('#ccResultScore').textContent = `$${fmt(this.score)}`;
+    $('#ccResultServed').textContent = this.served;
+    $('#ccResultLevel').textContent = this.level;
+    $('#ccResultBest').textContent = `$${fmt(best)}`;
+    $('#ccResult').hidden = false;
+    Sound.lose();
+  },
+  pick(field, value) {
+    if (!this.active || this.busy) return;
+    const raw = value === 'none' ? null : value;
+    this.cake[field] = raw;
+    this.renderCake();
+    this.renderControls();
+    Sound.flip();
+  },
+  next() {
+    if (!this.active || this.busy) return;
+    if (this.station === 4) this.finish(true);
+    else this.advance();
+  }
+};
+
+$('#screenComfy').addEventListener('click', (e) => {
+  const opt = e.target.closest('[data-field]');
+  if (opt) { Comfy.pick(opt.dataset.field, opt.dataset.value); return; }
+  if (e.target.closest('#ccNext')) { Comfy.next(); return; }
+  if (e.target.closest('[data-cc-restart]')) { Sound.click(); Comfy.start(); }
+});
+/* =========================================================
+   3. Purble Pairs
+   ========================================================= */
+const PAIR_CONFIGS = {
+  easy: { label: 'Fácil', cols: 5, rows: 5, pairs: 11, moves: 28, time: 120, specials: ['shuffle', 'clock', 'wild'], bonus: 400 },
+  medium: { label: 'Medio', cols: 6, rows: 6, pairs: 16, moves: 42, time: 165, specials: ['shuffle', 'clock', 'wild', 'clock'], bonus: 650 },
+  hard: { label: 'Difícil', cols: 7, rows: 6, pairs: 18, moves: 48, time: 195, specials: ['shuffle', 'clock', 'wild', 'shuffle', 'clock', 'clock'], bonus: 900 }
+};
+const SPECIALS = {
+  wild: { icon: '🌟', label: 'Comodín', title: 'Comodín: empareja la próxima carta' },
+  shuffle: { icon: '🔄', label: 'Mezcla', title: 'Mezcla: baraja las cartas ocultas' },
+  clock: { icon: '⏱️', label: 'Reloj', title: 'Reloj: resta 10 segundos' }
+};
+const HAT_COLORS = ['#c73b48', '#356bce', '#d9a821', '#369a58', '#8046a8'];
+const SKIN_COLORS = ['#b864cb', '#a95bd0', '#c777db', '#9d51c2', '#c16ad0'];
+
+function avatarSVG(ch) {
+  const hc = HAT_COLORS[ch.hat % HAT_COLORS.length];
+  const skin = SKIN_COLORS[ch.face % SKIN_COLORS.length];
+  const shirt = HAT_COLORS[ch.shirt % HAT_COLORS.length];
+  let hat = '';
+  if (ch.hat === 0) hat = `<rect x="36" y="10" width="28" height="23" rx="2" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/><rect x="29" y="30" width="42" height="7" rx="3" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/>`;
+  else if (ch.hat === 1) hat = `<path d="M29 31 Q30 14 50 13 Q70 14 71 31Z" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/><path d="M65 29 Q80 30 82 37 L55 36Z" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/>`;
+  else if (ch.hat === 2) hat = `<path d="M31 27 L37 9 L46 20 L50 5 L54 20 L63 9 L69 27Z" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/>`;
+  else if (ch.hat === 3) hat = `<path d="M30 29 Q31 10 50 9 Q69 10 70 29Z" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/><circle cx="50" cy="8" r="6" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/>`;
+  else hat = `<ellipse cx="33" cy="25" rx="13" ry="9" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5" transform="rotate(-25 33 25)"/><ellipse cx="67" cy="25" rx="13" ry="9" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5" transform="rotate(25 67 25)"/><circle cx="50" cy="25" r="7" fill="${hc}" stroke="#3f1d4c" stroke-width="1.5"/>`;
+  let eyes = '';
+  if (ch.eyes === 0) eyes = `<circle cx="41" cy="40" r="7" fill="#fff"/><circle cx="59" cy="40" r="7" fill="#fff"/><circle cx="42" cy="41" r="3.2" fill="#2b1630"/><circle cx="58" cy="41" r="3.2" fill="#2b1630"/>`;
+  else if (ch.eyes === 1) eyes = `<circle cx="40" cy="40" r="8" fill="none" stroke="${hc}" stroke-width="3"/><circle cx="60" cy="40" r="8" fill="none" stroke="${hc}" stroke-width="3"/><path d="M48 40 H52" stroke="${hc}" stroke-width="2"/>`;
+  else if (ch.eyes === 2) eyes = `<rect x="33" y="34" width="15" height="10" rx="3" fill="#24162b"/><rect x="52" y="34" width="15" height="10" rx="3" fill="#24162b"/><path d="M48 38 H52" stroke="#24162b" stroke-width="2"/>`;
+  else if (ch.eyes === 3) eyes = `<circle cx="41" cy="40" r="6" fill="#fff"/><circle cx="42" cy="41" r="3" fill="#2b1630"/><path d="M55 40 Q60 36 65 40" fill="none" stroke="#2b1630" stroke-width="3" stroke-linecap="round"/>`;
+  else eyes = `<path d="M34 40 L38 33 L42 40 L38 47Z" fill="#f5c62d"/><path d="M58 40 L62 33 L66 40 L62 47Z" fill="#f5c62d"/>`;
+  let nose = '';
+  if (ch.nose === 0) nose = `<ellipse cx="50" cy="50" rx="4.5" ry="4" fill="#86449f" stroke="#5e2876"/>`;
+  else if (ch.nose === 1) nose = `<ellipse cx="50" cy="52" rx="3.5" ry="8" fill="#86449f" stroke="#5e2876"/>`;
+  else if (ch.nose === 2) nose = `<circle cx="50" cy="51" r="6" fill="#9650af" stroke="#5e2876"/><circle cx="48" cy="49" r="1.7" fill="#d9a5e7"/>`;
+  else if (ch.nose === 3) nose = `<path d="M37 50 Q50 42 63 50 Q55 55 50 53 Q45 55 37 50Z" fill="#572168"/>`;
+  else nose = `<path d="M50 44 L56 54 H44Z" fill="#86449f" stroke="#5e2876"/>`;
+  const mouth = ch.eyes === 3 ? `<path d="M43 61 Q50 65 57 61" fill="none" stroke="#4b174f" stroke-width="2.5" stroke-linecap="round"/>` : `<path d="M43 59 Q50 66 57 59" fill="none" stroke="#4b174f" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<svg class="avatar-svg" viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="23" y="69" width="54" height="26" rx="12" fill="${shirt}" stroke="#3d1b48" stroke-width="2"/>
+    <path d="M34 72 Q50 84 66 72" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="4"/>
+    <circle cx="25" cy="43" r="8" fill="${skin}" stroke="#592567" stroke-width="1.5"/>
+    <circle cx="75" cy="43" r="8" fill="${skin}" stroke="#592567" stroke-width="1.5"/>
+    <ellipse cx="50" cy="44" rx="29" ry="28" fill="${skin}" stroke="#592567" stroke-width="2"/>
+    <ellipse cx="38" cy="34" rx="7" ry="4" fill="rgba(255,255,255,.22)"/>
+    ${hat}${eyes}${nose}${mouth}
+  </svg>`;
+}
+function pairBuildBoard(cfg) {
+  const board = [];
+  const seen = new Set();
+  let guard = 0;
+  for (let i = 0; i < cfg.pairs; i++) {
+    let ch, key;
+    do {
+      ch = { hat: rand(5), eyes: rand(5), nose: rand(5), shirt: rand(5), face: rand(5) };
+      key = [ch.hat, ch.eyes, ch.nose, ch.shirt, ch.face].join('-');
+      guard++;
+    } while (seen.has(key) && guard < 2000);
+    seen.add(key);
+    board.push({ kind: 'char', matchId: i, ch: { ...ch } });
+    board.push({ kind: 'char', matchId: i, ch: { ...ch } });
+  }
+  cfg.specials.forEach((sp) => board.push({ kind: 'special', special: sp }));
+  return shuffle(board);
+}
+const Pairs = {
+  active: false, lastDiff: 'easy', cfg: null, board: [], open: [], matched: new Set(),
+  lock: false, moves: 0, time: 0, score: 0, combo: 0, wild: false, pairsLeft: 0,
+  timer: null, cardEls: [],
+  start(diff = 'easy') {
+    this.stop();
+    this.lastDiff = diff in PAIR_CONFIGS ? diff : 'easy';
+    this.cfg = PAIR_CONFIGS[this.lastDiff];
+    this.active = true; this.open = []; this.matched = new Set(); this.lock = false;
+    this.moves = this.cfg.moves; this.time = this.cfg.time; this.score = 0; this.combo = 0;
+    this.wild = false; this.pairsLeft = this.cfg.pairs;
+    $('#pairsOverlay').hidden = true;
+    this.renderDiffs();
+    this.board = pairBuildBoard(this.cfg);
+    this.renderBoard();
+    this.updateHud();
+    this.startClock();
+  },
+  stop() { this.active = false; clearInterval(this.timer); this.timer = null; },
+  renderDiffs() {
+    $('#pairsDiffs').innerHTML = Object.entries(PAIR_CONFIGS).map(([key, c]) => `<button type="button" class="diff-btn ${key === this.lastDiff ? 'is-active' : ''}" data-pairs-diff="${key}"><span>${c.label}</span><small>${c.cols}×${c.rows}</small></button>`).join('');
+  },
+  renderBoard() {
+    const cfg = this.cfg;
+    const board = $('#pairsBoard');
+    board.style.setProperty('--cols', cfg.cols);
+    board.innerHTML = this.board.map((card, i) => {
+      const open = this.open.includes(i) || this.matched.has(i);
+      const isSpecial = card.kind === 'special';
+      const removed = isSpecial && this.matched.has(i);
+      const front = isSpecial
+        ? `<span class="pair-face pair-front special ${card.special}"><span class="special-face"><span class="special-icon">${SPECIALS[card.special].icon}</span><small>${SPECIALS[card.special].label}</small></span></span>`
+        : `<span class="pair-face pair-front char">${avatarSVG(card.ch)}</span>`;
+      return `<button type="button" class="pair-card ${open ? 'is-open' : ''} ${this.matched.has(i) ? 'is-matched' : ''} ${removed ? 'is-removed' : ''}" data-card="${i}" aria-label="${isSpecial ? SPECIALS[card.special].label : 'Carta de Purble'}"><span class="pair-inner"><span class="pair-face pair-back">P</span>${front}</span></button>`;
+    }).join('');
+    this.cardEls = $$('.pair-card', board);
+    requestAnimationFrame(() => this.fitBoard());
+  },
+  fitBoard() {
+    if (!this.active || !this.cfg) return;
+    const wrap = $('#pairsBoardWrap');
+    const board = $('#pairsBoard');
+    const cfg = this.cfg;
+    const gap = 5;
+    const availW = Math.max(120, wrap.clientWidth - 22);
+    const availH = Math.max(120, wrap.clientHeight - 22);
+    const size = Math.max(28, Math.min(86, Math.floor(Math.min((availW - gap * (cfg.cols - 1)) / cfg.cols, (availH - gap * (cfg.rows - 1)) / cfg.rows))));
+    board.style.setProperty('--size', `${size}px`);
+    board.style.width = `${size * cfg.cols + gap * (cfg.cols - 1)}px`;
+    board.style.height = `${size * cfg.rows + gap * (cfg.rows - 1)}px`;
+  },
+  updateHud() {
+    $('#ppMoves').textContent = this.moves;
+    $('#ppTime').textContent = fmtTime(this.time);
+    $('#ppScore').textContent = fmt(this.score);
+  },
+  startClock() {
+    clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      if (!this.active || document.hidden) return;
+      this.time -= 0.1;
+      if (this.time <= 0) { this.time = 0; this.updateHud(); this.end(false, 'Se acabó el tiempo.'); return; }
+      this.updateHud();
+    }, 100);
+  },
+  flip(i) {
+    const el = this.cardEls[i];
+    if (el) el.classList.add('is-open');
+    Sound.flip();
+  },
+  click(i) {
+    if (!this.active || this.lock || this.matched.has(i)) return;
+    if (this.open.includes(i)) return;
+    const card = this.board[i];
+    if (!card) return;
+    if (this.wild && card.kind === 'char') { this.useWild(i); return; }
+    if (this.open.length === 0) {
+      if (card.kind === 'special') { this.activateSpecial(i); return; }
+      this.open = [i]; this.flip(i); return;
+    }
+    const a = this.open[0];
+    if (i === a) return;
+    if (card.kind === 'special') {
+      this.lock = true; this.flip(i);
+      setTimeout(() => {
+        this.cardEls[a]?.classList.remove('is-open');
+        this.cardEls[i]?.classList.remove('is-open');
+        this.open = []; this.lock = false;
+        this.activateSpecial(i);
+      }, 500);
+      return;
+    }
+    this.flip(i);
+    this.open = [a, i];
+    this.lock = true;
+    setTimeout(() => {
+      if (!this.active) return;
+      if (this.board[a].kind === 'char' && this.board[i].kind === 'char' && this.board[a].matchId === this.board[i].matchId) {
+        this.resolveMatch(a, i);
+      } else {
+        this.resolveMismatch(a, i);
+      }
+    }, 520);
+  },
+  resolveMatch(a, b, silent = false) {
+    this.matched.add(a); this.matched.add(b);
+    this.cardEls[a]?.classList.add('is-open', 'is-matched');
+    this.cardEls[b]?.classList.add('is-open', 'is-matched');
+    this.pairsLeft -= 1;
+    this.combo += 1;
+    const gain = 100 + this.combo * 25;
+    this.score += gain;
+    this.open = []; this.lock = false;
+    this.updateHud();
+    if (!silent) Sound.match();
+    if (this.pairsLeft <= 0) this.end(true, '¡Todas las parejas encontradas!');
+  },
+  resolveMismatch(a, b) {
+    this.moves -= 1;
+    this.combo = 0;
+    this.updateHud();
+    Sound.error();
+    setTimeout(() => {
+      this.cardEls[a]?.classList.remove('is-open');
+      this.cardEls[b]?.classList.remove('is-open');
+      this.open = []; this.lock = false;
+      if (this.active && this.moves <= 0) this.end(false, 'No quedan movimientos.');
+    }, 820);
+  },
+  useWild(i) {
+    const matchId = this.board[i].matchId;
+    const partner = this.board.findIndex((c, j) => j !== i && c.kind === 'char' && c.matchId === matchId && !this.matched.has(j));
+    this.wild = false;
+    if (partner < 0) { this.open = [i]; this.flip(i); return; }
+    this.lock = true;
+    this.flip(i);
+    this.cardEls[partner]?.classList.add('is-open');
+    setTimeout(() => { if (this.active) this.resolveMatch(i, partner); }, 450);
+  },
+  activateSpecial(i) {
+    const sp = this.board[i].special;
+    this.matched.add(i);
+    const el = this.cardEls[i];
+    el?.classList.add('is-open');
+    Sound[sp === 'wild' ? 'match' : sp === 'clock' ? 'error' : 'shuffle']();
+    toast(SPECIALS[sp].title);
+    setTimeout(() => {
+      el?.classList.add('is-removed');
+      this.open = []; this.lock = false;
+      if (!this.active) return;
+      if (sp === 'shuffle') {
+        this.doShuffle();
+      } else if (sp === 'clock') {
+        this.time = Math.max(0, this.time - 10);
+        this.updateHud();
+        if (this.time <= 0) this.end(false, 'El reloj llegó a cero.');
+      } else {
+        this.wild = true;
+        toast('Comodín activo: elegí una carta de Purble.');
+      }
+    }, 480);
+  },
+  doShuffle() {
+    const free = [];
+    this.board.forEach((card, i) => { if (!this.matched.has(i) && !this.open.includes(i)) free.push(i); });
+    const values = free.map((i) => this.board[i]);
+    shuffle(values);
+    free.forEach((idx, j) => { this.board[idx] = values[j]; });
+    this.open = []; this.lock = false;
+    this.renderBoard();
+    toast('El tablero se mezcló.');
+  },
+  end(win, reason) {
+    if (!this.active) return;
+    this.stop();
+    const cfg = this.cfg;
+    let bonus = 0;
+    if (win) {
+      bonus = this.moves * 25 + Math.floor(this.time) * 5 + cfg.bonus;
+      this.score += bonus;
+    }
+    const best = Math.max(readNum('purble.pairs.best'), this.score);
+    writeNum('purble.pairs.best', best);
+    this.updateHud();
+    const overlay = $('#pairsOverlay');
+    overlay.hidden = false;
+    overlay.innerHTML = `<div class="result-card">
+      <div class="titlebar"><div class="titlebar-left"><span class="pp-logo">P</span><span class="window-title">Purble Pairs - ${win ? '¡Nivel completado!' : 'Fin del juego'}</span></div></div>
+      <div class="result-inner">
+        <div class="result-emoji">${win ? '🎉' : '😿'}</div>
+        <div style="flex:1"><h2>${win ? '¡Parejas completas!' : 'Se terminó la partida'}</h2>
+          <p>${esc(reason)}</p>
+          <div class="result-stats">
+            <div class="result-stat">Puntos<b>${fmt(this.score - (win ? bonus : 0))}</b></div>
+            <div class="result-stat">Bonus${win ? `<b>+${fmt(bonus)}</b>` : '<b>—</b>'}</div>
+            <div class="result-stat">Puntaje final<b>${fmt(this.score)}</b></div>
+            <div class="result-stat">Récord<b>${fmt(best)}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="result-actions"><button class="xp-btn" type="button" data-menu>Menú</button><button class="xp-btn primary" type="button" data-pairs-again>Jugar otra vez</button></div>
+    </div>`;
+    if (win) Sound.success(); else Sound.lose();
+  }
+};
+
+$('#pairsDiffs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pairs-diff]');
+  if (b) { Sound.click(); Pairs.start(b.dataset.pairsDiff); }
+});
+$('#pairsRestart').addEventListener('click', () => { Sound.click(); Pairs.start(Pairs.lastDiff); });
+$('#pairsBoard').addEventListener('click', (e) => {
+  const card = e.target.closest('[data-card]');
+  if (card) Pairs.click(Number(card.dataset.card));
+});
+$('#pairsOverlay').addEventListener('click', (e) => {
+  if (e.target.closest('[data-pairs-again]')) { Sound.click(); Pairs.start(Pairs.lastDiff); }
+});
+window.addEventListener('resize', () => { if (activeScreen === 'pairs' && Pairs.active) Pairs.fitBoard(); });
+/* =========================================================
+   4. Purble Shop
+   ========================================================= */
+const SHOP_TOKENS = [
+  { name: 'Rubí', color: '#d43b48', light: '#ff9aa2' },
+  { name: 'Zafiro', color: '#326bce', light: '#9fc2ff' },
+  { name: 'Limón', color: '#e3b623', light: '#fff08a' },
+  { name: 'Menta', color: '#35a35b', light: '#a4ecc0' },
+  { name: 'Uva', color: '#8246a8', light: '#d4a9ee' }
+];
+const SHOP_SLOTS = ['Sombrero', 'Ojos', 'Nariz', 'Ropa'];
+const SHOP_STYLES = [
+  ['Sombrero de copa', 'Gorra', 'Corona', 'Gorro', 'Moño'],
+  ['Lentes redondos', 'Lentes de sol', 'Ojos estrella', 'Guiño', 'Monóculo'],
+  ['Nariz redonda', 'Nariz larga', 'Nariz bulbosa', 'Bigote', 'Nariz puntiaguda'],
+  ['Camisa', 'Saco', 'Chaleco', 'Buzo', 'Capa']
+];
+function shopHat(token) {
+  const c = SHOP_TOKENS[token].color, d = '#4b2157';
+  if (token === 0) return `<rect x="59" y="24" width="42" height="34" rx="2" fill="${c}" stroke="${d}" stroke-width="2"/><rect x="50" y="55" width="60" height="9" rx="4" fill="${c}" stroke="${d}" stroke-width="2"/><rect x="59" y="38" width="42" height="5" fill="rgba(255,255,255,.28)"/>`;
+  if (token === 1) return `<path d="M49 51 Q50 22 80 21 Q110 22 111 51Z" fill="${c}" stroke="${d}" stroke-width="2"/><path d="M103 48 Q127 45 131 60 L98 58Z" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="80" cy="22" r="4" fill="${SHOP_TOKENS[token].light}"/>`;
+  if (token === 2) return `<path d="M51 48 L60 17 L71 37 L80 12 L89 37 L100 17 L109 48Z" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="80" cy="14" r="4" fill="${SHOP_TOKENS[token].light}"/>`;
+  if (token === 3) return `<path d="M50 49 Q51 20 80 19 Q109 20 110 49Z" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="80" cy="16" r="8" fill="${SHOP_TOKENS[token].light}" stroke="${d}" stroke-width="2"/><path d="M50 45 H110" stroke="rgba(255,255,255,.3)" stroke-width="4"/>`;
+  return `<ellipse cx="55" cy="43" rx="21" ry="13" fill="${c}" stroke="${d}" stroke-width="2" transform="rotate(-24 55 43)"/><ellipse cx="105" cy="43" rx="21" ry="13" fill="${c}" stroke="${d}" stroke-width="2" transform="rotate(24 105 43)"/><circle cx="80" cy="43" r="11" fill="${c}" stroke="${d}" stroke-width="2"/>`;
+}
+function shopEyes(token) {
+  const c = SHOP_TOKENS[token].color, d = '#3e1c48';
+  if (token === 0) return `<circle cx="65" cy="70" r="12" fill="#fff" stroke="${c}" stroke-width="4"/><circle cx="95" cy="70" r="12" fill="#fff" stroke="${c}" stroke-width="4"/><path d="M77 70 H83" stroke="${c}" stroke-width="3"/><circle cx="67" cy="71" r="4.8" fill="${d}"/><circle cx="93" cy="71" r="4.8" fill="${d}"/>`;
+  if (token === 1) return `<rect x="51" y="62" width="28" height="15" rx="5" fill="#211b2b" stroke="${c}" stroke-width="3"/><rect x="81" y="62" width="28" height="15" rx="5" fill="#211b2b" stroke="${c}" stroke-width="3"/><path d="M79 68 H81" stroke="${c}" stroke-width="3"/><path d="M58 66 L66 72" stroke="#fff" stroke-width="2" opacity=".4"/>`;
+  if (token === 2) return `<path d="M65 60 L69 68 L78 69 L71 74 L73 83 L65 78 L57 83 L59 74 L52 69 L61 68Z" fill="${c}" stroke="${d}" stroke-width="1.5"/><path d="M95 60 L99 68 L108 69 L101 74 L103 83 L95 78 L87 83 L89 74 L82 69 L91 68Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`;
+  if (token === 3) return `<circle cx="65" cy="70" r="10" fill="#fff" stroke="${c}" stroke-width="3"/><circle cx="66" cy="71" r="4" fill="${d}"/><path d="M84 71 Q94 63 104 71" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+  return `<circle cx="65" cy="70" r="12" fill="#fff" stroke="${c}" stroke-width="4"/><circle cx="66" cy="71" r="5" fill="${d}"/><circle cx="95" cy="70" r="7" fill="#fff" stroke="${c}" stroke-width="2"/><circle cx="96" cy="70" r="2.5" fill="${d}"/><path d="M102 76 Q112 84 107 96" fill="none" stroke="${c}" stroke-width="2"/>`;
+}
+function shopNose(token) {
+  const c = SHOP_TOKENS[token].color, d = '#4d2358';
+  if (token === 0) return `<ellipse cx="80" cy="89" rx="8" ry="7" fill="${c}" stroke="${d}" stroke-width="1.5"/>`;
+  if (token === 1) return `<ellipse cx="80" cy="92" rx="6" ry="14" fill="${c}" stroke="${d}" stroke-width="1.5"/>`;
+  if (token === 2) return `<circle cx="80" cy="91" r="10" fill="${c}" stroke="${d}" stroke-width="1.5"/><circle cx="77" cy="88" r="3" fill="${SHOP_TOKENS[token].light}"/>`;
+  if (token === 3) return `<path d="M56 90 Q80 75 104 90 Q92 99 80 95 Q68 99 56 90Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`;
+  return `<path d="M80 80 L90 96 H70Z" fill="${c}" stroke="${d}" stroke-width="1.5"/>`;
+}
+function shopAvatar(tokens, small = false) {
+  const shirt = SHOP_TOKENS[tokens[3]];
+  const pattern = tokens[3] % 3;
+  let shirtDetail = '';
+  if (pattern === 1) shirtDetail = `<path d="M44 139 H116 M44 153 H116" stroke="rgba(255,255,255,.3)" stroke-width="4"/>`;
+  if (pattern === 2) shirtDetail = `<circle cx="80" cy="148" r="8" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="3"/>`;
+  return `<svg class="avatar-svg" viewBox="0 0 160 205" aria-hidden="true">
+    <ellipse cx="80" cy="198" rx="48" ry="6" fill="rgba(70,30,85,.2)"/>
+    <rect x="43" y="123" width="74" height="68" rx="23" fill="${shirt.color}" stroke="#41204c" stroke-width="2"/>
+    ${shirtDetail}
+    <path d="M62 128 Q80 145 98 128" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="5"/>
+    <circle cx="44" cy="89" r="12" fill="#b967ca" stroke="#5b2669" stroke-width="2"/>
+    <circle cx="116" cy="89" r="12" fill="#b967ca" stroke="#5b2669" stroke-width="2"/>
+    <ellipse cx="80" cy="88" rx="46" ry="43" fill="#bb69cd" stroke="#5b2669" stroke-width="2.5"/>
+    <ellipse cx="64" cy="68" rx="13" ry="7" fill="rgba(255,255,255,.2)"/>
+    ${shopHat(tokens[0])}
+    ${shopEyes(tokens[1])}
+    ${shopNose(tokens[2])}
+    <path d="M67 105 Q80 116 93 105" fill="none" stroke="#4f1854" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="49" cy="99" r="7" fill="rgba(241,110,165,.28)"/>
+    <circle cx="111" cy="99" r="7" fill="rgba(241,110,165,.28)"/>
+  </svg>`;
+}
+const Shop = {
+  active: false, level: 1, attemptsTotal: 10, guess: [0, 0, 0, 0], secret: [0, 0, 0, 0],
+  history: [], totalScore: 0,
+  start(level = 1, total = 0) {
+    if (this.totalScore > 0) {
+      writeNum('purble.shop.best', Math.max(readNum('purble.shop.best'), this.totalScore));
+    }
+    this.active = true;
+    this.level = level; this.totalScore = total;
+    this.attemptsTotal = 10;
+    this.guess = [0, 0, 0, 0];
+    this.secret = [rand(5), rand(5), rand(5), rand(5)];
+    this.history = [];
+    $('#shopResult').hidden = true;
+    this.renderShelf(); this.renderPreview(); this.renderHistory(); this.updateHud();
+  },
+  stop() {
+    if (this.totalScore > 0) {
+      writeNum('purble.shop.best', Math.max(readNum('purble.shop.best'), this.totalScore));
+    }
+    this.active = false;
+  },
+  renderShelf() {
+    $('#shopShelf').innerHTML = SHOP_SLOTS.map((label, slot) => `<div class="shop-slot"><h4>${label}</h4><div class="trait-list">${SHOP_TOKENS.map((tok, token) => `<button type="button" class="trait-btn ${this.guess[slot] === token ? 'is-selected' : ''}" data-shop-slot="${slot}" data-shop-token="${token}" title="${SHOP_STYLES[slot][token]}"><span class="trait-swatch" style="--swatch:${tok.color}"></span><span class="trait-name">${tok.name}</span></button>`).join('')}</div></div>`).join('');
+  },
+  renderPreview() {
+    $('#shopPreview').innerHTML = shopAvatar(this.guess);
+  },
+  renderHistory() {
+    const list = $('#shopHistory');
+    if (!this.history.length) {
+      list.innerHTML = '<div class="empty-history">Todavía no probaste ningún look.<br>Elegí cuatro rasgos y pulsá <b>Probar combinación</b>.</div>';
+      return;
+    }
+    list.innerHTML = this.history.map((h, i) => {
+      const dots = [
+        ...Array(h.g).fill('<span class="clue-dot green" title="Rasgo exacto">✓</span>'),
+        ...Array(h.y).fill('<span class="clue-dot yellow" title="Existe en otra categoría">•</span>'),
+        ...Array(h.r).fill('<span class="clue-dot red" title="No está en el look secreto">×</span>')
+      ].join('');
+      return `<div class="history-row ${i === 0 ? 'latest' : ''}"><span class="history-num">${this.attemptsTotal - i}</span><span class="history-avatar">${shopAvatar(h.guess, true)}</span><span class="clue-dots">${dots}</span></div>`;
+    }).join('');
+  },
+  updateHud() {
+    $('#shopLevel').textContent = this.level;
+    $('#shopAttempts').textContent = Math.max(0, this.attemptsTotal - this.history.length);
+    $('#shopScore').textContent = fmt(this.totalScore);
+    $('#shopTry').disabled = !this.active || this.history.length >= this.attemptsTotal;
+  },
+  pick(slot, token) {
+    if (!this.active) return;
+    this.guess[slot] = token;
+    this.renderShelf(); this.renderPreview(); Sound.flip();
+  },
+  score() {
+    let g = 0, y = 0, r = 0;
+    const used = [false, false, false, false];
+    for (let i = 0; i < 4; i++) if (this.guess[i] === this.secret[i]) { g++; used[i] = true; }
+    for (let i = 0; i < 4; i++) {
+      if (this.guess[i] === this.secret[i]) continue;
+      let found = -1;
+      for (let j = 0; j < 4; j++) if (!used[j] && this.secret[j] === this.guess[i]) { found = j; break; }
+      if (found >= 0) { used[found] = true; y++; } else r++;
+    }
+    return { g, y, r };
+  },
+  submitGuess() {
+    if (!this.active || this.history.length >= this.attemptsTotal) return;
+    const result = this.score();
+    this.history.unshift({ guess: [...this.guess], ...result });
+    this.renderHistory(); this.updateHud();
+    if (result.g === 4) { this.end(true); return; }
+    if (this.history.length >= this.attemptsTotal) { this.end(false); return; }
+    Sound[result.y > 0 ? 'cash' : 'error']();
+    toast(`Pistas: ${result.g} exacto(s) · ${result.y} en otra categoría · ${result.r} fuera.`);
+  },
+  end(win) {
+    this.active = false;
+    let bonus = 0;
+    if (win) {
+      bonus = 1000 + (this.attemptsTotal - this.history.length) * 175 + this.level * 100;
+      this.totalScore += bonus;
+    }
+    const best = Math.max(readNum('purble.shop.best'), this.totalScore);
+    writeNum('purble.shop.best', best);
+    this.updateHud();
+    const overlay = $('#shopResult');
+    overlay.hidden = false;
+    overlay.innerHTML = `<div class="result-card">
+      <div class="titlebar"><div class="titlebar-left"><span class="pp-logo">P</span><span class="window-title">Purble Shop - ${win ? '¡Look descubierto!' : 'Look no adivinado'}</span></div></div>
+      <div class="result-inner">
+        <div class="person" style="width:110px;height:140px;flex:none">${shopAvatar(this.secret)}</div>
+        <div style="flex:1"><h2>${win ? '¡Ese era el look!' : 'La cortina se abre…'}</h2>
+          <p>${win ? 'El Purble secreto quedó encantado con tu deducción.' : 'El look secreto era el que ves a la izquierda. ¡Probá otra vez!'}</p>
+          <div class="result-stats">
+            <div class="result-stat">Intentos usados<b>${this.history.length}</b></div>
+            <div class="result-stat">Bonus${win ? `<b>+${fmt(bonus)}</b>` : '<b>—</b>'}</div>
+            <div class="result-stat">Puntos<b>${fmt(this.totalScore)}</b></div>
+            <div class="result-stat">Récord<b>${fmt(best)}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="result-actions"><button class="xp-btn" type="button" data-menu>Menú</button><button class="xp-btn primary" type="button" data-shop-next>${win ? 'Siguiente look' : 'Reintentar'}</button></div>
+    </div>`;
+    if (win) Sound.success(); else Sound.lose();
+  }
+};
+
+$('#shopShelf').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-shop-slot]');
+  if (b) Shop.pick(Number(b.dataset.shopSlot), Number(b.dataset.shopToken));
+});
+$('#shopTry').addEventListener('click', () => { if (!Shop.active) return; Sound.click(); Shop.submitGuess(); });
+$('#shopReset').addEventListener('click', () => { Sound.click(); Shop.start(1, 0); });
+$('#shopResult').addEventListener('click', (e) => {
+  const next = e.target.closest('[data-shop-next]');
+  if (!next) return;
+  Sound.click();
+  if (next.textContent.includes('Siguiente')) {
+    Shop.start(Shop.level + 1, Shop.totalScore);
+  } else {
+    Shop.start(1, 0);
+  }
+});
+/* =========================================================
+   5. Arranque
+   ========================================================= */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('#closeDialog').hidden = true;
+});
+renderMenuBests();
+window.addEventListener('resize', () => { if (activeScreen === 'pairs' && Pairs.active) Pairs.fitBoard(); });
+</script>
+</body>
+</html>
+
