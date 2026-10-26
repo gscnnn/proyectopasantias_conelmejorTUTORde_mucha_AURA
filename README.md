@@ -1,15 +1,15 @@
 # JUEGOS PRO
 
 🎮 **JUEGOS PRO** es una biblioteca/launcher de juegos con estética Steam, hecha en HTML + CSS + JavaScript puro.
-El catálogo tiene **7 espacios**: el 1 es **Sugar Rush**, el 2 **Super Mario Bros.**, el 3 **Tesla Roadster Dash** y los espacios 4 a 7 quedan reservados para los próximos juegos.
+El catálogo tiene **7 espacios**: el 1 es **Sugar Rush**, el 2 **Super Mario Bros.**, el 3 **Tesla Roadster Dash**, el 5 **Mini-Chef Caos** y los espacios 4, 6 y 7 quedan reservados para los próximos juegos.
 
-La biblioteca, Sugar Rush y Mario no usan frameworks ni build. Tesla Roadster Dash usa una **copia local de Three.js** (`r149`) para el 3D. No hay archivos de audio: todos los sonidos y la música se generan con la Web Audio API. Se abre directo en el navegador.
+La biblioteca, Sugar Rush, Mario y Mini-Chef Caos no usan frameworks ni build. Tesla Roadster Dash usa una **copia local de Three.js** (`r149`) para el 3D. No hay archivos de audio: todos los sonidos y la música se generan con la Web Audio API. Se abre directo en el navegador.
 
 ## Cómo usar la biblioteca
 
 Abrí `index.html` con doble clic (o serví la carpeta con cualquier servidor estático).
 
-- **Jugar ahora** o la tarjeta de Sugar Rush abren el juego.
+- **Jugar ahora** o la tarjeta de cualquier juego disponible abre el juego.
 - **Música ambiental**: se activa sola con el primer clic o tecla (los navegadores no permiten audio sin interacción). El botón **Música / Silencio** de la barra superior la prende y apaga; la preferencia queda guardada en `localStorage` (`juegospro.musica`).
 - **Buscador**: filtra por nombre o etiqueta mientras escribís.
 - **Chips Todos / Disponibles / Próximamente** y las **tarjetas de categoría** filtran la grilla.
@@ -41,6 +41,8 @@ juegos/
     game.js                 Runner 3D: pista, auto, obstáculos, nitro y HUD
     vendor/three.min.js     Three.js r149 local (funciona sin internet)
     image1.png … image6.png Referencias visuales del auto
+  mini-chef-caos/
+    index.html              Juego completo: Canvas, UI, lógica y audio procedural
 README.md
 ```
 
@@ -276,3 +278,69 @@ juegos/tesla-roadster-dash/
 ```
 
 `game.js` está dividido en secciones numeradas: utilidades y DOM, audio procedural, escena y luces, mundo, auto, obstáculos/partículas, estado y HUD, entrada, flujo de partida, lógica, cámara y bucle principal.
+
+---
+
+# 👨‍🍳 Mini-Chef Caos
+
+Clon cenital de **Overcooked** para **1 o 2 jugadores** en cooperativo local, en un **único archivo** (`juegos/mini-chef-caos/index.html`) con HTML5 Canvas, CSS propio y JavaScript vanilla. No usa Tailwind ni frameworks: el CSS está embebido para que funcione sin conexión (las tipografías caen a las del sistema si no hay internet). Todo el apartado gráfico se dibuja por código y el audio se sintetiza en vivo.
+
+## Cómo jugar
+
+En el menú se elige **1 jugador** o **2 jugadores**. En cooperativo, los dos chefs comparten la misma cocina, los pedidos, el combo, el puntaje y el récord; cada uno lleva su propio objeto y puede picar por separado. Desde la pausa o el resultado se puede volver al menú con **Cambiar modo**.
+
+| Acción | Control |
+|---|---|
+| Moverse (1P) | `WASD` o flechas |
+| Interactuar / agarrar / dejar / entregar (1P) | `E`, `Espacio` o `Enter` |
+| Picar tomate (1P) | Mantener `E` sobre la tabla |
+| **Jugador 1 (2P)** | `WASD` + `E` o `Espacio` |
+| **Jugador 2 (2P)** | Flechas + `Shift` o `Enter` |
+| Pausa | `P` o `Esc` |
+| Silencio | `M` o el botón 🎵 del HUD |
+| En celular | D-pad y botón **E** en pantalla (solo 1P) |
+
+En 2P también se mantiene la tecla de interacción para picar. El turno dura **90 segundos**. Hay que armar los pedidos y entregarlos en la ventanilla antes de que se agote la paciencia de cada cliente.
+
+## Recetas
+
+| Pedido | Ingredientes | Puntos base |
+|---|---|---|
+| 🍔 **Clásica** | Pan + carne cocida | 115 |
+| 🍔 **Deluxe** | Pan + carne cocida + tomate picado | 175 |
+
+Cada entrega suma además una **propina** según la paciencia restante (25–70 pts) y un bonus de **combo** (+10 por nivel, hasta +50). Un pedido vencido resta 15 puntos y corta el combo; entregar un plato equivocado resta 10 y no consume el plato.
+
+## Estaciones y mecánicas
+
+| Estación | Qué hace |
+|---|---|
+| 🍞 **Caja de pan** | Da pan infinito. Si llevás un plato, lo agrega directamente. |
+| 🥩 **Caja de carne** | Da carne cruda. No se puede agregar cruda a un plato. |
+| 🍅 **Caja de tomate** | Da tomate entero. |
+| 🔪 **Tabla** | Dejá el tomate y mantené la tecla de interacción (`E` en P1 / `Shift` en P2) ~1,8 s para picarlo. El aro muestra el progreso. |
+| 🍳 **Sartén** | Solo acepta carne cruda. A los **6,2 s** está cocida; a los **13,6 s** se quema. En los últimos segundos avisa con humo, sonido y un aro rojo. |
+| 🍽️ **Pila de platos** | Da platos limpios infinitos. |
+| 🧑‍🍳 **Mostradores** | Sirven para estacionar objetos y armar el plato: sostené un plato y sumá ingredientes, o dejá el plato y agregá lo que tenés en la mano. |
+| 🛎️ **Entrega** | Recibe un plato con la receta exacta de un pedido activo. |
+| 🗑️ **Basura** | Descarta lo que lleves en la mano, incluido un plato quemado o mal armado. |
+
+En **1P** los pedidos van de **1 a 3 simultáneos** (a los 22 s se habilita el segundo y a los 52 s el tercero). En **2P** la cocina arranca con **2 pedidos** y sube a **3 a los 30 s**. La **Deluxe** empieza a aparecer después de los primeros 22 s en ambos modos. Al final se otorgan estrellas: **1★ = 180**, **2★ = 450**, **3★ = 750** puntos.
+
+## Interfaz y audio
+
+- HUD dibujado sobre el Canvas: tiempo, nivel, puntos, combo, pedidos con barra de paciencia, botones de sonido/pausa y el indicador de lo que lleva cada chef (incluido "Manos libres").
+- En 2P cada chef tiene su color: P1 en menta y P2 en coral. Los avisos, prompts y el brillo de la estación cercana usan el color y la tecla del jugador; si ambos están en la misma estación, los prompts se apilan.
+- Efectos: partículas de confeti, humo, chispas de sartén, restos de tomate, textos flotantes y *screen shake*.
+- **Música lo-fi** procedural: progresión Cmaj7–Am7–Dm7–G7, pad de triángulos, bajo, pluck pentatónico con eco y percusión suave. Se activa con el primer gesto del usuario.
+- **Efectos** sintetizados: agarrar, dejar, cuchillo, carne lista, aviso de quemado, entrega, error, basura, tic del reloj y fanfarria final.
+- Récords separados en `localStorage`: `minichef.record` para 1P y `minichef.record2` para cooperativo. La preferencia de sonido se guarda en `minichef.sound`.
+
+## Detalles técnicos
+
+- Lienzo lógico de **1040 × 680** con escalado por *devicePixelRatio* y CSS responsive.
+- El estado de la partida usa `G.players` y un arreglo `G.chefs`: cada chef tiene posición, velocidad, objeto en mano, estación cercana, progreso de picado y estado de interacción independientes. Puntaje, pedidos, combo y récord son compartidos.
+- Movimiento con inercia, colisiones contra estaciones y límites de cocina para cada chef.
+- Estados de objeto: ingrediente, plato con `contents`, progreso de picado y tiempo de cocción acumulado; el estado quemado es irreversible.
+- El reloj usa `requestAnimationFrame` con `dt` acotado; la pausa detiene la simulación y también se activa al ocultar la pestaña.
+- Código organizado en secciones numeradas: persistencia, cocina, audio, estado, entrada, lógica, partículas, dibujo del mundo, HUD y bucle principal.

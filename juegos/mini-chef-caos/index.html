@@ -1,0 +1,3114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Mini-Chef Caos — Cocina contrarreloj</title>
+<meta name="description" content="Clon cenital de Overcooked: cociná hamburguesas, picá tomate y sirvé los pedidos antes de que se enfríen." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --ink: #33415c;
+    --ink-soft: #6e7b95;
+    --cream: #fff7e8;
+    --coral: #ff8f7a;
+    --coral-dark: #e8695a;
+    --mint: #8fd9b6;
+    --mint-dark: #3da96a;
+    --gold: #ffcf5c;
+  }
+
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 16px 18px;
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 520px at 12% 6%, rgba(255, 190, 120, 0.24), transparent 62%),
+      radial-gradient(820px 520px at 88% 94%, rgba(120, 220, 175, 0.18), transparent 62%),
+      linear-gradient(160deg, #2b2118 0%, #3a2a1c 58%, #241a12 100%);
+    overflow: hidden;
+  }
+
+  /* ===================== Barra de la página ===================== */
+
+  .pagebar {
+    width: min(1100px, 96vw, calc((100dvh - 118px) * 1.5294));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: clamp(11px, 1.3vw, 14px);
+    font-weight: 700;
+  }
+
+  .pagebar a {
+    color: #ffe6c4;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.45em 0.9em;
+    border-radius: 999px;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .pagebar a:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+
+  .pagebar span {
+    color: rgba(255, 236, 205, 0.55);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 0.82em;
+  }
+
+  /* ===================== Escenario ===================== */
+
+  .stage {
+    position: relative;
+    width: min(1100px, 96vw, calc((100dvh - 118px) * 1.5294));
+    aspect-ratio: 1040 / 680;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #f7ecd9;
+    font-size: clamp(10px, 1.5vw, 16px);
+    box-shadow:
+      0 34px 90px rgba(0, 0, 0, 0.58),
+      0 0 0 1px rgba(255, 255, 255, 0.09),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #game { display: block; width: 100%; height: 100%; }
+
+  /* ===================== Pantallas superpuestas ===================== */
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 1.4em;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255, 205, 140, 0.14), transparent 60%),
+      rgba(42, 31, 22, 0.55);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    animation: fadeIn 0.24s ease both;
+  }
+
+  .screen.is-hidden { display: none; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .panel {
+    width: min(41em, 97%);
+    max-height: 95%;
+    overflow: auto;
+    padding: 1.3em 1.6em 1.35em;
+    text-align: center;
+    border-radius: 1.7em;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(255, 214, 150, 0.5), transparent 55%),
+      linear-gradient(180deg, #fffaf1 0%, #ffeeda 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35), inset 0 0 0 4px rgba(255, 255, 255, 0.5);
+  }
+
+  .logo {
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    font-size: 2.7em;
+    margin: 0.05em 0 0.1em;
+    color: #3d4d6b;
+    text-shadow: 0 3px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .logo b {
+    display: block;
+    color: var(--coral);
+    font-size: 1.28em;
+    letter-spacing: 0.02em;
+    text-shadow: 0 4px 0 #ffe0b2, 0 8px 22px rgba(232, 105, 90, 0.35);
+  }
+
+  .logo .hat { display: inline-block; transform: rotate(-8deg); font-size: 0.8em; }
+
+  .tagline {
+    margin: 0.45em auto 0.75em;
+    max-width: 24em;
+    font-size: 0.98em;
+    line-height: 1.45;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  /* -------- Selector de jugadores -------- */
+
+  .mode {
+    display: flex;
+    justify-content: center;
+    gap: 0.3em;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 0.65em;
+    padding: 0.26em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(190, 165, 130, 0.28);
+  }
+
+  .mode__btn {
+    appearance: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    padding: 0.44em 0.9em;
+    border: 0;
+    border-radius: 999px;
+    font-family: "Fredoka", sans-serif;
+    font-size: 0.86em;
+    font-weight: 600;
+    color: #8a7a63;
+    background: transparent;
+    transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  .mode__btn:hover {
+    color: #3d4d6b;
+    background: rgba(255, 255, 255, 0.75);
+  }
+
+  .mode__btn.is-active {
+    color: #ffffff;
+    background: linear-gradient(180deg, #ffa08d, #ef7767);
+    box-shadow: 0 3px 0 #c95446;
+  }
+
+  .mode__btn.is-active:hover { color: #ffffff; }
+
+  .mode__btn:active { transform: translateY(1px); }
+
+  .mode__btn:focus-visible { outline: 2px solid #3d4d6b; outline-offset: 2px; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4em;
+    margin-bottom: 0.7em;
+  }
+
+  .chips span {
+    font-size: 0.76em;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 0.38em 0.8em;
+    border-radius: 999px;
+    color: #7a5a35;
+    background: #ffe9c9;
+    border: 1px solid #ffd9a6;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4em 0.6em;
+    text-align: left;
+    margin: 0.2em auto 0.7em;
+    max-width: 29em;
+  }
+
+  .controls div {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 0.82em;
+    font-weight: 700;
+    color: #5b6580;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(190, 165, 130, 0.24);
+    border-radius: 0.75em;
+    padding: 0.45em 0.6em;
+  }
+
+  .controls[hidden] { display: none; }
+
+  .controls .is-wide { grid-column: 1 / -1; justify-content: center; }
+
+  .pkey {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.2em;
+    height: 1.55em;
+    padding: 0 0.38em;
+    border-radius: 999px;
+    font-family: "Fredoka", sans-serif;
+    font-size: 0.82em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+  }
+
+  .pkey--1 { background: #3da96a; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16); }
+  .pkey--2 { background: #e8695a; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16); }
+
+  kbd {
+    font-family: "Fredoka", sans-serif;
+    font-size: 0.92em;
+    font-weight: 600;
+    color: #3d4d6b;
+    background: linear-gradient(180deg, #ffffff, #ffe9c9);
+    border: 1px solid #e6c79a;
+    border-bottom-width: 3px;
+    border-radius: 0.4em;
+    padding: 0.12em 0.42em;
+    white-space: nowrap;
+  }
+
+  .bestline {
+    font-size: 0.86em;
+    font-weight: 700;
+    color: #8a7a63;
+    margin: 0.2em 0 0.65em;
+  }
+
+  .bestline b { color: #3d4d6b; font-size: 1.15em; }
+
+  .btn {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    font-family: "Fredoka", sans-serif;
+    font-size: 1.05em;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 0.75em 1.7em;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  }
+
+  .btn:active { transform: translateY(2px) scale(0.985); }
+
+  .btn--play {
+    color: #ffffff;
+    background: linear-gradient(180deg, #ffa08d, #ef7767);
+    box-shadow: 0 6px 0 #c95446, 0 14px 28px rgba(232, 105, 90, 0.35);
+    text-shadow: 0 1px 0 rgba(160, 60, 45, 0.4);
+  }
+
+  .btn--play:hover { filter: brightness(1.04); box-shadow: 0 7px 0 #c95446, 0 18px 32px rgba(232, 105, 90, 0.42); }
+
+  .btn--ghost {
+    color: #5b6580;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(160, 140, 110, 0.3);
+    box-shadow: 0 3px 0 rgba(150, 125, 95, 0.2);
+  }
+
+  .btn--ghost:hover { background: #ffffff; }
+
+  .tiny {
+    margin: 0.7em 0 0;
+    font-size: 0.72em;
+    font-weight: 700;
+    color: #a0927e;
+    line-height: 1.4;
+  }
+
+  /* -------- Pantalla de fin -------- */
+
+  .stars {
+    font-size: 2.5em;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    margin: 0.1em 0 0.2em;
+    filter: drop-shadow(0 4px 8px rgba(198, 140, 30, 0.25));
+  }
+
+  .stars .on { color: #ffc93c; }
+  .stars .off { color: #e3d6c2; }
+
+  .screen h2 {
+    font-family: "Fredoka", sans-serif;
+    font-size: 1.9em;
+    margin: 0.1em 0 0.15em;
+    color: #3d4d6b;
+  }
+
+  .over-sub {
+    margin: 0 auto 1em;
+    max-width: 26em;
+    font-size: 0.9em;
+    font-weight: 700;
+    color: #8a7a63;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.6em, 1fr));
+    gap: 0.55em;
+    margin: 0.4em 0 1.2em;
+  }
+
+  .stat {
+    padding: 0.6em 0.4em;
+    border-radius: 0.9em;
+    background: rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(190, 165, 130, 0.24);
+  }
+
+  .stat span {
+    display: block;
+    font-size: 0.68em;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #a0927e;
+    margin-bottom: 0.2em;
+  }
+
+  .stat b {
+    font-family: "Fredoka", sans-serif;
+    font-size: 1.45em;
+    color: #3d4d6b;
+  }
+
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6em; }
+
+  /* ===================== Controles táctiles ===================== */
+
+  .touch { display: none; }
+
+  @media (pointer: coarse) {
+    .touch {
+      display: block;
+      position: absolute;
+      inset: auto 0 0 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .dpad {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 3px;
+      pointer-events: auto;
+    }
+
+    .tbtn {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 12px;
+      background: rgba(51, 65, 92, 0.38);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      backdrop-filter: blur(3px);
+      touch-action: none;
+    }
+
+    .tbtn:active { background: rgba(51, 65, 92, 0.62); }
+
+    .tbtn--up { grid-column: 2; grid-row: 1; }
+    .tbtn--left { grid-column: 1; grid-row: 2; }
+    .tbtn--down { grid-column: 2; grid-row: 3; }
+    .tbtn--right { grid-column: 3; grid-row: 2; }
+
+    .tbtn--act {
+      position: absolute;
+      right: 14px;
+      bottom: 18px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      font-family: "Fredoka", sans-serif;
+      font-size: 18px;
+      background: linear-gradient(180deg, #ffa08d, #ef7767);
+      box-shadow: 0 4px 0 #c95446;
+      pointer-events: auto;
+    }
+  }
+
+  @media (max-height: 520px) {
+    .pagebar { display: none; }
+    body { padding: 6px; }
+    .stage { width: min(1100px, 98vw, calc((100dvh - 12px) * 1.5294)); border-radius: 14px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="pagebar">
+    <a href="../../index.html" title="Volver a la biblioteca">‹ Volver a JUEGOS PRO</a>
+    <span>Mini-Chef Caos</span>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="game" width="1040" height="680" aria-label="Cocina de Mini-Chef Caos"></canvas>
+
+    <!-- ===================== MENÚ ===================== -->
+    <section class="screen" id="screenMenu">
+      <div class="panel">
+        <div class="logo">MINI-CHEF <b><span class="hat">👨‍🍳</span> CAOS</b></div>
+        <p class="tagline">
+          Uno o dos chefs, una cocina y 90 segundos de puro caos. Picá, cociná y serví
+          los pedidos antes de que la paciencia se acabe.
+        </p>
+
+        <div class="mode" role="group" aria-label="Cantidad de jugadores">
+          <button class="mode__btn is-active" type="button" data-players="1" aria-pressed="true">
+            👤 1 jugador
+          </button>
+          <button class="mode__btn" type="button" data-players="2" aria-pressed="false">
+            👥 2 jugadores
+          </button>
+        </div>
+
+        <div class="chips">
+          <span>⏱️ 90 segundos</span>
+          <span>🍔 Pedidos dinámicos</span>
+          <span>🎵 Lo-fi en vivo</span>
+        </div>
+
+        <div class="controls" id="controlsSolo">
+          <div><kbd>WASD</kbd> o <kbd>↑←↓→</kbd> moverse</div>
+          <div><kbd>E</kbd> o <kbd>Espacio</kbd> interactuar</div>
+          <div><kbd>Mantener E</kbd> picar tomate</div>
+          <div><kbd>P</kbd> pausa · <kbd>M</kbd> silencio</div>
+        </div>
+
+        <div class="controls" id="controlsDuo" hidden>
+          <div><span class="pkey pkey--1">P1</span> <kbd>WASD</kbd> moverse</div>
+          <div><span class="pkey pkey--1">P1</span> <kbd>E</kbd> / <kbd>Espacio</kbd> interactuar</div>
+          <div><span class="pkey pkey--2">P2</span> <kbd>↑←↓→</kbd> moverse</div>
+          <div><span class="pkey pkey--2">P2</span> <kbd>Shift</kbd> / <kbd>Enter</kbd> interactuar</div>
+        </div>
+
+        <p class="bestline"><span id="menuBestLabel">Récord de la casa</span>: <b id="menuBest">0</b> pts</p>
+
+        <button class="btn btn--play" id="btnStart" type="button">▶ Empezar turno</button>
+
+        <p class="tiny" id="menuTip">
+          Consejo: llevá un plato limpio y armalo sobre los mostradores.
+          La carne cocida suma; la quemada solo sirve para la basura.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== PAUSA ===================== -->
+    <section class="screen is-hidden" id="screenPause">
+      <div class="panel">
+        <div class="logo" style="font-size:2.1em">PAUSA</div>
+        <p class="tagline">La cocina te espera. Tomate un respiro… pero no mucho.</p>
+        <div class="actions">
+          <button class="btn btn--play" id="btnResume" type="button">▶ Seguir cocinando</button>
+          <button class="btn btn--ghost" id="btnRestartPause" type="button">↻ Reiniciar</button>
+          <button class="btn btn--ghost" id="btnMenuPause" type="button">☰ Cambiar modo</button>
+        </div>
+        <p class="tiny" id="pauseTip">También podés tocar <b>P</b> o <b>Esc</b> para continuar.</p>
+      </div>
+    </section>
+
+    <!-- ===================== FIN DEL TURNO ===================== -->
+    <section class="screen is-hidden" id="screenOver">
+      <div class="panel">
+        <div class="stars" id="overStars"></div>
+        <h2 id="overTitle">¡Turno terminado!</h2>
+        <p class="over-sub" id="overSub">La campana sonó. ¿Cuántas hamburguesas salieron?</p>
+
+        <div class="stats">
+          <div class="stat"><span>Puntos</span><b id="overScore">0</b></div>
+          <div class="stat"><span>Servidos</span><b id="overServed">0</b></div>
+          <div class="stat"><span>Récord</span><b id="overRecord">0</b></div>
+          <div class="stat"><span>Modo</span><b id="overMode">Solo</b></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn--play" id="btnAgain" type="button">↻ Otro turno</button>
+          <button class="btn btn--ghost" id="btnMenuOver" type="button">☰ Cambiar modo</button>
+          <a class="btn btn--ghost" href="../../index.html">Volver a la biblioteca</a>
+        </div>
+        <p class="tiny" id="overHint"></p>
+      </div>
+    </section>
+
+    <!-- ===================== TÁCTIL ===================== -->
+    <div class="touch" id="touch">
+      <div class="dpad">
+        <button class="tbtn tbtn--up" type="button" data-key="up" aria-label="Arriba">▲</button>
+        <button class="tbtn tbtn--left" type="button" data-key="left" aria-label="Izquierda">◀</button>
+        <button class="tbtn tbtn--down" type="button" data-key="down" aria-label="Abajo">▼</button>
+        <button class="tbtn tbtn--right" type="button" data-key="right" aria-label="Derecha">▶</button>
+      </div>
+      <button class="tbtn tbtn--act" id="touchAct" type="button" aria-label="Interactuar">E</button>
+    </div>
+  </main>
+
+<script>
+/* =====================================================================
+   MINI-CHEF CAOS
+   Clon cenital de Overcooked en un único archivo.
+   Secciones:
+   1. Persistencia y utilidades
+   2. Cocina (estaciones)
+   3. Audio procedural (música lo-fi + SFX)
+   4. Estado del juego
+   5. Entrada (teclado, puntero, táctil)
+   6. Lógica (interacción, pedidos, cocción, picado)
+   7. Partículas y textos flotantes
+   8. Dibujo del mundo
+   9. HUD y pantallas
+   10. Bucle principal y arranque
+   ===================================================================== */
+'use strict';
+
+/* =====================================================================
+   1. PERSISTENCIA Y UTILIDADES
+   ===================================================================== */
+
+const store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* sin permiso */ }
+  },
+};
+
+let record = Math.max(0, Math.floor(Number(store.get('minichef.record', 0)) || 0));
+let recordCoop = Math.max(0, Math.floor(Number(store.get('minichef.record2', 0)) || 0));
+
+const W = 1040;
+const H = 680;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const keyOf = (list) => [...list].sort().join('|');
+
+const ICONS = {
+  bun: '🍞',
+  meatRaw: '🥩',
+  meatCooked: '🍖',
+  meatBurnt: '🔥',
+  tomato: '🍅',
+  tomatoChopped: '🍅',
+  plate: '🍽️',
+};
+
+const NAMES = {
+  bun: 'Pan',
+  meatRaw: 'Carne cruda',
+  meatCooked: 'Carne cocida',
+  meatBurnt: 'Carbón',
+  tomato: 'Tomate',
+  tomatoChopped: 'Tomate picado',
+  plate: 'Plato',
+};
+
+const canAddToPlate = (kind) => kind === 'bun' || kind === 'meatCooked' || kind === 'tomatoChopped';
+
+const CHEF_STYLES = [
+  {
+    tag: 'P1',
+    apronTop: '#89d6bb',
+    apronBottom: '#5fb897',
+    outline: '#2f4a44',
+    shadow: '#e2a97d',
+    badge: 'rgba(242, 181, 68, 0.95)',
+    badgeSoft: 'rgba(255, 214, 130, 0.9)',
+    glow: '255, 207, 92',
+    key: 'E',
+  },
+  {
+    tag: 'P2',
+    apronTop: '#ffc0a6',
+    apronBottom: '#ef8a70',
+    outline: '#7a3a2b',
+    shadow: '#e2a97d',
+    badge: 'rgba(239, 119, 103, 0.95)',
+    badgeSoft: 'rgba(255, 166, 148, 0.9)',
+    glow: '239, 138, 112',
+    key: '⇧',
+  },
+];
+
+function bestFor(players) {
+  return players === 2 ? recordCoop : record;
+}
+
+function saveBest(players, value) {
+  if (players === 2) {
+    recordCoop = value;
+    store.set('minichef.record2', value);
+  } else {
+    record = value;
+    store.set('minichef.record', value);
+  }
+}
+
+/* ------------------------------ Canvas ------------------------------ */
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let DPR = 1;
+
+function fitCanvas() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+}
+
+/* ------------------------------ Dibujo ------------------------------ */
+
+function roundRectPath(x, y, w, h, r) {
+  r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function fillRound(x, y, w, h, r, fill) {
+  roundRectPath(x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function strokeRound(x, y, w, h, r, stroke, width = 2) {
+  roundRectPath(x, y, w, h, r);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function ellipsePath(x, y, rx, ry) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+}
+
+function emojiAt(ch, x, y, size, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `${size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(ch, x, y);
+  ctx.restore();
+}
+
+function textAt(str, x, y, size, color, align = 'center', weight = 700, family = 'Nunito') {
+  ctx.font = `${weight} ${size}px ${family}, "Segoe UI", sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(str, x, y);
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function distPointRect(x, y, rect) {
+  const nx = clamp(x, rect.x, rect.x + rect.w);
+  const ny = clamp(y, rect.y, rect.y + rect.h);
+  return Math.hypot(x - nx, y - ny);
+}
+
+/* =====================================================================
+   2. LA COCINA (estaciones)
+   ===================================================================== */
+
+const stations = [
+  { id: 'bun', type: 'crate', itemKind: 'bun', name: 'Pan', icon: '🍞', x: 54, y: 118, w: 118, h: 98, color: '#f3c969' },
+  { id: 'meat', type: 'crate', itemKind: 'meatRaw', name: 'Carne', icon: '🥩', x: 188, y: 118, w: 118, h: 98, color: '#ef8a7d' },
+  { id: 'tomato', type: 'crate', itemKind: 'tomato', name: 'Tomate', icon: '🍅', x: 322, y: 118, w: 118, h: 98, color: '#f26b6b' },
+  { id: 'board', type: 'board', name: 'Tabla de cortar', x: 478, y: 116, w: 158, h: 102 },
+  { id: 'stove', type: 'stove', name: 'Sartén', x: 654, y: 116, w: 160, h: 102 },
+  { id: 'plates', type: 'plates', name: 'Platos', x: 832, y: 118, w: 152, h: 98 },
+  { id: 'counterA', type: 'counter', name: 'Mostrador', x: 314, y: 336, w: 138, h: 90 },
+  { id: 'counterB', type: 'counter', name: 'Mostrador', x: 472, y: 336, w: 138, h: 90 },
+  { id: 'counterC', type: 'counter', name: 'Mostrador', x: 630, y: 336, w: 138, h: 90 },
+  { id: 'trash', type: 'trash', name: 'Basura', x: 40, y: 526, w: 112, h: 112 },
+  { id: 'delivery', type: 'delivery', name: 'Entrega', x: 836, y: 502, w: 156, h: 136 },
+];
+
+stations.forEach((s) => {
+  s.cx = s.x + s.w / 2;
+  s.cy = s.y + s.h / 2;
+  s.item = null;
+  s.sizzle = 0;
+  s.warn = 0;
+  s.chopFx = 0;
+});
+
+const stationById = (id) => stations.find((s) => s.id === id);
+const BOUND = { left: 30, right: W - 30, top: 114, bottom: H - 18 };
+
+/* ------------------------------ Paleta ------------------------------ */
+
+const C = {
+  ink: '#33415c',
+  inkSoft: '#6e7b95',
+  cream: '#fff7e8',
+  cream2: '#f6ead6',
+  wall: '#ffe7cb',
+  wallDark: '#f2cfab',
+  wood: '#c98f5a',
+  woodDark: '#a96f40',
+  woodLight: '#e8bd8b',
+  mint: '#bfe8d6',
+  mintDark: '#7fcdae',
+  coral: '#ff9b8a',
+  coralDark: '#ec7565',
+  blue: '#c9e2fa',
+  blueDark: '#8db9e8',
+  green: '#6fcf97',
+  greenDark: '#3da96a',
+  yellow: '#ffd166',
+  red: '#f26b6b',
+  white: '#ffffff',
+};
+/* =====================================================================
+   3. AUDIO PROCEDURAL (Web Audio API)
+   ===================================================================== */
+
+const Sound = (() => {
+  let ac = null;
+  let master = null;
+  let musicBus = null;
+  let sfxBus = null;
+  let delayIn = null;
+  let noiseBuf = null;
+  let enabled = store.get('minichef.sound', true) !== false;
+  let playing = false;
+  let timer = null;
+  let step = 0;
+  let nextTime = 0;
+
+  const BPM = 82;
+  const stepDur = 60 / BPM / 2; // corcheas
+  const chords = [
+    { notes: [261.63, 329.63, 392.0, 493.88], bass: 130.81 }, // Cmaj7
+    { notes: [220.0, 261.63, 329.63, 392.0], bass: 110.0 },   // Am7
+    { notes: [293.66, 349.23, 440.0, 523.25], bass: 146.83 }, // Dm7
+    { notes: [196.0, 246.94, 392.0, 440.0], bass: 98.0 },     // G7
+  ];
+  const melody = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+
+  function init() {
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+
+    ac = new AC();
+
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 22;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.25;
+
+    master = ac.createGain();
+    master.gain.value = enabled ? 0.9 : 0;
+    master.connect(comp);
+    comp.connect(ac.destination);
+
+    musicBus = ac.createGain();
+    musicBus.gain.value = 0.5;
+    musicBus.connect(master);
+
+    sfxBus = ac.createGain();
+    sfxBus.gain.value = 0.85;
+    sfxBus.connect(master);
+
+    // Eco suave para la melodía
+    delayIn = ac.createDelay(1);
+    delayIn.delayTime.value = 0.34;
+    const feedback = ac.createGain();
+    feedback.gain.value = 0.24;
+    const wet = ac.createGain();
+    wet.gain.value = 0.2;
+    delayIn.connect(feedback);
+    feedback.connect(delayIn);
+    delayIn.connect(wet);
+    wet.connect(musicBus);
+
+    noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.2), ac.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+
+  function blip(freq, dur, type, vol, when, dest, slideTo) {
+    if (!ac) return;
+    when = when === undefined ? ac.currentTime : when;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, when);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, when + dur);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), when + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(gain);
+    gain.connect(dest || sfxBus);
+    osc.start(when);
+    osc.stop(when + dur + 0.06);
+  }
+
+  function noise(dur, vol, freq, q, when, dest) {
+    if (!ac) return;
+    when = when === undefined ? ac.currentTime : when;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuf;
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), when + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(dest || sfxBus);
+    src.start(when);
+    src.stop(when + dur + 0.04);
+  }
+
+  function pluck(freq, when) {
+    blip(freq, 0.7, 'sine', 0.04, when, musicBus);
+    blip(freq, 0.7, 'triangle', 0.018, when, delayIn);
+  }
+
+  function pad(freqs, when, dur) {
+    freqs.forEach((freq) => {
+      [-7, 7].forEach((detune) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        osc.detune.value = detune;
+        gain.gain.setValueAtTime(0.0001, when);
+        gain.gain.linearRampToValueAtTime(0.022, when + 0.9);
+        gain.gain.linearRampToValueAtTime(0.0001, when + dur);
+        osc.connect(gain);
+        gain.connect(musicBus);
+        osc.start(when);
+        osc.stop(when + dur + 0.1);
+      });
+    });
+  }
+
+  function scheduleStep(s, when) {
+    const bar = Math.floor(s / 8) % 4;
+    const chord = chords[bar];
+
+    if (s % 8 === 0) {
+      pad(chord.notes, when, stepDur * 8.4);
+      blip(chord.bass, stepDur * 3.6, 'sine', 0.075, when, musicBus);
+      blip(112, 0.3, 'sine', 0.05, when, musicBus, 48);
+    }
+
+    if (s % 8 === 4) {
+      blip(chord.bass * 1.5, stepDur * 2.4, 'sine', 0.045, when, musicBus);
+    }
+
+    if (s % 2 === 1) {
+      noise(0.055, 0.014, 6200, 1.1, when, musicBus);
+    }
+
+    if (Math.random() < (s % 8 === 0 ? 0.55 : 0.3)) {
+      pluck(pick(melody), when);
+    }
+  }
+
+  function scheduler() {
+    if (!ac || !playing) return;
+    // Si la pestaña estuvo oculta, evitá programar una ráfaga de notas atrasadas.
+    if (nextTime < ac.currentTime - 0.5) nextTime = ac.currentTime + 0.05;
+    while (nextTime < ac.currentTime + 0.55) {
+      scheduleStep(step, nextTime);
+      nextTime += stepDur;
+      step += 1;
+    }
+  }
+
+  function startMusic() {
+    if (!enabled) return;
+    init();
+    if (!ac) return;
+    if (ac.state === 'suspended') ac.resume();
+    if (playing) return;
+    playing = true;
+    step = 0;
+    nextTime = ac.currentTime + 0.15;
+    scheduler();
+    timer = setInterval(scheduler, 110);
+  }
+
+  function stopMusic() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  function setEnabled(value) {
+    enabled = !!value;
+    if (master && ac) master.gain.setTargetAtTime(enabled ? 0.9 : 0, ac.currentTime, 0.04);
+    store.set('minichef.sound', enabled);
+    if (!enabled) stopMusic();
+  }
+
+  const fx = {
+    grab() { blip(620, 0.1, 'triangle', 0.13, undefined, sfxBus, 860); },
+    place() { blip(440, 0.09, 'triangle', 0.1, undefined, sfxBus, 330); },
+    chop() {
+      noise(0.05, 0.07, 1900, 0.9);
+      blip(190, 0.05, 'square', 0.025);
+    },
+    prep() {
+      const t = ac ? ac.currentTime : 0;
+      [784, 988, 1175].forEach((f, i) => blip(f, 0.2, 'triangle', 0.09, t + i * 0.07));
+    },
+    ready() {
+      const t = ac ? ac.currentTime : 0;
+      blip(660, 0.16, 'sine', 0.1, t);
+      blip(880, 0.24, 'sine', 0.09, t + 0.1);
+    },
+    serve() {
+      const t = ac ? ac.currentTime : 0;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        blip(f, 0.3, 'triangle', 0.11, t + i * 0.065);
+        blip(f * 2, 0.22, 'sine', 0.04, t + i * 0.065);
+      });
+      noise(0.12, 0.05, 3000, 0.8, t + 0.05);
+    },
+    error() { blip(190, 0.28, 'sawtooth', 0.07, undefined, sfxBus, 110); },
+    burn() {
+      noise(0.5, 0.07, 520, 0.7);
+      blip(92, 0.5, 'sawtooth', 0.055, undefined, sfxBus, 58);
+    },
+    warn() { blip(900, 0.07, 'square', 0.03); },
+    tick() { blip(1040, 0.05, 'sine', 0.05); },
+    trash() { blip(300, 0.2, 'triangle', 0.08, undefined, sfxBus, 90); },
+    order() {
+      const t = ac ? ac.currentTime : 0;
+      blip(740, 0.1, 'sine', 0.07, t);
+      blip(988, 0.16, 'sine', 0.06, t + 0.11);
+    },
+    end() {
+      const t = ac ? ac.currentTime : 0;
+      [659.25, 587.33, 523.25, 392.0].forEach((f, i) => blip(f, 0.4, 'triangle', 0.09, t + i * 0.16));
+    },
+    sizzle() { noise(0.16, 0.017, 1500, 0.8); },
+  };
+
+  function play(name) {
+    if (!ac || !enabled) return;
+    if (ac.state === 'suspended') ac.resume();
+    if (fx[name]) fx[name]();
+  }
+
+  return {
+    init,
+    play,
+    startMusic,
+    stopMusic,
+    setEnabled,
+    get enabled() { return enabled; },
+    get ready() { return !!ac; },
+  };
+})();
+
+/* =====================================================================
+   4. ESTADO DEL JUEGO
+   ===================================================================== */
+
+const LEVEL_TIME = 90;
+const COOK_TIME = 6.2;
+const BURN_TIME = 13.6;
+const CHEF_SPEED = 268;
+
+const G = {
+  mode: 'menu', // menu | playing | paused | over
+  players: 1,
+  timeLeft: LEVEL_TIME,
+  elapsed: 0,
+  score: 0,
+  shownScore: 0,
+  combo: 0,
+  served: 0,
+  lost: 0,
+  orders: [],
+  orderCooldown: 0,
+  nextOrderId: 1,
+  shake: 0,
+  flash: 0,
+  particles: [],
+  texts: [],
+  lastTickSec: 0,
+  chefs: [],
+};
+
+function createChef(index, x, y) {
+  return {
+    index,
+    style: CHEF_STYLES[index],
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    r: 17,
+    face: 0,
+    walk: 0,
+    moving: false,
+    item: null,
+    near: null,
+    holding: false,
+    keys: new Set(),
+  };
+}
+
+function buildChefs() {
+  G.chefs = G.players === 2
+    ? [createChef(0, 410, 272), createChef(1, 630, 272)]
+    : [createChef(0, 520, 272)];
+}
+
+function clearInputs() {
+  for (const chef of G.chefs) {
+    chef.keys.clear();
+    chef.holding = false;
+  }
+}
+
+const UI = {
+  mute: { x: 18, y: 22, w: 50, h: 50 },
+  pause: { x: 76, y: 22, w: 50, h: 50 },
+};
+
+/* ------------------------------ DOM ------------------------------ */
+
+const dom = {
+  stage: document.getElementById('stage'),
+  menu: document.getElementById('screenMenu'),
+  pause: document.getElementById('screenPause'),
+  over: document.getElementById('screenOver'),
+  menuBest: document.getElementById('menuBest'),
+  menuBestLabel: document.getElementById('menuBestLabel'),
+  menuTip: document.getElementById('menuTip'),
+  controlsSolo: document.getElementById('controlsSolo'),
+  controlsDuo: document.getElementById('controlsDuo'),
+  modeButtons: [...document.querySelectorAll('[data-players]')],
+  overStars: document.getElementById('overStars'),
+  overTitle: document.getElementById('overTitle'),
+  overSub: document.getElementById('overSub'),
+  overScore: document.getElementById('overScore'),
+  overServed: document.getElementById('overServed'),
+  overRecord: document.getElementById('overRecord'),
+  overMode: document.getElementById('overMode'),
+  overHint: document.getElementById('overHint'),
+  pauseTip: document.getElementById('pauseTip'),
+  btnStart: document.getElementById('btnStart'),
+  btnResume: document.getElementById('btnResume'),
+  btnRestartPause: document.getElementById('btnRestartPause'),
+  btnMenuPause: document.getElementById('btnMenuPause'),
+  btnMenuOver: document.getElementById('btnMenuOver'),
+  btnAgain: document.getElementById('btnAgain'),
+  touch: document.getElementById('touch'),
+  touchAct: document.getElementById('touchAct'),
+};
+/* =====================================================================
+   5. ENTRADA
+   ===================================================================== */
+
+const P1_MOVE = { w: 'up', a: 'left', s: 'down', d: 'right' };
+const P2_MOVE = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
+
+function movementTarget(k) {
+  const p1 = G.chefs[0];
+  const p2 = G.chefs[1];
+
+  if (G.players === 2) {
+    if (p1 && P1_MOVE[k]) return [p1, P1_MOVE[k]];
+    if (p2 && P2_MOVE[k]) return [p2, P2_MOVE[k]];
+  } else if (p1) {
+    const dir = P1_MOVE[k] || P2_MOVE[k];
+    if (dir) return [p1, dir];
+  }
+  return null;
+}
+
+function actionTarget(k) {
+  if (G.players === 2) {
+    if (k === 'e' || k === ' ') return G.chefs[0] || null;
+    if (k === 'enter' || k === 'shift') return G.chefs[1] || null;
+  } else if (k === 'e' || k === ' ' || k === 'enter') {
+    return G.chefs[0] || null;
+  }
+  return null;
+}
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+    e.preventDefault();
+  }
+
+  if (k === 'm') { toggleMute(); return; }
+
+  if (k === 'p' || k === 'escape') {
+    if (G.mode === 'playing' || G.mode === 'paused') togglePause();
+    return;
+  }
+
+  if (G.mode === 'menu') {
+    if (k === '1' || k === '2') { selectPlayers(Number(k)); return; }
+    if (k === 'enter' || k === ' ') { e.preventDefault(); startGame(); }
+    return;
+  }
+
+  if (G.mode === 'over') {
+    if (k === 'enter') { e.preventDefault(); startGame(); }
+    return;
+  }
+
+  if (G.mode !== 'playing') return;
+
+  const move = movementTarget(k);
+  if (move) move[0].keys.add(move[1]);
+
+  const actor = actionTarget(k);
+  if (actor) {
+    e.preventDefault();
+    if (!e.repeat) pressInteract(actor);
+    actor.holding = true;
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+
+  const move = movementTarget(k);
+  if (move) move[0].keys.delete(move[1]);
+
+  const actor = actionTarget(k);
+  if (actor) actor.holding = false;
+});
+
+window.addEventListener('blur', clearInputs);
+
+/* ------------------------------ Táctil ------------------------------ */
+
+document.querySelectorAll('[data-key]').forEach((btn) => {
+  const dir = btn.dataset.key;
+  const down = (e) => {
+    e.preventDefault();
+    const chef = G.chefs[0];
+    if (chef) chef.keys.add(dir);
+  };
+  const up = (e) => {
+    e.preventDefault();
+    const chef = G.chefs[0];
+    if (chef) chef.keys.delete(dir);
+  };
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointerleave', up);
+  btn.addEventListener('pointercancel', up);
+});
+
+dom.touchAct.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const chef = G.chefs[0];
+  if (G.mode === 'playing' && chef) {
+    pressInteract(chef);
+    chef.holding = true;
+  }
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach((evt) => {
+  dom.touchAct.addEventListener(evt, (e) => {
+    e.preventDefault();
+    const chef = G.chefs[0];
+    if (chef) chef.holding = false;
+  });
+});
+
+/* ------------------------------ HUD clicable ------------------------------ */
+
+function canvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * W,
+    y: ((e.clientY - rect.top) / rect.height) * H,
+  };
+}
+
+function inRect(p, r) {
+  return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const p = canvasPoint(e);
+  if (inRect(p, UI.mute)) { toggleMute(); return; }
+  if (inRect(p, UI.pause)) {
+    if (G.mode === 'playing' || G.mode === 'paused') togglePause();
+  }
+});
+
+/* =====================================================================
+   6. LÓGICA DEL JUEGO
+   ===================================================================== */
+
+function makeItem(kind) {
+  if (kind === 'plate') return { kind: 'plate', contents: [] };
+  return { kind, cook: 0, chop: 0 };
+}
+
+function findNearestStation(chef) {
+  const c = chef;
+  let best = null;
+  let bestDist = Infinity;
+  for (const st of stations) {
+    const d = distPointRect(c.x, c.y, st);
+    if (d < bestDist && d <= 54) {
+      bestDist = d;
+      best = st;
+    }
+  }
+  return best;
+}
+
+function addToPlate(plate, kind, chef) {
+  if (plate.contents.length >= 4) {
+    floatText(chef.x, chef.y - 64, 'El plato está lleno', '#ffd166', 16);
+    Sound.play('error');
+    return false;
+  }
+  if (!canAddToPlate(kind)) {
+    floatText(chef.x, chef.y - 64, `${NAMES[kind]} no va en el plato`, '#ffd166', 16);
+    Sound.play('error');
+    return false;
+  }
+  plate.contents.push(kind);
+  Sound.play('place');
+  return true;
+}
+
+function chefMsg(chef, txt) {
+  floatText(chef.x, chef.y - 70, txt, '#ffffff', 16);
+}
+
+function pressInteract(chef) {
+  if (G.mode !== 'playing' || !chef) return;
+  const st = chef.near;
+  if (!st) return;
+
+  const msg = (txt) => chefMsg(chef, txt);
+  const held = chef.item;
+
+  /* ---------------- Cajas de ingredientes ---------------- */
+  if (st.type === 'crate') {
+    if (!held) {
+      chef.item = makeItem(st.itemKind);
+      Sound.play('grab');
+      emitPuff(st.cx, st.cy - 6, st.color, 5);
+      return;
+    }
+    if (held.kind === 'plate') {
+      addToPlate(held, st.itemKind, chef);
+      return;
+    }
+    msg('Ya tenés las manos ocupadas');
+    return;
+  }
+
+  /* ---------------- Pila de platos ---------------- */
+  if (st.type === 'plates') {
+    if (!held) {
+      chef.item = makeItem('plate');
+      Sound.play('grab');
+      emitPuff(st.cx, st.cy - 12, '#dcecff', 5);
+    } else {
+      msg('Ya tenés algo en las manos');
+    }
+    return;
+  }
+
+  /* ---------------- Basura ---------------- */
+  if (st.type === 'trash') {
+    if (!held) { msg('No hay nada para tirar'); return; }
+    emitPuff(st.cx, st.cy - 10, held.kind === 'plate' ? '#d9cfc0' : '#9fb3a4', held.kind === 'plate' ? 12 : 8);
+    chef.item = null;
+    Sound.play('trash');
+    floatText(st.cx, st.cy - 40, '¡A la basura!', '#bfe8d6', 15);
+    return;
+  }
+
+  /* ---------------- Ventanilla de entrega ---------------- */
+  if (st.type === 'delivery') {
+    if (!held) { msg('Traé un plato con el pedido'); return; }
+    if (held.kind !== 'plate') { msg('Necesitás un plato'); return; }
+    servePlate(held, chef);
+    return;
+  }
+
+  /* ---------------- Tabla de cortar ---------------- */
+  if (st.type === 'board') {
+    if (!held) {
+      if (!st.item) { msg('Poné un tomate en la tabla'); return; }
+      if (st.item.kind === 'tomato') {
+        // Mantener E para picar (se procesa en updateChop)
+        if (st.item.chop >= 1) {
+          chef.item = st.item;
+          st.item = null;
+          Sound.play('grab');
+        }
+        return;
+      }
+      chef.item = st.item;
+      st.item = null;
+      Sound.play('grab');
+      return;
+    }
+
+    if (held.kind === 'plate') {
+      if (st.item && st.item.kind === 'tomatoChopped') {
+        if (addToPlate(held, 'tomatoChopped', chef)) st.item = null;
+      } else if (st.item) {
+        msg('Primero hay que picarlo');
+      } else {
+        msg('La tabla está vacía');
+      }
+      return;
+    }
+
+    if (!st.item && held.kind === 'tomato') {
+      st.item = held;
+      st.item.chop = held.chop || 0;
+      chef.item = null;
+      Sound.play('place');
+      return;
+    }
+
+    msg(st.item ? 'La tabla está ocupada' : 'Solo se puede picar tomate');
+    return;
+  }
+
+  /* ---------------- Sartén ---------------- */
+  if (st.type === 'stove') {
+    if (held && held.kind === 'plate') {
+      if (st.item && st.item.kind === 'meatCooked') {
+        if (addToPlate(held, 'meatCooked', chef)) st.item = null;
+      } else if (st.item && st.item.kind === 'meatBurnt') {
+        msg('Está quemado: tiralo a la basura');
+      } else if (st.item) {
+        msg('Todavía no está listo');
+      } else {
+        msg('La sartén está vacía');
+      }
+      return;
+    }
+
+    if (held && held.kind === 'meatRaw') {
+      if (!st.item) {
+        st.item = held;
+        chef.item = null;
+        st.sizzle = 0;
+        Sound.play('place');
+      } else {
+        msg('La sartén está ocupada');
+      }
+      return;
+    }
+
+    if (held) { msg('Solo la carne cruda va a la sartén'); return; }
+
+    if (st.item) {
+      chef.item = st.item;
+      st.item = null;
+      st.sizzle = 0;
+      Sound.play('grab');
+    } else {
+      msg('La sartén está vacía');
+    }
+    return;
+  }
+
+  /* ---------------- Mostradores ---------------- */
+  if (st.type === 'counter') {
+    if (!st.item) {
+      if (held) {
+        st.item = held;
+        chef.item = null;
+        Sound.play('place');
+      } else {
+        msg('Mostrador vacío');
+      }
+      return;
+    }
+
+    if (!held) {
+      chef.item = st.item;
+      st.item = null;
+      Sound.play('grab');
+      return;
+    }
+
+    if (held.kind === 'plate' && st.item.kind !== 'plate') {
+      if (addToPlate(held, st.item.kind, chef)) st.item = null;
+      return;
+    }
+
+    if (held.kind !== 'plate' && st.item.kind === 'plate') {
+      if (addToPlate(st.item, held.kind, chef)) chef.item = null;
+      return;
+    }
+
+    if (held.kind === 'plate' && st.item.kind === 'plate') {
+      msg('Ya hay un plato ahí');
+      return;
+    }
+
+    msg('Ese mostrador está ocupado');
+  }
+}
+
+/* ------------------------------ Etiqueta de acción ------------------------------ */
+
+function actionLabel(st, chef) {
+  if (!st || !chef) return '';
+  const held = chef.item;
+
+  if (st.type === 'crate') {
+    if (!held) return `Agarrar ${st.name.toLowerCase()}`;
+    if (held.kind === 'plate' && canAddToPlate(st.itemKind)) return `Agregar ${st.name.toLowerCase()}`;
+    return '';
+  }
+
+  if (st.type === 'plates') return held ? '' : 'Tomar plato';
+
+  if (st.type === 'trash') return held ? 'Tirar a la basura' : '';
+
+  if (st.type === 'delivery') {
+    if (held && held.kind === 'plate') return held.contents.length ? 'Entregar pedido' : 'Plato vacío';
+    return '';
+  }
+
+  if (st.type === 'board') {
+    if (!held) {
+      if (!st.item) return '';
+      if (st.item.kind === 'tomato') return st.item.chop >= 1 ? 'Agarrar tomate' : 'Mantener para picar';
+      return 'Agarrar tomate picado';
+    }
+    if (held.kind === 'plate') return st.item && st.item.kind === 'tomatoChopped' ? 'Agregar tomate' : '';
+    if (!st.item && held.kind === 'tomato') return 'Dejar tomate';
+    return '';
+  }
+
+  if (st.type === 'stove') {
+    if (held && held.kind === 'plate') return st.item && st.item.kind === 'meatCooked' ? 'Agregar carne' : '';
+    if (held && held.kind === 'meatRaw' && !st.item) return 'Poner carne';
+    if (!held && st.item) return st.item.kind === 'meatBurnt' ? 'Agarrar carbón' : 'Agarrar carne';
+    return '';
+  }
+
+  if (st.type === 'counter') {
+    if (!st.item) return held ? 'Dejar objeto' : '';
+    if (!held) return 'Agarrar';
+    if (held.kind === 'plate' && st.item.kind !== 'plate' && canAddToPlate(st.item.kind)) return 'Agregar al plato';
+    if (held.kind !== 'plate' && st.item.kind === 'plate' && canAddToPlate(held.kind)) return 'Agregar al plato';
+    return '';
+  }
+
+  return '';
+}
+
+/* ------------------------------ Picado ------------------------------ */
+
+function updateChop(chef, dt) {
+  const st = chef.near;
+  if (!chef.holding || !st || st.type !== 'board') return;
+  if (chef.item || !st.item || st.item.kind !== 'tomato') return;
+
+  st.item.chop = Math.min(1, (st.item.chop || 0) + dt * 0.56);
+  st.chopFx = (st.chopFx || 0) - dt;
+
+  if (st.chopFx <= 0) {
+    st.chopFx = 0.2;
+    Sound.play('chop');
+    emitChopBits(st.cx, st.cy + 6);
+  }
+
+  if (st.item.chop >= 1) {
+    st.item.kind = 'tomatoChopped';
+    floatText(st.cx, st.y - 4, '¡Picado!', '#3da96a', 18);
+    Sound.play('prep');
+    emitConfetti(st.cx, st.cy, 10);
+  }
+}
+
+/* ------------------------------ Cocción ------------------------------ */
+
+function updateStove(dt) {
+  const st = stationById('stove');
+  if (!st.item) return;
+
+  const item = st.item;
+
+  if (item.kind === 'meatRaw' || item.kind === 'meatCooked') {
+    item.cook = (item.cook || 0) + dt;
+
+    st.sizzle = (st.sizzle || 0) - dt;
+    if (st.sizzle <= 0) {
+      st.sizzle = rand(0.32, 0.7);
+      emitSizzle(st.cx, st.cy);
+      if (Math.random() < 0.34) Sound.play('sizzle');
+    }
+
+    if (item.kind === 'meatRaw' && item.cook >= COOK_TIME) {
+      item.kind = 'meatCooked';
+      floatText(st.cx, st.y - 2, '¡Carne lista!', '#3da96a', 18);
+      Sound.play('ready');
+      emitConfetti(st.cx, st.cy - 8, 8);
+    }
+    if (item.kind === 'meatCooked' && item.cook >= BURN_TIME) {
+      item.kind = 'meatBurnt';
+      floatText(st.cx, st.y - 2, '¡QUEMADO!', '#f26b6b', 22);
+      G.shake = Math.max(G.shake, 9);
+      G.flash = Math.max(G.flash, 0.45);
+      Sound.play('burn');
+      emitSmoke(st.cx, st.cy - 8, 12);
+    }
+
+    if (item.kind === 'meatCooked' && BURN_TIME - item.cook < 3.2) {
+      st.warn = (st.warn || 0) - dt;
+      if (st.warn <= 0) {
+        st.warn = 0.8;
+        Sound.play('warn');
+        emitSmoke(st.cx + rand(-10, 10), st.cy - 12, 2);
+      }
+    }
+  }
+}
+
+/* ------------------------------ Pedidos ------------------------------ */
+
+function spawnOrder() {
+  const eliteChance = G.elapsed < 22 ? 0 : Math.min(0.8, (G.elapsed - 22) / 42);
+  const elite = Math.random() < eliteChance;
+  const recipe = elite ? ['bun', 'meatCooked', 'tomatoChopped'] : ['bun', 'meatCooked'];
+  const max = elite ? 44 : 34;
+
+  G.orders.push({
+    id: G.nextOrderId++,
+    recipe,
+    t: max,
+    max,
+    base: elite ? 175 : 115,
+    name: elite ? 'Deluxe' : 'Clásica',
+    elite,
+  });
+
+  G.orderCooldown = 2.2;
+  Sound.play('order');
+}
+
+function penalize(points, label) {
+  G.score = Math.max(0, G.score - points);
+  G.combo = 0;
+  G.flash = Math.max(G.flash, 0.5);
+  G.shake = Math.max(G.shake, 7);
+  if (label) {
+    const delivery = stationById('delivery');
+    floatText(delivery.cx, delivery.y - 16, label, '#f26b6b', 19);
+  }
+  Sound.play('error');
+}
+
+function servePlate(plate, chef) {
+  if (!plate.contents.length) {
+    chef.item = plate;
+    chefMsg(chef, 'El plato está vacío');
+    Sound.play('error');
+    return;
+  }
+
+  const dish = keyOf(plate.contents);
+  const idx = G.orders.findIndex((o) => keyOf(o.recipe) === dish);
+
+  if (idx === -1) {
+    chef.item = plate;
+    penalize(10, 'Plato incorrecto');
+    return;
+  }
+
+  const order = G.orders[idx];
+  const ratio = clamp(order.t / order.max, 0, 1);
+  const tip = Math.round(25 + 45 * ratio);
+  const comboBonus = Math.min(G.combo, 5) * 10;
+  const gain = order.base + tip + comboBonus;
+  const delivery = stationById('delivery');
+
+  G.score += gain;
+  G.combo += 1;
+  G.served += 1;
+  G.orders.splice(idx, 1);
+  G.orderCooldown = 1.3;
+  chef.item = null;
+  G.shake = Math.max(G.shake, 5);
+
+  floatText(delivery.cx, delivery.y - 18, `+${gain}`, '#2f9d63', 30);
+  floatText(delivery.cx, delivery.y + 16, ratio > 0.72 ? '¡Perfecto!' : '¡Entregado!', '#ffffff', 16);
+  emitConfetti(delivery.cx, delivery.y - 26, 28);
+  Sound.play('serve');
+}
+
+function updateOrders(dt) {
+  const maxOrders = G.players === 2
+    ? (G.elapsed < 30 ? 2 : 3)
+    : (G.elapsed < 22 ? 1 : G.elapsed < 52 ? 2 : 3);
+
+  G.orderCooldown = Math.max(0, G.orderCooldown - dt);
+  if (G.orders.length < maxOrders && G.orderCooldown <= 0) spawnOrder();
+
+  const delivery = stationById('delivery');
+
+  for (let i = G.orders.length - 1; i >= 0; i--) {
+    const order = G.orders[i];
+    order.t -= dt * (1 + Math.min(0.3, G.elapsed / 320));
+
+    if (order.t <= 0) {
+      G.orders.splice(i, 1);
+      G.lost += 1;
+      G.orderCooldown = Math.max(G.orderCooldown, 1.4);
+      G.flash = Math.max(G.flash, 0.45);
+      G.shake = Math.max(G.shake, 7);
+      G.combo = 0;
+      G.score = Math.max(0, G.score - 15);
+      floatText(delivery.cx, delivery.y - 20, '¡Pedido perdido!', '#f26b6b', 19);
+      Sound.play('error');
+    }
+  }
+}
+
+/* ------------------------------ Movimiento ------------------------------ */
+
+function hitsSolid(x, y, r = 17) {
+  for (const st of stations) {
+    if (x > st.x - r && x < st.x + st.w + r && y > st.y - r && y < st.y + st.h + r) return true;
+  }
+  return false;
+}
+
+function updateChef(chef, dt) {
+  let dx = 0;
+  let dy = 0;
+  if (chef.keys.has('left')) dx -= 1;
+  if (chef.keys.has('right')) dx += 1;
+  if (chef.keys.has('up')) dy -= 1;
+  if (chef.keys.has('down')) dy += 1;
+
+  if (dx || dy) {
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+    chef.face = Math.atan2(dx, dy);
+  }
+
+  const ease = 1 - Math.exp(-11 * dt);
+  chef.vx += (dx * CHEF_SPEED - chef.vx) * ease;
+  chef.vy += (dy * CHEF_SPEED - chef.vy) * ease;
+  if (!dx && !dy) {
+    const damp = Math.exp(-9 * dt);
+    chef.vx *= damp;
+    chef.vy *= damp;
+  }
+
+  const r = chef.r;
+
+  const prevX = chef.x;
+  chef.x += chef.vx * dt;
+  chef.x = clamp(chef.x, BOUND.left + r, BOUND.right - r);
+  if (hitsSolid(chef.x, chef.y, r)) {
+    chef.x = prevX;
+    chef.vx = 0;
+  }
+
+  const prevY = chef.y;
+  chef.y += chef.vy * dt;
+  chef.y = clamp(chef.y, BOUND.top + r, BOUND.bottom - r);
+  if (hitsSolid(chef.x, chef.y, r)) {
+    chef.y = prevY;
+    chef.vy = 0;
+  }
+
+  const speed = Math.hypot(chef.vx, chef.vy);
+  chef.moving = speed > 26;
+  chef.walk += dt * (speed / 58 + 1.5);
+}
+/* =====================================================================
+   7. PARTÍCULAS Y TEXTOS FLOTANTES
+   ===================================================================== */
+
+function emitConfetti(x, y, n) {
+  const colors = ['#ffcf5c', '#ff8f7a', '#8fd9b6', '#9ec6f5', '#ff6fa5', '#ffffff'];
+  for (let i = 0; i < n; i++) {
+    G.particles.push({
+      type: 'confetti',
+      x: x + rand(-12, 12),
+      y: y + rand(-8, 8),
+      vx: rand(-190, 190),
+      vy: rand(-320, -60),
+      g: 620,
+      life: rand(0.7, 1.35),
+      max: 1.35,
+      size: rand(4, 8),
+      color: pick(colors),
+      rot: rand(0, 6.28),
+      vr: rand(-9, 9),
+    });
+  }
+}
+
+function emitPuff(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    G.particles.push({
+      type: 'puff',
+      x: x + rand(-14, 14),
+      y: y + rand(-10, 10),
+      vx: rand(-45, 45),
+      vy: rand(-80, -20),
+      g: -25,
+      life: rand(0.4, 0.8),
+      max: 0.8,
+      size: rand(5, 10),
+      color: color || '#ffffff',
+      rot: 0,
+      vr: 0,
+    });
+  }
+}
+
+function emitSizzle(x, y) {
+  for (let i = 0; i < 2; i++) {
+    G.particles.push({
+      type: 'spark',
+      x: x + rand(-18, 18),
+      y: y + rand(-12, 14),
+      vx: rand(-40, 40),
+      vy: rand(-110, -50),
+      g: 120,
+      life: rand(0.25, 0.55),
+      max: 0.55,
+      size: rand(2, 4.5),
+      color: pick(['#ffd166', '#ff9b52', '#ffe9a8']),
+      rot: 0,
+      vr: 0,
+    });
+  }
+}
+
+function emitSmoke(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    G.particles.push({
+      type: 'smoke',
+      x: x + rand(-14, 14),
+      y: y + rand(-8, 8),
+      vx: rand(-30, 30),
+      vy: rand(-65, -25),
+      g: -12,
+      life: rand(0.9, 1.7),
+      max: 1.7,
+      size: rand(7, 13),
+      color: '#5b5b64',
+      rot: 0,
+      vr: 0,
+    });
+  }
+}
+
+function emitChopBits(x, y) {
+  const colors = ['#f26b6b', '#ff9b8a', '#6fcf97', '#ffe1d6'];
+  for (let i = 0; i < 4; i++) {
+    G.particles.push({
+      type: 'confetti',
+      x: x + rand(-12, 12),
+      y,
+      vx: rand(-120, 120),
+      vy: rand(-190, -50),
+      g: 620,
+      life: rand(0.3, 0.55),
+      max: 0.55,
+      size: rand(3, 5.5),
+      color: pick(colors),
+      rot: rand(0, 6.28),
+      vr: rand(-10, 10),
+    });
+  }
+}
+
+function floatText(x, y, str, color = '#ffffff', size = 20) {
+  G.texts.push({
+    x,
+    y,
+    vy: -42,
+    life: 1.35,
+    max: 1.35,
+    str,
+    color,
+    size,
+  });
+}
+
+function updateEffects(dt) {
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const p = G.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { G.particles.splice(i, 1); continue; }
+    p.vy += p.g * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vr * dt;
+    if (p.type === 'smoke' || p.type === 'puff') {
+      p.size += dt * 13;
+      p.vx *= 0.99;
+    }
+  }
+
+  for (let i = G.texts.length - 1; i >= 0; i--) {
+    const t = G.texts[i];
+    t.life -= dt;
+    if (t.life <= 0) { G.texts.splice(i, 1); continue; }
+    t.y += t.vy * dt;
+    t.vy *= 0.96;
+  }
+}
+
+function drawParticles() {
+  for (const p of G.particles) {
+    const a = clamp(p.life / p.max, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = p.type === 'smoke' ? a * 0.32 : a;
+    ctx.translate(p.x, p.y);
+
+    if (p.type === 'confetti') {
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    } else if (p.type === 'smoke') {
+      ctx.fillStyle = p.color;
+      ellipsePath(0, 0, p.size, p.size * 0.8);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = p.color;
+      ellipsePath(0, 0, p.size, p.size);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+function drawFloatingTexts() {
+  for (const t of G.texts) {
+    const a = clamp(t.life / t.max, 0, 1);
+    const pop = t.life > t.max - 0.12 ? 1.15 : 1;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(t.x, t.y);
+    ctx.scale(pop, pop);
+    ctx.font = `800 ${t.size}px Fredoka, Nunito, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(52, 39, 28, 0.55)';
+    ctx.strokeText(t.str, 0, 0);
+    ctx.fillStyle = t.color;
+    ctx.fillText(t.str, 0, 0);
+    ctx.restore();
+  }
+}
+
+/* =====================================================================
+   8. DIBUJO DEL MUNDO
+   ===================================================================== */
+
+function drawRoom(time) {
+  // Pared de azulejos
+  const wallGrad = ctx.createLinearGradient(0, 0, 0, 112);
+  wallGrad.addColorStop(0, '#ffe9d2');
+  wallGrad.addColorStop(1, '#ffd7b3');
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, 0, W, 112);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+  ctx.lineWidth = 1;
+  for (let x = 26; x < W; x += 52) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 104);
+    ctx.stroke();
+  }
+  for (let y = 4; y < 104; y += 26) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+
+  // Repisa
+  ctx.fillStyle = '#d9a26e';
+  ctx.fillRect(0, 102, W, 10);
+  ctx.fillStyle = '#eec69a';
+  ctx.fillRect(0, 102, W, 4);
+
+  // Suelo de baldosas
+  ctx.fillStyle = '#f8efe0';
+  ctx.fillRect(0, 112, W, H - 112);
+
+  const tile = 62;
+  for (let i = 0; i * tile < W; i++) {
+    for (let j = 0; j * tile < H - 112; j++) {
+      if ((i + j) % 2 === 0) {
+        ctx.fillStyle = '#f3e5cf';
+        ctx.fillRect(i * tile, 112 + j * tile, tile, tile);
+      }
+    }
+  }
+
+  ctx.strokeStyle = 'rgba(178, 151, 116, 0.16)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += tile) {
+    ctx.beginPath();
+    ctx.moveTo(x, 112);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+  for (let y = 112; y < H; y += tile) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+
+  // Zócalos
+  ctx.fillStyle = '#e7c8a4';
+  ctx.fillRect(0, 112, W, 9);
+  ctx.fillStyle = '#d9b285';
+  ctx.fillRect(0, H - 14, W, 14);
+  ctx.fillRect(0, 112, 14, H - 112);
+  ctx.fillRect(W - 14, 112, 14, H - 112);
+
+  // Luz ambiental suave
+  const glow = ctx.createRadialGradient(W / 2, 220, 60, W / 2, 300, 620);
+  glow.addColorStop(0, 'rgba(255, 244, 214, 0.5)');
+  glow.addColorStop(1, 'rgba(255, 244, 214, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 112, W, H - 112);
+
+  // Motas de polvo cálidas
+  ctx.save();
+  for (let i = 0; i < 9; i++) {
+    const x = ((i * 137 + time * (8 + i)) % (W + 80)) - 40;
+    const y = 190 + ((i * 67 + Math.sin(time * 0.6 + i) * 26) % 420);
+    ctx.globalAlpha = 0.18 + Math.sin(time * 1.3 + i) * 0.08;
+    ctx.fillStyle = '#fff8e7';
+    ellipsePath(x, y, 2.4, 2.4);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ------------------------------ Objetos ------------------------------ */
+
+function drawPlate(x, y, contents, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = 'rgba(72, 52, 30, 0.16)';
+  ellipsePath(0, 7, 22, 9);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ellipsePath(0, 0, 22, 13);
+  ctx.fill();
+  ctx.strokeStyle = '#c9dcee';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#eef7ff';
+  ellipsePath(0, -1, 15, 8);
+  ctx.fill();
+
+  if (contents && contents.length) {
+    const n = contents.length;
+    for (let i = 0; i < n; i++) {
+      const kind = contents[i];
+      const px = (i - (n - 1) / 2) * 13;
+      if (kind === 'meatBurnt') {
+        ctx.fillStyle = '#3d3532';
+        ellipsePath(px, -7, 7, 5);
+        ctx.fill();
+      } else {
+        emojiAt(ICONS[kind] || '❔', px, -8, 15);
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawItem(item, x, y, scale = 1) {
+  if (!item) return;
+
+  if (item.kind === 'plate') {
+    drawPlate(x, y, item.contents, scale);
+    return;
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  if (item.kind === 'meatBurnt') {
+    ctx.fillStyle = 'rgba(48, 36, 28, 0.2)';
+    ellipsePath(0, 9, 15, 6);
+    ctx.fill();
+
+    ctx.fillStyle = '#3a3230';
+    ellipsePath(0, 0, 15, 11);
+    ctx.fill();
+    ctx.strokeStyle = '#211b19';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#6d5a4c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-8, -3);
+    ctx.lineTo(-2, 1);
+    ctx.lineTo(4, -4);
+    ctx.lineTo(9, 3);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = 'rgba(72, 52, 30, 0.13)';
+    ellipsePath(0, 12, 15, 5);
+    ctx.fill();
+
+    emojiAt(ICONS[item.kind] || '❔', 0, 0, 31);
+
+    if (item.kind === 'tomatoChopped') {
+      ctx.fillStyle = '#4fb477';
+      for (let i = 0; i < 3; i++) {
+        const a = i * 2.1 + 0.4;
+        ctx.fillRect(Math.cos(a) * 12 - 1.5, Math.sin(a) * 7 - 1.5, 3, 3);
+      }
+    }
+
+    if (item.kind === 'meatCooked') {
+      ctx.fillStyle = 'rgba(255, 220, 150, 0.9)';
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(-9 + i * 8, -11 - Math.sin(i) * 2, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  ctx.restore();
+}
+/* ------------------------------ Estaciones ------------------------------ */
+
+function drawNearGlow(st, time) {
+  const near = G.chefs.filter((c) => c.near === st);
+  if (!near.length || G.mode !== 'playing') return;
+  const rgb = near.length === 1 ? near[0].style.glow : '255, 207, 92';
+  const pulse = 0.55 + Math.sin(time * 5) * 0.16;
+  ctx.save();
+  ctx.shadowColor = `rgba(${rgb}, ${pulse})`;
+  ctx.shadowBlur = 20;
+  roundRectPath(st.x - 2, st.y - 2, st.w + 4, st.h + 4, 17);
+  ctx.strokeStyle = `rgba(${rgb}, 0.95)`;
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCounterBase(st) {
+  fillRound(st.x + 4, st.y + 8, st.w, st.h, 16, 'rgba(80, 50, 25, 0.16)');
+  fillRound(st.x, st.y, st.w, st.h, 16, '#d5a06c');
+  fillRound(st.x + 4, st.y + 4, st.w - 8, st.h - 8, 13, '#f0d2a8');
+  strokeRound(st.x + 4, st.y + 4, st.w - 8, st.h - 8, 13, 'rgba(169, 111, 64, 0.5)', 2);
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(189, 138, 88, 0.35)';
+  ctx.lineWidth = 1.4;
+  for (let i = 1; i < 4; i++) {
+    const yy = st.y + 12 + i * 7;
+    ctx.beginPath();
+    ctx.moveTo(st.x + 12, yy);
+    ctx.lineTo(st.x + st.w - 12, yy);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawStation(st, time) {
+  const x = st.x;
+  const y = st.y;
+  const w = st.w;
+  const h = st.h;
+
+  if (st.type === 'crate') {
+    fillRound(x + 4, y + 8, w, h, 16, 'rgba(80, 50, 25, 0.2)');
+    const grad = ctx.createLinearGradient(0, y, 0, y + h);
+    grad.addColorStop(0, '#e9bc85');
+    grad.addColorStop(1, '#c58a55');
+    fillRound(x, y, w, h, 16, grad);
+    strokeRound(x, y, w, h, 16, '#a96f40', 3.5);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(136, 82, 43, 0.45)';
+    ctx.lineWidth = 2;
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x + 8, y + i * 22);
+      ctx.lineTo(x + w - 8, y + i * 22);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    fillRound(x + 10, y + 8, w - 20, 11, 5, st.color);
+    strokeRound(x + 10, y + 8, w - 20, 11, 5, 'rgba(255, 255, 255, 0.45)', 1.5);
+
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.72)';
+    ellipsePath(st.cx, y + 50, 25, 25);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    emojiAt(st.icon, st.cx, y + 50, 35);
+
+    textAt(st.name.toUpperCase(), st.cx, y + h - 15, 12, '#7a4a24', 'center', 800);
+    drawNearGlow(st, time);
+    return;
+  }
+
+  if (st.type === 'board') {
+    drawCounterBase(st);
+    fillRound(x + 12, y + 26, w - 24, h - 42, 10, 'rgba(198, 155, 100, 0.22)');
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    strokeRound(x + 12, y + 26, w - 24, h - 42, 10, 'rgba(160, 112, 62, 0.45)', 1.5);
+    ctx.restore();
+
+    emojiAt('🔪', x + w - 22, y + 19, 19);
+
+    if (st.item) {
+      drawItem(st.item, st.cx, st.cy + 3, 0.92);
+      if (st.item.kind === 'tomato' && (st.item.chop || 0) > 0) {
+        drawProgressRing(st.cx, st.cy + 2, 38, st.item.chop, '#ff8f7a', '#ffffff');
+      }
+    }
+
+    textAt('TABLA', st.cx, y + h - 10, 10, 'rgba(122, 74, 36, 0.6)', 'center', 800);
+    drawNearGlow(st, time);
+    return;
+  }
+
+  if (st.type === 'stove') {
+    fillRound(x + 4, y + 8, w, h, 16, 'rgba(40, 45, 55, 0.24)');
+    fillRound(x, y, w, h, 16, '#4a5160');
+    fillRound(x + 4, y + 4, w - 8, h - 8, 13, '#5c6474');
+    strokeRound(x + 4, y + 4, w - 8, h - 8, 13, 'rgba(255, 255, 255, 0.18)', 2);
+
+    textAt('SARTÉN', st.cx, y + 15, 10, 'rgba(255, 255, 255, 0.5)', 'center', 800);
+
+    ctx.fillStyle = '#3e4551';
+    ellipsePath(st.cx, st.cy + 2, 42, 38);
+    ctx.fill();
+    ctx.strokeStyle = '#7c8597';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    const hasHeat = st.item && (st.item.kind === 'meatRaw' || st.item.kind === 'meatCooked');
+
+    if (hasHeat) {
+      ctx.save();
+      for (let i = 0; i < 5; i++) {
+        const a = time * 9 + i * 1.25;
+        const fx = st.cx + Math.cos(i * 1.26) * 30;
+        const fy = st.cy + 26 + Math.sin(i * 1.26) * 4;
+        const hgt = 9 + Math.abs(Math.sin(a)) * 9;
+        ctx.globalAlpha = 0.55 + Math.abs(Math.sin(a)) * 0.35;
+        ctx.fillStyle = i % 2 ? '#ffd166' : '#ff8f4d';
+        ctx.beginPath();
+        ctx.moveTo(fx - 5, fy);
+        ctx.quadraticCurveTo(fx, fy - hgt, fx + 5, fy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Sartén
+    ctx.fillStyle = '#2b3039';
+    ellipsePath(st.cx, st.cy + 2, 31, 27);
+    ctx.fill();
+    ctx.strokeStyle = '#8a93a5';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#2b3039';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(st.cx + 28, st.cy + 2);
+    ctx.lineTo(st.cx + 56, st.cy - 6);
+    ctx.stroke();
+
+    if (st.item) {
+      drawItem(st.item, st.cx, st.cy - 2, 0.9);
+    }
+
+    if (st.item && (st.item.kind === 'meatRaw' || st.item.kind === 'meatCooked' || st.item.kind === 'meatBurnt')) {
+      const cook = clamp((st.item.cook || 0) / BURN_TIME, 0, 1);
+      fillRound(x + 20, y + h - 18, w - 40, 7, 3.5, 'rgba(26, 29, 36, 0.55)');
+      const barColor = st.item.kind === 'meatBurnt' ? '#f26b6b' : cook > 0.66 ? '#ffb35c' : '#6fcf97';
+      fillRound(x + 20, y + h - 18, (w - 40) * cook, 7, 3.5, barColor);
+
+      if (st.item.kind === 'meatCooked' && BURN_TIME - st.item.cook < 3.2) {
+        const pulse = 0.5 + Math.abs(Math.sin(time * 8)) * 0.5;
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = '#f26b6b';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = 'rgba(242, 107, 107, 0.9)';
+        ctx.shadowBlur = 14;
+        ellipsePath(st.cx, st.cy + 2, 35, 31);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    drawNearGlow(st, time);
+    return;
+  }
+
+  if (st.type === 'plates') {
+    fillRound(x + 4, y + 8, w, h, 16, 'rgba(60, 90, 120, 0.16)');
+    fillRound(x, y, w, h, 16, '#a9cdf0');
+    fillRound(x + 5, y + 5, w - 10, h - 10, 12, '#dcefff');
+    strokeRound(x + 5, y + 5, w - 10, h - 10, 12, 'rgba(116, 164, 214, 0.65)', 2);
+
+    for (let i = 2; i >= 0; i--) {
+      drawPlate(st.cx, st.cy - 4 + i * 10, [], 0.85);
+    }
+
+    textAt('PLATOS', st.cx, y + h - 12, 10, 'rgba(74, 108, 145, 0.65)', 'center', 800);
+    drawNearGlow(st, time);
+    return;
+  }
+
+  if (st.type === 'counter') {
+    drawCounterBase(st);
+    if (st.item) drawItem(st.item, st.cx, st.cy + 2, 0.95);
+
+    ctx.fillStyle = 'rgba(150, 108, 66, 0.25)';
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.arc(st.cx + i * 16, y + h - 12, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawNearGlow(st, time);
+    return;
+  }
+
+  if (st.type === 'trash') {
+    fillRound(x + 4, y + 8, w, h, 18, 'rgba(30, 60, 40, 0.2)');
+    fillRound(x, y, w, h, 18, '#5fae7d');
+    fillRound(x + 5, y + 5, w - 10, h - 10, 14, '#7fc596');
+
+    ctx.fillStyle = '#3f7f59';
+    fillRound(x + 8, y + 10, w - 16, 16, 7, '#3f7f59');
+    ctx.fillStyle = '#94d6a9';
+    fillRound(x + 18, y + 24, w - 36, 9, 4, '#94d6a9');
+
+    ctx.fillStyle = 'rgba(34, 74, 50, 0.42)';
+    ellipsePath(st.cx, y + 62, 26, 19);
+    ctx.fill();
+
+    emojiAt('🗑️', st.cx, y + 64, 27);
+
+    textAt('BASURA', st.cx, y + h - 14, 10, 'rgba(255, 255, 255, 0.8)', 'center', 800);
+    drawNearGlow(st, time);
+    return;
+  }
+
+  if (st.type === 'delivery') {
+    const ready = G.chefs.some((c) => c.item && c.item.kind === 'plate' && c.item.contents.length > 0);
+
+    fillRound(x + 4, y + 9, w, h, 18, 'rgba(40, 80, 60, 0.2)');
+    fillRound(x, y, w, h, 18, '#7fcdae');
+    fillRound(x + 5, y + 5, w - 10, h - 10, 14, '#c9f0df');
+    strokeRound(x + 5, y + 5, w - 10, h - 10, 14, 'rgba(74, 150, 118, 0.6)', 2);
+
+    // Toldo
+    ctx.save();
+    roundRectPath(x + 5, y + 5, w - 10, 24, 10);
+    ctx.clip();
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = i % 2 ? '#7fcdae' : '#ffffff';
+      ctx.fillRect(x + 5 + i * 18, y + 5, 18, 24);
+    }
+    ctx.restore();
+
+    emojiAt('🔔', st.cx, y + 56, 30);
+
+    const pulse = 0.6 + Math.abs(Math.sin(time * 3.4)) * 0.4;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = '#2f9d63';
+    ctx.beginPath();
+    ctx.moveTo(st.cx - 20, y + 88);
+    ctx.lineTo(st.cx + 2, y + 74);
+    ctx.lineTo(st.cx + 2, y + 102);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    textAt('ENTREGA', st.cx, y + h - 14, 11, 'rgba(30, 105, 74, 0.8)', 'center', 800);
+
+    if (ready) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(60, 200, 130, 0.9)';
+      ctx.shadowBlur = 22;
+      strokeRound(x - 2, y - 2, w + 4, h + 4, 19, 'rgba(60, 200, 130, 0.9)', 4);
+      ctx.restore();
+    }
+
+    drawNearGlow(st, time);
+  }
+}
+
+function drawProgressRing(x, y, radius, progress, color, trackColor) {
+  ctx.save();
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = trackColor || 'rgba(255, 255, 255, 0.55)';
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(progress, 0, 1));
+  ctx.stroke();
+  ctx.restore();
+}
+/* ------------------------------ Chef ------------------------------ */
+
+function drawChef(chef) {
+  const c = chef;
+  const style = c.style;
+  const bob = c.moving ? Math.sin(c.walk * 2) * 2 : Math.sin(performance.now() / 520) * 1.2;
+  const fx = Math.sin(c.face);
+  const fy = Math.cos(c.face);
+  const x = c.x;
+  const y = c.y + bob;
+  const step = c.moving ? Math.sin(c.walk * 2) * 4 : 0;
+
+  // Sombra
+  ctx.fillStyle = 'rgba(70, 45, 25, 0.2)';
+  ellipsePath(c.x, c.y + 20, 23, 9);
+  ctx.fill();
+
+  // Pies
+  ctx.fillStyle = '#46516b';
+  ellipsePath(x - 8, c.y + 16 + step * 0.4, 6, 4.5);
+  ctx.fill();
+  ellipsePath(x + 8, c.y + 16 - step * 0.4, 6, 4.5);
+  ctx.fill();
+
+  // Cuerpo / delantal
+  const bodyGrad = ctx.createLinearGradient(0, y - 10, 0, y + 22);
+  bodyGrad.addColorStop(0, style.apronTop);
+  bodyGrad.addColorStop(1, style.apronBottom);
+  fillRound(x - 17, y - 8, 34, 30, 12, bodyGrad);
+  strokeRound(x - 17, y - 8, 34, 30, 12, style.outline, 2.5);
+
+  // Peto
+  fillRound(x - 11, y - 4, 22, 14, 6, 'rgba(255, 253, 245, 0.9)');
+  ctx.fillStyle = style.outline;
+  ctx.beginPath();
+  ctx.arc(x - 5, y + 4, 1.8, 0, Math.PI * 2);
+  ctx.arc(x + 5, y + 4, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Brazos
+  ctx.fillStyle = '#ffd7b3';
+  ctx.strokeStyle = style.shadow;
+  ctx.lineWidth = 1.5;
+  ellipsePath(x - 19, y + 3, 5, 6);
+  ctx.fill();
+  ctx.stroke();
+  ellipsePath(x + 19, y + 3, 5, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Cabeza
+  ctx.fillStyle = '#ffd7b3';
+  ellipsePath(x, y - 26, 14, 13);
+  ctx.fill();
+  ctx.strokeStyle = '#d99a6c';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Gorro
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#d9d2c6';
+  ctx.lineWidth = 1.5;
+  const hatY = y - 45 + Math.sin(c.walk * 2) * 0.8;
+  ellipsePath(x - 9, hatY, 10, 9);
+  ctx.fill();
+  ellipsePath(x + 9, hatY, 10, 9);
+  ctx.fill();
+  ellipsePath(x, hatY - 5, 12, 10);
+  ctx.fill();
+  fillRound(x - 13, y - 36, 26, 9, 4, '#ffffff');
+  strokeRound(x - 13, y - 36, 26, 9, 4, '#d9d2c6', 1.5);
+
+  // Cinta del gorro con el color del jugador
+  fillRound(x - 10, y - 35.5, 20, 4.5, 2, style.apronBottom);
+
+  // Ojos y sonrisa según orientación
+  const ex = fx * 3.4;
+  const ey = fy * 2.6;
+
+  if (fy > -0.35) {
+    ctx.fillStyle = '#3b3a4a';
+    ctx.beginPath();
+    ctx.arc(x - 4.6 + ex, y - 27 + ey, 1.9, 0, Math.PI * 2);
+    ctx.arc(x + 5.4 + ex, y - 27 + ey, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#b5654c';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(x + 0.4 + ex, y - 22 + ey, 3.4, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 140, 130, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(x - 9 + ex, y - 22 + ey, 2.8, 1.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 10 + ex, y - 22 + ey, 2.8, 1.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Objeto en las manos
+  if (c.item) {
+    const hx = x + fx * 25;
+    const hy = y + fy * 18 + 4;
+    drawItem(c.item, hx, hy, c.item.kind === 'plate' ? 0.82 : 0.8);
+  }
+}
+
+function drawHeldBadge(chef) {
+  const c = chef;
+  const item = c.item;
+  const baseLabel = item
+    ? item.kind === 'plate'
+      ? item.contents.length ? `Plato · ${item.contents.length} ing.` : 'Plato vacío'
+      : NAMES[item.kind]
+    : 'Manos libres';
+  const label = G.players === 2 ? `${c.style.tag} · ${baseLabel}` : baseLabel;
+  const icon = item ? (item.kind === 'plate' ? '🍽️' : ICONS[item.kind]) : '🤲';
+
+  ctx.save();
+  ctx.font = '800 12px Nunito, sans-serif';
+  const tw = ctx.measureText(label).width;
+  const w = Math.min(190, tw + 42);
+  const h = 27;
+  const x = clamp(c.x - w / 2, 8, W - w - 8);
+  const y = Math.max(100, c.y - 76 + (c.moving ? Math.sin(c.walk * 2) * 1.5 : 0));
+
+  fillRound(x, y + 2, w, h, 13, 'rgba(45, 35, 25, 0.16)');
+  fillRound(x, y, w, h, 13, 'rgba(255, 252, 245, 0.95)');
+  if (item) {
+    strokeRound(x, y, w, h, 13, c.style.badge, 2);
+  } else {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    strokeRound(x, y, w, h, 13, 'rgba(160, 145, 125, 0.6)', 1.5);
+    ctx.restore();
+  }
+
+  emojiAt(icon, x + 16, y + h / 2 + 0.5, 15);
+  textAt(label, x + 28, y + h / 2 + 1, 12, item ? '#3d4d6b' : '#8d8578', 'left', 800);
+
+  // Piquito
+  ctx.fillStyle = 'rgba(255, 252, 245, 0.95)';
+  ctx.beginPath();
+  ctx.moveTo(c.x - 5, y + h);
+  ctx.lineTo(c.x + 5, y + h);
+  ctx.lineTo(c.x, y + h + 6);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/* ------------------------------ Prompt ------------------------------ */
+
+function drawPrompt(chef) {
+  const st = chef.near;
+  if (!st || G.mode !== 'playing') return;
+
+  const label = actionLabel(st, chef);
+  if (!label) return;
+
+  const sharers = G.chefs.filter((c) => c.near === st);
+  const stack = Math.max(0, sharers.indexOf(chef));
+  const t = performance.now() / 1000;
+  ctx.save();
+  ctx.font = '800 13px Nunito, sans-serif';
+  const tw = ctx.measureText(label).width;
+  const w = tw + 58;
+  const h = 30;
+  const x = clamp(st.cx - w / 2, 10, W - w - 10);
+  let y = st.y < H / 2 ? st.y + st.h + 10 : st.y - h - 10;
+  y = clamp(y + stack * 36, 108, H - 42);
+  const bob = Math.sin(t * 4 + chef.index * 0.9) * 1.5;
+
+  fillRound(x, y + bob + 3, w, h, 15, 'rgba(35, 30, 25, 0.2)');
+  fillRound(x, y + bob, w, h, 15, 'rgba(51, 65, 92, 0.94)');
+  if (G.players === 2) {
+    strokeRound(x, y + bob, w, h, 15, `rgba(${chef.style.glow}, 0.85)`, 2);
+  }
+
+  ctx.fillStyle = chef.style.badge;
+  ctx.beginPath();
+  ctx.arc(x + 20, y + h / 2 + bob, 10, 0, Math.PI * 2);
+  ctx.fill();
+  textAt(chef.style.key, x + 20, y + h / 2 + bob + 0.5, 12, '#5d3527', 'center', 800, 'Fredoka');
+
+  textAt(label, x + 36, y + h / 2 + bob + 1, 13, '#ffffff', 'left', 800);
+
+  // Flecha hacia la estación
+  const ay = st.y < H / 2 ? y + bob : y + h + bob;
+  ctx.fillStyle = 'rgba(51, 65, 92, 0.94)';
+  ctx.beginPath();
+  if (st.y < H / 2) {
+    ctx.moveTo(clamp(st.cx, x + 12, x + w - 12) - 5, ay);
+    ctx.lineTo(clamp(st.cx, x + 12, x + w - 12) + 5, ay);
+    ctx.lineTo(clamp(st.cx, x + 12, x + w - 12), ay - 6);
+  } else {
+    ctx.moveTo(clamp(st.cx, x + 12, x + w - 12) - 5, ay);
+    ctx.lineTo(clamp(st.cx, x + 12, x + w - 12) + 5, ay);
+    ctx.lineTo(clamp(st.cx, x + 12, x + w - 12), ay + 6);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/* ------------------------------ Composición ------------------------------ */
+
+function drawWorld(time) {
+  drawRoom(time);
+
+  for (const st of stations) drawStation(st, time);
+
+  for (const chef of [...G.chefs].sort((a, b) => a.y - b.y)) drawChef(chef);
+  drawParticles();
+  drawFloatingTexts();
+  for (const chef of G.chefs) drawPrompt(chef);
+  for (const chef of G.chefs) drawHeldBadge(chef);
+
+  // Viñeta cálida
+  const vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.86);
+  vignette.addColorStop(0, 'rgba(60, 35, 15, 0)');
+  vignette.addColorStop(1, 'rgba(60, 35, 15, 0.2)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, W, H);
+
+  if (G.flash > 0) {
+    ctx.fillStyle = `rgba(242, 107, 107, ${G.flash * 0.18})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+/* =====================================================================
+   9. HUD
+   ===================================================================== */
+
+const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+
+function hudPanel(x, y, w, h, r, tint) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(80, 50, 25, 0.2)';
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 4;
+  fillRound(x, y, w, h, r, tint || 'rgba(255, 253, 248, 0.94)');
+  ctx.restore();
+  strokeRound(x, y, w, h, r, 'rgba(255, 255, 255, 0.85)', 1.5);
+}
+
+function patienceColor(ratio) {
+  const hue = Math.round(clamp(ratio, 0, 1) * 108);
+  return `hsl(${hue}, 70%, 47%)`;
+}
+
+function drawOrderCard(order, x, y, w, h, time) {
+  const ratio = clamp(order.t / order.max, 0, 1);
+  const low = ratio < 0.3;
+  const shakeX = low ? Math.sin(time * 24 + order.id) * 1.8 : 0;
+
+  hudPanel(
+    x + shakeX,
+    y,
+    w,
+    h,
+    14,
+    low ? 'rgba(255, 243, 240, 0.96)' : 'rgba(255, 253, 248, 0.95)'
+  );
+
+  if (low) {
+    const pulse = 0.35 + Math.abs(Math.sin(time * 6)) * 0.5;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    strokeRound(x + shakeX, y, w, h, 14, '#f26b6b', 2.5);
+    ctx.restore();
+  }
+
+  const icons = order.recipe;
+  const size = icons.length > 2 ? 20 : 23;
+  const gap = icons.length > 2 ? 10 : 14;
+  const total = icons.length * size + (icons.length - 1) * gap;
+  let ix = x + shakeX + (w - total) / 2 + size / 2;
+  const iy = y + 27;
+
+  icons.forEach((kind, i) => {
+    emojiAt(ICONS[kind] || '❔', ix, iy, size);
+    if (i < icons.length - 1) {
+      textAt('+', ix + size / 2 + gap / 2, iy + 1, 10, '#b3a998', 'center', 800);
+    }
+    ix += size + gap;
+  });
+
+  textAt(order.name, x + shakeX + 11, y + 51, 11, '#5b6580', 'left', 800);
+  textAt(`${Math.ceil(order.t)}s`, x + shakeX + w - 11, y + 51, 10, low ? '#e05555' : '#a0927e', 'right', 800);
+
+  const barW = w - 22;
+  fillRound(x + shakeX + 11, y + 63, barW, 8, 4, '#efe4d2');
+  fillRound(x + shakeX + 11, y + 63, Math.max(2, barW * ratio), 8, 4, patienceColor(ratio));
+}
+
+function drawHUD(time) {
+  /* ---------------- Botones de sonido y pausa ---------------- */
+  hudPanel(UI.mute.x, UI.mute.y, UI.mute.w, UI.mute.h, 14);
+  emojiAt(Sound.enabled ? '🎵' : '🔇', UI.mute.x + 25, UI.mute.y + 25, 22);
+
+  hudPanel(UI.pause.x, UI.pause.y, UI.pause.w, UI.pause.h, 14);
+  textAt(G.mode === 'paused' ? '▶' : '❚❚', UI.pause.x + 25, UI.pause.y + 26, 19, '#5b6580', 'center', 700);
+
+  /* ---------------- Temporizador ---------------- */
+  const lowTime = G.timeLeft <= 12;
+  hudPanel(138, 18, 218, 66, 16);
+
+  if (lowTime && G.mode === 'playing') {
+    const pulse = 0.4 + Math.abs(Math.sin(time * 7)) * 0.6;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    strokeRound(138, 18, 218, 66, 16, '#f26b6b', 2.5);
+    ctx.restore();
+  }
+
+  textAt('TIEMPO', 154, 35, 9.5, '#a0927e', 'left', 800);
+  textAt(fmtTime(G.timeLeft), 154, 58, 27, lowTime ? '#e05555' : C.ink, 'left', 600, 'Fredoka');
+
+  const level = G.elapsed < (G.players === 2 ? 30 : 22) ? 1 : 2;
+  textAt(G.players === 2 ? `NIVEL ${level} · 2P` : `NIVEL ${level}`, 342, 35, 9.5, '#a0927e', 'right', 800);
+
+  const ratio = clamp(G.timeLeft / LEVEL_TIME, 0, 1);
+  fillRound(154, 68, 186, 7, 3.5, '#efe4d2');
+  fillRound(154, 68, Math.max(2, 186 * ratio), 7, 3.5, ratio > 0.45 ? '#6fcf97' : ratio > 0.2 ? '#ffb35c' : '#f26b6b');
+
+  /* ---------------- Puntos ---------------- */
+  hudPanel(370, 18, 160, 66, 16);
+  emojiAt('⭐', 392, 50, 24);
+  textAt('PUNTOS', 412, 35, 9.5, '#a0927e', 'left', 800);
+  textAt(Math.round(G.shownScore).toLocaleString('es-AR'), 412, 58, 25, C.ink, 'left', 600, 'Fredoka');
+
+  if (G.combo > 1) {
+    fillRound(482, 42, 37, 22, 11, '#fff1c9');
+    textAt(`x${G.combo}`, 500, 53, 13, '#b07c1d', 'center', 800, 'Fredoka');
+  }
+
+  /* ---------------- Pedidos ---------------- */
+  const cardW = 156;
+  const gap = 8;
+  const startX = 544;
+
+  if (!G.orders.length) {
+    hudPanel(startX, 10, cardW * 3 + gap * 2, 84, 14, 'rgba(255, 253, 248, 0.78)');
+    textAt('Esperando pedidos…', startX + (cardW * 3 + gap * 2) / 2, 54, 13, '#b3a998', 'center', 700);
+  } else {
+    G.orders.forEach((order, i) => {
+      drawOrderCard(order, startX + i * (cardW + gap), 10, cardW, 84, time);
+    });
+  }
+
+  /* ---------------- Ayuda de controles ---------------- */
+  if (!isCoarse && G.mode === 'playing') {
+    const hint = G.players === 2
+      ? 'P1: WASD + E · P2: flechas + Shift · P pausa'
+      : 'WASD / flechas · E interactuar · P pausa';
+    ctx.save();
+    ctx.font = '800 11px Nunito, sans-serif';
+    const hw = ctx.measureText(hint).width + 30;
+    fillRound(W / 2 - hw / 2, H - 34, hw, 22, 11, 'rgba(51, 65, 92, 0.55)');
+    textAt(hint, W / 2, H - 23, 11, 'rgba(255, 255, 255, 0.9)', 'center', 800);
+    ctx.restore();
+  }
+}
+
+/* =====================================================================
+   10. FLUJO, BUCLE Y ARRANQUE
+   ===================================================================== */
+
+function hideScreens() {
+  dom.menu.classList.add('is-hidden');
+  dom.pause.classList.add('is-hidden');
+  dom.over.classList.add('is-hidden');
+}
+
+function resetStations() {
+  for (const st of stations) {
+    st.item = null;
+    st.sizzle = 0;
+    st.warn = 0;
+    st.chopFx = 0;
+  }
+}
+
+function resetRun() {
+  G.timeLeft = LEVEL_TIME;
+  G.elapsed = 0;
+  G.score = 0;
+  G.shownScore = 0;
+  G.combo = 0;
+  G.served = 0;
+  G.lost = 0;
+  G.orders = [];
+  G.orderCooldown = 0;
+  G.nextOrderId = 1;
+  G.particles = [];
+  G.texts = [];
+  G.shake = 0;
+  G.flash = 0;
+  G.lastTickSec = 0;
+
+  clearInputs();
+  buildChefs();
+  resetStations();
+
+  spawnOrder();
+  if (G.players === 2) spawnOrder();
+  G.orderCooldown = 2.4;
+}
+
+function updateMenuUI() {
+  const duo = G.players === 2;
+
+  for (const btn of dom.modeButtons) {
+    const active = Number(btn.dataset.players) === G.players;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+
+  dom.controlsSolo.hidden = duo;
+  dom.controlsDuo.hidden = !duo;
+  dom.menuBest.textContent = bestFor(G.players).toLocaleString('es-AR');
+  dom.menuBestLabel.textContent = duo ? 'Récord cooperativo' : 'Récord de la casa';
+  dom.btnStart.textContent = duo ? '▶ Empezar turno · 2P' : '▶ Empezar turno';
+  dom.menuTip.textContent = duo
+    ? 'Cooperativo: comparten puntos y pedidos. Mantené la tecla para picar · P pausa · M silencio.'
+    : 'Consejo: llevá un plato limpio y armalo sobre los mostradores. La carne cocida suma; la quemada solo sirve para la basura.';
+  dom.touch.style.display = duo ? 'none' : '';
+}
+
+function selectPlayers(players) {
+  if (G.mode !== 'menu') return;
+  const next = players === 2 ? 2 : 1;
+  if (next !== G.players) {
+    G.players = next;
+    buildChefs();
+    resetStations();
+  }
+  updateMenuUI();
+}
+
+function goToMenu() {
+  Sound.stopMusic();
+  clearInputs();
+  G.mode = 'menu';
+  G.timeLeft = LEVEL_TIME;
+  G.elapsed = 0;
+  G.score = 0;
+  G.shownScore = 0;
+  G.combo = 0;
+  G.served = 0;
+  G.lost = 0;
+  G.orders = [];
+  G.orderCooldown = 0;
+  G.nextOrderId = 1;
+  G.particles = [];
+  G.texts = [];
+  G.shake = 0;
+  G.flash = 0;
+  G.lastTickSec = 0;
+
+  buildChefs();
+  resetStations();
+  hideScreens();
+  dom.menu.classList.remove('is-hidden');
+  updateMenuUI();
+}
+
+function startGame() {
+  hideScreens();
+  const active = document.activeElement;
+  if (active && typeof active.blur === 'function') active.blur();
+  Sound.init();
+  if (Sound.enabled) Sound.startMusic();
+  resetRun();
+  G.mode = 'playing';
+  dom.menuBest.textContent = bestFor(G.players).toLocaleString('es-AR');
+  dom.touch.style.display = G.players === 2 ? 'none' : '';
+  dom.pauseTip.innerHTML = G.players === 2
+    ? 'P1 interactúa con <b>E</b> · P2 con <b>Shift</b> · <b>P</b> o <b>Esc</b> para continuar.'
+    : 'También podés tocar <b>P</b> o <b>Esc</b> para continuar.';
+}
+
+function togglePause() {
+  if (G.mode === 'playing') {
+    G.mode = 'paused';
+    clearInputs();
+    dom.pauseTip.innerHTML = G.players === 2
+      ? 'P1 interactúa con <b>E</b> · P2 con <b>Shift</b> · <b>P</b> o <b>Esc</b> para continuar.'
+      : 'También podés tocar <b>P</b> o <b>Esc</b> para continuar.';
+    dom.pause.classList.remove('is-hidden');
+  } else if (G.mode === 'paused') {
+    G.mode = 'playing';
+    dom.pause.classList.add('is-hidden');
+  }
+}
+
+function toggleMute() {
+  Sound.init();
+  const next = !Sound.enabled;
+  Sound.setEnabled(next);
+  if (next && (G.mode === 'playing' || G.mode === 'paused')) Sound.startMusic();
+}
+
+function endGame() {
+  if (G.mode !== 'playing') return;
+
+  G.mode = 'over';
+  clearInputs();
+  G.shownScore = G.score;
+  Sound.stopMusic();
+  Sound.play('end');
+
+  const duo = G.players === 2;
+  const best = bestFor(G.players);
+  const isRecord = G.score > best;
+  if (isRecord) saveBest(G.players, G.score);
+
+  const stars = G.score >= 750 ? 3 : G.score >= 450 ? 2 : G.score >= 180 ? 1 : 0;
+
+  dom.overStars.innerHTML = [0, 1, 2]
+    .map((i) => `<span class="${i < stars ? 'on' : 'off'}">${i < stars ? '★' : '☆'}</span>`)
+    .join('');
+
+  dom.overTitle.textContent =
+    stars === 3 ? '¡Chef estrella!' : stars === 2 ? '¡Buen servicio!' : stars === 1 ? 'Turno cumplido' : 'Se quemó la cocina';
+
+  dom.overSub.textContent =
+    stars === 3
+      ? duo
+        ? 'La cocina voló y el dúo hizo magia. ¡Nivel Overcooked!'
+        : 'La cocina voló y los clientes aplauden. ¡Nivel Overcooked!'
+      : stars === 2
+        ? duo
+          ? 'Buen ritmo de equipo: algunos platos salieron perfectos.'
+          : 'Buen ritmo: algunos platos salieron perfectos.'
+        : stars === 1
+          ? duo
+            ? 'Sobrevivieron al turno, pero hay margen para más caos.'
+            : 'Sobreviviste al turno, pero hay margen para más caos.'
+          : duo
+            ? 'Entre el humo y las carreras, la campana sonó. ¡Otra vez, equipo!'
+            : 'Entre el humo y las carreras, la campana sonó. ¡Otra vez!';
+
+  dom.overScore.textContent = G.score.toLocaleString('es-AR');
+  dom.overServed.textContent = String(G.served);
+  dom.overRecord.textContent = bestFor(G.players).toLocaleString('es-AR');
+  dom.overMode.textContent = duo ? '2 jugadores' : '1 jugador';
+  dom.overHint.textContent = isRecord
+    ? duo ? '¡Nuevo récord cooperativo! 🎉' : '¡Nuevo récord de la casa! 🎉'
+    : `El récord ${duo ? 'cooperativo' : 'de la casa'} sigue en ${bestFor(G.players).toLocaleString('es-AR')} pts.`;
+
+  dom.menuBest.textContent = bestFor(G.players).toLocaleString('es-AR');
+  dom.over.classList.remove('is-hidden');
+}
+
+/* ------------------------------ Update ------------------------------ */
+
+function update(dt) {
+  G.elapsed += dt;
+  G.timeLeft -= dt;
+  G.shownScore += (G.score - G.shownScore) * Math.min(1, dt * 8);
+  G.shake = Math.max(0, G.shake - dt * 26);
+  G.flash = Math.max(0, G.flash - dt * 2.2);
+
+  for (const chef of G.chefs) {
+    updateChef(chef, dt);
+    chef.near = findNearestStation(chef);
+  }
+  for (const chef of G.chefs) updateChop(chef, dt);
+  updateStove(dt);
+  updateOrders(dt);
+  updateEffects(dt);
+
+  if (G.timeLeft <= 10 && G.timeLeft > 0) {
+    const remaining = Math.ceil(G.timeLeft);
+    if (remaining !== G.lastTickSec) {
+      G.lastTickSec = remaining;
+      Sound.play('tick');
+    }
+  }
+
+  if (G.timeLeft <= 0) {
+    G.timeLeft = 0;
+    endGame();
+  }
+}
+
+/* ------------------------------ Bucle ------------------------------ */
+
+let lastFrame = performance.now();
+
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+  lastFrame = now;
+
+  if (G.mode === 'playing') {
+    update(dt);
+  } else {
+    G.shake = Math.max(0, G.shake - dt * 26);
+    G.flash = Math.max(0, G.flash - dt * 2.2);
+  }
+
+  const time = now / 1000;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  const sx = G.shake > 0 ? (Math.random() * 2 - 1) * G.shake : 0;
+  const sy = G.shake > 0 ? (Math.random() * 2 - 1) * G.shake : 0;
+  ctx.translate(sx, sy);
+  drawWorld(time);
+  ctx.restore();
+
+  drawHUD(time);
+
+  requestAnimationFrame(loop);
+}
+
+/* ------------------------------ Arranque ------------------------------ */
+
+function boot() {
+  fitCanvas();
+  window.addEventListener('resize', fitCanvas);
+
+  buildChefs();
+  resetStations();
+  updateMenuUI();
+
+  for (const btn of dom.modeButtons) {
+    btn.addEventListener('click', () => selectPlayers(Number(btn.dataset.players)));
+  }
+
+  dom.btnStart.addEventListener('click', startGame);
+  dom.btnResume.addEventListener('click', togglePause);
+  dom.btnRestartPause.addEventListener('click', startGame);
+  dom.btnMenuPause.addEventListener('click', goToMenu);
+  dom.btnAgain.addEventListener('click', startGame);
+  dom.btnMenuOver.addEventListener('click', goToMenu);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && G.mode === 'playing') togglePause();
+  });
+
+  requestAnimationFrame(loop);
+}
+
+boot();
+</script>
+</body>
+</html>
